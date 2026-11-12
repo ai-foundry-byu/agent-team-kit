@@ -10,7 +10,7 @@ It was designed in two passes. A first version was built and used in a productio
 
 ## 1. What it is, in one paragraph
 
-Everything anyone wants done lives in one **inbox**: reports from the Feedback widget, and cards a developer or an agent adds by hand. Planning is dragging cards from the inbox onto a developer's **plan** for the sprint, in rank order. Nothing is copied: a card on a plan is the same row, with an owner, a sprint and a rank set on it. Work happens in Claude Code sessions; commits that name a card attach to it and close it, and commits that name no card land in the author's **Unplanned work** card, so nothing is lost and nothing clutters the plan. When the sprint ends (or any time during it), **Review** shows the same plan grouped by what happened, and opening a card shows its **Demo**: what shipped, where to see it live, and the exact change.
+Everything anyone wants done lives in one **inbox**: reports from the Feedback widget, and cards a developer or an agent adds by hand. Planning is dragging cards from the inbox onto a developer's **plan** for the sprint, in rank order. Nothing is copied: a card on a plan is the same row, with an owner, a sprint and a rank set on it. Work happens in Claude Code sessions; commits that name a card attach to it and close it, and work done without a card lands in the author's **Unplanned work**, a stack of demos that shows only in Review, so nothing is lost and nothing clutters the plan. When the sprint ends (or any time during it), **Review** shows the same plan grouped by what happened, and opening a card shows its **Demo**: what shipped, where to see it live, and the exact change.
 
 ## 2. Why this is worth building
 
@@ -30,10 +30,11 @@ Agentic development is fast. A developer with a few Claude Code sessions can shi
 | **Plan** | One developer's ranked list of cards for one sprint. The page's middle column in Plan mode, and its left column in Review. |
 | **Sprint** | A fixed window, named by its dates ("Sprint ending Fri, Nov 20"), never by a number. Length and boundary are team settings (section 5.3). |
 | **Developer** | A person who builds the app. A grant, separate from any role inside the product (section 4). |
-| **Origin** | Where a card came from: `widget`, `hand` (added on the page or through Claude Code), or `split` (made afterward from unplanned commits). |
-| **Plan kind** | When a card joined the plan: `planned` (on the plan when the sprint started), `added` (put on during the sprint), or `found` (split out of Unplanned work). Separate from origin. |
-| **Unplanned work** | One catch-all card per developer per sprint that collects every commit by that developer naming no card. |
-| **Split out** | Turning chosen commits in Unplanned work into a normal card, marked `found`. |
+| **Origin** | Where a card came from: `widget`, or `hand` (added on the page or through Claude Code). |
+| **Plan kind** | When a card joined the plan: `planned` (on the plan when the sprint started) or `added` (put on during the sprint). Separate from origin. |
+| **Unplanned work** | One stack per developer per sprint, in Review only: a contents list, then a demo for each **entry**, then **other commits**. Never planned or assigned. |
+| **Entry** | One piece of work done without a card, made by `/show-it` when the agent finishes it, from that session's commits since its last entry. It has the same demo as a card. |
+| **Other commits** | Commits that name no card and belong to no entry. Diffs only. |
 | **Proof** | Everything that shows what became of a card: its commits and diffs, the release that carried them, the live page, a video, screenshots. |
 | **Demo** | The Review mode's view of one card, built from its proof. |
 | **Present** | A Review state that hides the plan column and steps through every card that has something to show. |
@@ -59,11 +60,11 @@ No new table for cards. Add plan columns to `bug_reports` from the feedback-loop
 | Column | Type | Meaning |
 |---|---|---|
 | `source` | text | Already exists. Add `'planning'` for cards added by hand. |
-| `origin` | text | `widget` / `hand` / `split`. Derivable from `source` for old rows. |
+| `origin` | text | `widget` / `hand`. Derivable from `source` for old rows. |
 | `plan_owner` | uuid null | The developer whose plan it is on. Null = in the inbox. |
 | `plan_sprint` | date null | The sprint's end date. Null = in the inbox. |
 | `plan_order` | numeric null | Fractional rank; ranks 1..n are computed on read. Inserting between two cards takes the midpoint. |
-| `plan_kind` | text null | `planned` / `added` / `found`, set when the card joins a plan (R12). |
+| `plan_kind` | text null | `planned` / `added`, set when the card joins a plan (R12). |
 | `planned_at` | timestamptz null | When it joined the current plan. |
 | `planned_by` | uuid null | Who put it there (a person; an agent acts as its person, section 10). |
 | `title` | text | Cards added by hand need a title; widget reports may use their summary. |
@@ -79,10 +80,12 @@ No new table for cards. Add plan columns to `bug_reports` from the feedback-loop
 | Table | Columns | Notes |
 |---|---|---|
 | `repo_commits` | `sha` (pk), `subject`, `body`, `author_email`, `committed_at`, `claude_session` null, `release` null, `files_changed`, `lines_added`, `lines_deleted` | One row per commit that reached the main branch. Idempotent on `sha`. |
-| `commit_cards` | `sha`, `card_id`, `how` (`closes` / `names` / `attached` / `split`), `created_by`, `created_at` | Which commits are on which card. The only place that decides it (R18). |
+| `commit_cards` | `sha`, `card_id`, `how` (`closes` / `names` / `attached`), `created_by`, `created_at` | Which commits are on which card. The only place that decides it (R18). |
+| `unplanned_entries` | `id`, `owner`, `sprint`, `title`, `program`, `route`, `claude_session`, `created_at` | One row per entry, written by `/show-it` (R38). |
+| `entry_commits` | `entry_id`, `sha` | The commits an entry covers. A commit is in at most one entry and never also on a card. |
 | `releases` | `version` (pk), `released_at`, `summary`, `lines` (text[]) | One row per release, written by the ship step from the same source as the release-notes page. |
 
-**R8.** A commit with no `commit_cards` row and a non-release subject belongs to its author's Unplanned work card for the sprint containing `committed_at`. That is derived on read; Unplanned work is not a stored card.
+**R8.** A commit with no `commit_cards` row, no `entry_commits` row and a non-release subject is one of its author's **other commits** for the sprint containing `committed_at`. That is derived on read. Unplanned work is not a card: it is the developer's entries plus their other commits for the sprint.
 
 ### 5.3 Sprint settings
 
@@ -122,12 +125,12 @@ Three columns: **Inbox · Plan · Details**.
 ### 7.2 Plan
 
 - One section per developer: avatar, name, "<d> of <n> done", a thin progress bar.
-- Cards in rank order with a rank number, a state chip (section 9), a program chip, and, when it applies, an **Unplanned** chip (plan kind `added` or `found`) and a "carried over" mark.
+- Cards in rank order with a rank number, a state chip (section 9), a program chip, and, when it applies, an **Unplanned** chip (plan kind `added`) and a "carried over" mark.
 - **Drag** from the inbox onto a developer to put a card on their plan; within or between plans to reorder or reassign; back onto the inbox to take it off. Dropping on a card inserts before it.
 - Touch and keyboard: the Details column offers the same moves as buttons ("Put on <Name>'s plan", "Take off the plan"), so dragging is never the only way.
-- The last item in each developer's current-sprint section is their **Unplanned work** card (dashed border, a commit icon, "<n> commits on no card"). It is not shown on the next sprint, where there is nothing loose yet.
+- **Unplanned work does not appear in Plan.** It is work nobody chose, and there is nothing left to decide about it. This is the one way the plan column differs between the two modes: Review adds Unplanned work, Plan does not. A card dragged on mid-sprint is chosen work, so it stays in Plan with its Unplanned chip.
 
-**R12.** Plan kind is set when a card joins a plan, from one rule: if the sprint it joins has not started, `planned`; if it has started, `added`. Splitting out sets `found`. Moving a card between developers or reordering it does not change its plan kind. The toast says which it was: "On JD's plan, marked unplanned: this sprint started Nov 7." or "On JD's plan for the next sprint, as planned."
+**R12.** Plan kind is set when a card joins a plan, from one rule: if the sprint it joins has not started, `planned`; if it has started, `added`. Moving a card between developers or reordering it does not change its plan kind. The toast says which it was: "On JD's plan, marked unplanned: this sprint started Nov 7." or "On JD's plan for the next sprint, as planned."
 
 **R13.** Taking a card off the plan clears owner, sprint, order, kind and `planned_at`, and returns it to the inbox. Its commits stay attached.
 
@@ -139,12 +142,11 @@ Details shows, top to bottom:
 
 1. State chip and program chip.
 2. Title.
-3. Origin line: "Reported through the Feedback widget by a student on Oct 9 · ticket 2ee3ae19 · /app/login", or "Added by hand by <name> on Nov 10", or "Split out of <Name>'s unplanned work on Nov 12". When an agent made it: "Added by hand by <name>, through Claude Code".
+3. Origin line: "Reported through the Feedback widget by a student on Oct 9 · ticket 2ee3ae19 · /app/login", or "Added by hand by <name> on Nov 10". When an agent made it: "Added by hand by <name>, through Claude Code".
 4. Plan line: "<Name>'s plan · #2 · sprint ends Nov 20 · planned", with **Take off the plan**; or "In the inbox, not on a plan", with **Put on <Name>'s plan** for each developer.
 5. **The request**: the reporter's words, duplicates ("Same request as 3fb39389"), the report's screenshot, and **Copy /fix-bug <id>**, **Open the page**, **Ask the reporter** (the feedback loop's reporter thread).
 6. **What became of it**: five steps (On a plan, Started, Committed, Released, Reporter told; the last reads "No reporter" for cards without one), the commits, and the release line. A card that is built or done shows this block above the request.
 
-Opening the **Unplanned work** card in Plan shows its commits grouped by day, each with a checkbox, and **Make it its own card**, enabled once a commit is ticked. It asks for a title and a program, then creates a card with `origin='split'`, `plan_kind='found'`, on that developer's current plan, with the chosen commits attached (`how='split'`).
 
 ## 8. Review mode
 
@@ -153,17 +155,17 @@ Two columns: **Plan · Overview/Demo**. Review cannot change the plan: no drag, 
 ### 8.1 Plan, grouped by outcome
 
 - One section per developer: "planned <d> of <n> done · <k> unplanned".
-- Inside each section, cards grouped by state in this order: **Done**, **Built, not live**, **In progress**, **Not started**, then **Loose** (the Unplanned work card).
+- Inside each section, cards grouped by state in this order: **Done**, **Built, not live**, **In progress**, **Not started**, then **Unplanned work**: one card per developer, "<n> entries · <k> other commits".
 - Cards show the same chips as in Plan. Clicking one opens its Demo.
 
 ### 8.2 Overview (nothing selected)
 
 Kept short on purpose (lesson L2):
 
-- A headline: "Planned: <d> of <n> done". Planned counts only `plan_kind='planned'`; added and found work never inflate it.
+- A headline: "Planned: <d> of <n> done". Planned counts only `plan_kind='planned'`; added work and unplanned entries never inflate it.
 - One sentence: the day of the sprint, how many cards were added, how many are built and waiting to ship, how many commits are loose.
-- **Loose ends**: cards that are built but not live ("Run `/ship` to release it and tell the reporter"), and the count of loose commits ("Open a developer's Unplanned work to see them; split out anything worth showing in Plan").
-- One table, a row per developer: Planned, Done, Added, Found, Commits on cards, Loose commits.
+- **Loose ends**: cards that are built but not live ("Run `/ship` to release it and tell the reporter"), and the count of other commits ("They are listed at the bottom of each developer's Unplanned work; running `/show-it` in the session that made them turns them into an entry").
+- One table, a row per developer: Planned, Done, Added, Unplanned entries, Commits on cards, Other commits.
 
 ### 8.3 Demo (a card is open)
 
@@ -180,11 +182,20 @@ Kept short on purpose (lesson L2):
 6. **What changed.** "<n> commits · <f> files · +<a> −<d>", then each commit as a collapsible row: sha, subject, +/− and day; opened, its files with +/− and its diff, with a link to the full diff on the code host. The first commit starts open.
 7. **What was asked.** The request, the origin line, and whether the reporter was told ("The reporter was told in My tickets on Nov 10", or "The reporter is told when it ships").
 
-Opening **Unplanned work** in Review shows its commits as the same collapsible commit rows, read-only.
+### 8.5 Unplanned work, a stack of cards in one
+
+**R38.** Opening a developer's Unplanned work shows, in one scrolling pane:
+
+1. A header ("Scott's unplanned work") with **Present**, and one line saying what it is: work done this sprint without a card, each entry made by `/show-it` at the end of a piece of work.
+2. **Contents**: one row per entry (number, title, state chip, "clip" or "no clip", commit count), then a row for Other commits. Clicking a row scrolls to it.
+3. **Each entry's demo**, laid out exactly like a card's Demo (section 8.3), except that **What was asked** becomes **Where it came from**: "Unplanned work by <name>. `/show-it` made this entry at the end of the work, <date>, from <n> commits in one Claude session."
+4. **Other commits**: the commits with no entry, as collapsible diffs, with one line saying how to give them an entry.
+
+Entries are not cards. They cannot be planned, assigned, ranked or linked to a reporter, and they never appear in the inbox or in Plan. If something in an entry needs follow-up, that is a new card in the inbox. An entry's state is derived like a card's (section 9): done when its commits are in a live release, otherwise built, not live.
 
 ### 8.4 Present
 
-**R16.** **Present** hides the plan column, centers the Demo, and shows **‹ Previous**, "<i> of <n>", **Next ›** and **Exit**. The run is every card on the current sprint with something to show (any commit, video or after screenshot), in the plan column's order: per developer, Done, Built, In progress, Not started. The arrow keys step; the first Esc leaves Present, the second returns to Overview. This is how the team runs a sprint review: one developer drives, everyone watches each card's live page, video and diff in turn.
+**R16.** **Present** hides the plan column, centers the Demo, and shows **‹ Previous**, "<i> of <n>", **Next ›** and **Exit**. The run is every card on the current sprint with something to show (any commit, clip or after screenshot), then that developer's unplanned entries, in the plan column's order: per developer, Done, Built, In progress, Not started, then entries. An entry presented on its own has a breadcrumb back to its stack ("Overview › Scott's unplanned work › this entry"). The arrow keys step; the first Esc leaves Present, the second returns to Overview. This is how the team runs a sprint review: one developer drives, everyone watches each card's live page, video and diff in turn.
 
 ## 9. Card state, derived
 
@@ -193,7 +204,7 @@ Opening **Unplanned work** in Review shows its commits as the same collapsible c
 | State | When |
 |---|---|
 | **Done** | A commit that closes the card is in a release that is live. |
-| **Built, not live** | A commit closes the card, or the card was split out, and that commit is in no live release. |
+| **Built, not live** | A commit closes the card, and that commit is in no live release. |
 | **In progress** | The card has at least one commit that names it, or someone took it (`/take`, `/fix-bug`). |
 | **Not started** | None of the above. |
 
@@ -207,7 +218,7 @@ Opening **Unplanned work** in Review shows its commits as the same collapsible c
 
 **R20.** **Card references.** A commit names a card through the feedback loop's grammar: `(bug <id>)` in the subject closes it (`how='closes'`); a `Bug-Progress: (bug <id>)` trailer names it without closing (`how='names'`). A body that merely quotes an id is not a reference. A commit may name several cards.
 
-**R21.** **Unplanned work** collects, per developer per sprint, every recorded commit whose author maps to that developer, that names no card, and whose subject is not a release commit (`chore(release)` or the project's equivalent). Release commits are recorded but never counted as work.
+**R21.** **Unplanned work** collects, per developer per sprint, every recorded commit whose author maps to that developer, that names no card, and whose subject is not a release commit (`chore(release)` or the project's equivalent). A commit that an entry covers shows inside that entry; the rest are other commits. Release commits are recorded but never counted as work.
 
 **R22.** **Authors.** A commit's author email maps to a developer through a small map of each developer's addresses. An author who maps to no one shows by git name, in an "Unassigned" Unplanned work card. If agent sessions commit under one person's identity, all agent work lands in that person's card; the page shows it as it is (open question Q2).
 
@@ -219,11 +230,11 @@ Opening **Unplanned work** in Review shows its commits as the same collapsible c
 
 Everything a developer does on the page, an agent can do from Claude Code, through the same server functions.
 
-**R25.** **One write path.** The page and the agent commands call the same functions (`addCard`, `planCard`, `unplanCard`, `reorderCard`, `splitOut`, `attachEvidence`), so plan kind, ranks and the release-commit rule live in one place. No script writes plan columns with raw SQL.
+**R25.** **One write path.** The page and the agent commands call the same functions (`addCard`, `planCard`, `unplanCard`, `reorderCard`, `makeEntry`, `attachEvidence`), so plan kind, ranks and the release-commit rule live in one place. No script writes plan columns with raw SQL.
 
 **R26.** **Agents act as their developer.** An agent's command authenticates as the developer running it (a personal token or the developer's session), and the database rules that allow a developer allow it. It does not use the service key, which bypasses row security; a second developer's machine should never need it.
 
-**R27.** **Every change is logged with its actor** in the feedback loop's `bug_events`: `planned`, `unplanned`, `reordered`, `added`, `split`, `evidence_added`, each with the person and, when an agent did it, the Claude session. The Details origin line and a card's history read this.
+**R27.** **Every change is logged with its actor** in the feedback loop's `bug_events`: `planned`, `unplanned`, `reordered`, `added`, `entry_made`, `evidence_added`, each with the person and, when an agent did it, the Claude session. The Details origin line and a card's history read this.
 
 The commands (names are suggestions; avoid colliding with any student or product skills you already ship):
 
@@ -272,7 +283,7 @@ Nobody goes back after a sprint to record demos. The moment to make one is when 
 
 ### 12.3 The show-it skill
 
-**R30.** `/show-it <card>` is the agent's last step before the commit that closes a card with a visible change. It:
+**R30.** `/show-it <card>` is the agent's last step before the commit that closes a card with a visible change. Run with no card at the end of unplanned work, `/show-it` makes an **entry** instead: it asks for or writes a title, takes the commits this Claude session made since its last entry (by the `Claude-Session` trailer), and films and screenshots the same way. It:
 
 1. Reads the card: its page, what was asked, the plan line.
 2. Uses the agent's running dev server (the kit's `dev-port` hook assigns the port) or starts one.
@@ -289,7 +300,7 @@ For the recorder, see [`DRIVING-THE-APP.md`](./DRIVING-THE-APP.md); LawGrader's 
 
 - If the commit **closes a card** (`(bug <id>)` with no `Bug-Progress`) and changes files the project marks as visible (a configurable glob, for example `src/routes/**`, `src/components/**`, `*.css`), it takes the after screenshots of the card's page on the agent's dev server, if one is running, and saves them under `.demos/<card>/`. If no server is running it writes a one-line note to the hook log and skips.
 - If that commit has no `clip.mp4` in `.demos/<card>/`, it prints one line: "No clip for <id>. Run `/show-it <id>` and amend nothing: the clip attaches to the card, not the commit." It never blocks a commit; a hotfix may have nothing to show.
-- If the commit names no card, it does nothing: that work lands in Unplanned work, and Split out can get a demo later with `/show-it`.
+- If the commit names no card, it takes no screenshots: the work is unplanned, and its demo comes from `/show-it` making an entry when the agent finishes it. Until then the commit shows under Other commits.
 
 **R32.** The hook's capture and the skill share one capture module, so the screenshots look the same whichever made them.
 
@@ -316,7 +327,8 @@ For the recorder, see [`DRIVING-THE-APP.md`](./DRIVING-THE-APP.md); LawGrader's 
 - Points, sizes, estimates, capacity. Every card counts as one.
 - Status columns (Kanban to do / doing / done). Lists are priority; status is a chip and a grouping in Review.
 - Goals per sprint, sprint numbers, a Close sprint button. Sprints roll over by themselves.
-- An AI sweep that groups loose commits into proposed cards. Unplanned work plus Split out does the same job by hand, and with two or three developers that is fast. Add a sweep later if loose commits pile up.
+- An AI sweep that groups loose commits into proposed cards. The agent that did the work makes the entry with `/show-it`, which groups the commits better than a sweep can afterward. Add a sweep later if other commits pile up.
+- Splitting unplanned commits into cards, and creating a card for each piece of unplanned work automatically. See section 16.
 - A Shipped column in Review. It existed to catch commits on no card; Unplanned work catches them on the plan instead.
 
 ## 14. Build checklist
@@ -324,12 +336,12 @@ For the recorder, see [`DRIVING-THE-APP.md`](./DRIVING-THE-APP.md); LawGrader's 
 1. The developer grant, its capability function, and the Build rail item (R1 to R5).
 2. Migration: the plan columns on `bug_reports`; `repo_commits`, `commit_cards`, `releases`; RLS that lets developers write plan columns and nobody else; reviewed by a human before it runs anywhere.
 3. The sprint module: length, boundary, time zone, `sprintFor(moment)`, carried derivation; unit-tested across a daylight saving change (R6, R9, R10).
-4. The one write path: `addCard`, `planCard`, `unplanCard`, `reorderCard`, `splitOut`, `attachEvidence`, each writing `bug_events` (R12, R13, R25, R27).
+4. The one write path: `addCard`, `planCard`, `unplanCard`, `reorderCard`, `makeEntry`, `attachEvidence`, each writing `bug_events` (R12, R13, R25, R27).
 5. Commit recording: the push webhook with signature check, the backfill command, the reference parser, the author map, the release-commit rule (R18 to R22).
 6. The ship step writes `releases`, stamps commits, and records card ids on release lines (R24).
 7. State derivation (R17).
-8. Plan mode: inbox with tabs and program chips, + New card, the plan with drag and button equivalents, Unplanned work, Details (R11 to R14).
-9. Review mode: plan grouped by outcome, Overview, Demo, Present, breadcrumb, Esc, arrow keys, URLs (R11, R15, R16).
+8. Plan mode: inbox with tabs and program chips, + New card, the plan with drag and button equivalents, Details (R11 to R14).
+9. Review mode: plan grouped by outcome, Overview, Demo, the Unplanned work stack, Present over cards and entries, breadcrumb, Esc, arrow keys, URLs (R11, R15, R16, R38).
 10. Agent commands over the same functions, authenticated as the developer (R25 to R28).
 11. Demo artifacts (section 12): the private bucket and `card_demos`; the shared capture module; `/show-it`; the post-commit capture and reminder with the project's visible-files glob; upload in `pre-push`; the release video in the ship step; the fixture-account guard (R29 to R37).
 
@@ -350,12 +362,13 @@ For the recorder, see [`DRIVING-THE-APP.md`](./DRIVING-THE-APP.md); LawGrader's 
 **Commits**
 - The webhook rejects a bad signature and writes nothing; the same push twice records once.
 - `(bug X)` closes X; `Bug-Progress: (bug X)` names X without closing; a quoted id in the body does nothing.
-- A commit naming no card lands in its author's Unplanned work for the right sprint, including one made at 4:59 pm and one at 5:01 pm on the boundary day.
+- A commit naming no card and covered by no entry lands in its author's Other commits for the right sprint, including one made at 4:59 pm and one at 5:01 pm on the boundary day.
 - `chore(release)` is recorded and never appears in Unplanned work or any count.
-- Split out moves exactly the ticked commits to a new `found` card; they leave Unplanned work.
+- `/show-it` on unplanned work makes one entry from exactly that session's commits since its previous entry; they leave Other commits and appear in the entry.
+- Unplanned work never appears in Plan mode or in the inbox, and no control can plan or assign an entry.
 
 **Review**
-- The planned headline ignores added and found cards.
+- The planned headline ignores added cards and unplanned entries.
 - A done card's Demo has a working Open it live link, the release with its line highlighted, and the diff.
 - A built card's Demo says it is not live and disables the link.
 - Present steps through exactly the cards with something to show; Esc leaves Present, then returns to Overview; Back in the browser works.
@@ -387,8 +400,10 @@ For the recorder, see [`DRIVING-THE-APP.md`](./DRIVING-THE-APP.md); LawGrader's 
 | Creating a card when a session starts work on no card | Sessions are often abandoned; the plan filled with cards for work that never happened (lesson L4). |
 | Choosing an owner when adding a card | Adding and assigning are separate decisions; the inbox is where unassigned work waits. |
 | Recording commits in the local post-commit hook | Misses other machines; records shas that change on rebase or are never pushed. |
-| An AI sweep that proposes cards for loose commits | Useful with many developers; with two or three, Split out by hand is faster to trust. Kept as a later option. |
-| Counting added or found work toward the planned total | It hides the scope change the review exists to show. |
+| An AI sweep that proposes cards for loose commits | The agent that did the work groups it better with `/show-it` at the moment it finishes. Kept as a later option. |
+| Split out: turning chosen unplanned commits into a card | Makes a person sort commits after the fact, and turns done work into cards that carry plan machinery (state, owner, rank, reporter) they do not need. |
+| A card for each piece of unplanned work, created automatically | Agents commit constantly (one LawGrader sprint: about 35 sessions, 194 commits), so this makes dozens of cards nobody chose, crowding the plan and the counts. A wrong grouping becomes a wrong card. Entries in one stack give each piece the same demo without any of that. |
+| Counting added work or unplanned entries toward the planned total | It hides the scope change the review exists to show. |
 | Points, sizes, goals, sprint numbers, a Close sprint button | Noise for a small team; tried and dropped in the first version. |
 
 ## 17. Lessons from the first version
@@ -396,7 +411,8 @@ For the recorder, see [`DRIVING-THE-APP.md`](./DRIVING-THE-APP.md); LawGrader's 
 - **L1. Scope every rule to a mode.** "A card looks the same everywhere" was right for Plan and wrong for Review. Write each rule with the mode it belongs to, and check a new rule against both modes before applying it to both.
 - **L2. Busy is a failure, not a style.** The first version's inbox had seven filters, Review had four tabs on its left rail, and the overview had seven sections. The team said it was too busy to read. Every element in this version earns its place by answering the mode's one question.
 - **L3. Always a way back.** In the first version, clicking into a card from the overview left no way back without a refresh. The breadcrumb, Esc, and URLs that the Back button understands are required, not polish.
-- **L4. The commit is the evidence, not the session.** "Create a card when a session starts unplanned work" made every abandoned exploration a card. Waiting for the first commit, and collecting it in one Unplanned work card per developer, keeps the plan clean and loses nothing; Split out recovers the work worth showing.
+- **L4. The commit is the evidence, not the session.** "Create a card when a session starts unplanned work" made every abandoned exploration a card. Waiting for the first commit keeps the plan clean, and the agent's own `/show-it` at the end of the work turns those commits into an entry with a demo, so nothing is lost.
+- **L6. Done work does not need to be a card.** A card exists to be decided on. Work nobody chose and that is already finished needs a demo, not a row in the plan; one stack per developer gives it that.
 - **L5. Show the release.** In agentic development, what shipped in which release is hard to reconstruct a week later. The Demo shows the release, links its notes and highlights the card's line, so the review and the release notes tell the same story.
 
 ## 18. Open questions
