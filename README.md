@@ -12,6 +12,7 @@ It started as a fix for parallel agents colliding on ports, the database, and th
 | **Hooks and guardrails** | Automatic checks that keep agent-written code clean and stop risky commands before they run | [`HOOKS.md`](./docs/HOOKS.md): git guard, schema lock, file-size ratchet, import boundaries, pre-commit and pre-push gates |
 | **Memory** | Preferences and project context that carry from one session to the next, and from one teammate to another | [`memory-pack/`](./memory-pack/README.md); `.claude/team-memory/`; [`/share-memory`](./skills/share-memory/SKILL.md) |
 | **Bug feedback loops** | A one-click in-app bug report that hands a coding agent everything it needs to fix the problem | [`FEEDBACK-LOOP-SPEC.md`](./docs/FEEDBACK-LOOP-SPEC.md); [`/fix-bug`](./skills/fix-bug/SKILL.md) |
+| **Sprint collaboration** | Developers and their agents plan a sprint from one inbox, then review card by card what shipped: the live page, a video, before and after screenshots, the release, and the diff | [`SPRINT-COLLABORATION-SPEC.md`](./docs/SPRINT-COLLABORATION-SPEC.md) |
 | **Agents that test your app** | Agents click through your app like a user, critique the experience, and file what they find | [`/ux-critique`](./skills/ux-critique/SKILL.md); [`WALKS-AND-SWEEPS-SPEC.md`](./docs/WALKS-AND-SWEEPS-SPEC.md); [`CRAWLERS-SPEC.md`](./docs/CRAWLERS-SPEC.md); [`DRIVING-THE-APP.md`](./docs/DRIVING-THE-APP.md) |
 
 Also in the kit: spec-driven builds ([`/spec`](./skills/spec/SKILL.md), [`/build-spec`](./skills/build-spec/SKILL.md)), a release pipeline with a staging twin and release flags ([`RELEASE-PIPELINE.md`](./docs/RELEASE-PIPELINE.md)), "view as" any user ([`IMPERSONATION-SPEC.md`](./docs/IMPERSONATION-SPEC.md)), and hub-and-spokes for projects spread across folders ([`HUB-AND-SPOKES.md`](./docs/HUB-AND-SPOKES.md)).
@@ -131,6 +132,7 @@ agent-team-kit/
     ├── WRITING-CLAUDE-MD.md      # how to write your project's CLAUDE.md (the shared brain)
     ├── CONVENTIONS.md            # transferable repo conventions
     ├── FEEDBACK-LOOP-SPEC.md     # stack-agnostic build spec: the in-app feedback + bug-fix loop
+    ├── SPRINT-COLLABORATION-SPEC.md # stack-agnostic build spec: plan a sprint from the inbox, review it as demos
     ├── SIDEBAR-SPEC.md           # stack-agnostic build spec: the collapsible left nav rail
     ├── MOCKUP-SHELLS-SPEC.md     # stack-agnostic build spec: freeze a real page into an editable mockup shell
     ├── IMPERSONATION-SPEC.md     # stack-agnostic build spec: view any page as any user (or role), exit from the rail
@@ -217,6 +219,10 @@ Alongside them, the **pre-push gate** runs your typecheck + tests (tag must-neve
 [`docs/FEEDBACK-LOOP-SPEC.md`](./docs/FEEDBACK-LOOP-SPEC.md) is a high-fidelity, stack-agnostic spec for a feedback system built for the AI-native era: a one-click widget that captures a report with rich machine context (screenshot, breadcrumbs, console and network rings, errors, environment, all secret-scrubbed in the browser), an admin inbox that hands the whole bundle to a coding agent with `/fix-bug <id>`, and a `post-commit` hook that resolves the report and notifies the reporter, bound to the fix commit. It pairs with the bundled `fix-bug` skill, which is the agent side of the same loop.
 
 It's a spec rather than code because the right implementation depends on your stack, but it is detailed down to the modal layout, the database schema and constraints, the capture bundle shape, and a build checklist, so a coding agent can build it in SvelteKit, React, Rails, or anything. It assumes Supabase and calls out the generic equivalent for every Supabase-specific piece. This is, on its own, one of the higher-leverage things a small product team can stand up: it makes reporting cheap, fixing well-informed, and the reply automatic.
+
+## Included: sprint collaboration
+
+[`docs/SPRINT-COLLABORATION-SPEC.md`](./docs/SPRINT-COLLABORATION-SPEC.md) builds on the feedback loop to give a small team of developers and their agents one page with two modes. **Plan** has three columns: the inbox, which is the whole backlog (widget reports plus cards added by hand or by an agent); each developer's ranked plan for the sprint, filled by dragging; and the card's details. **Review** has two: the same plan grouped by what happened, and a **Demo** of each card: where it is live, the release that carried it with its release-note line highlighted, the video and before and after screenshots, and every commit's diff, with a Present mode for running the meeting. Commits that name no card collect in one Unplanned work card per developer, so nothing is lost and nothing clutters the plan, and Split out turns the work worth showing into a card afterward. The demo is made when the work is committed: a `show-it` skill films a short clip of the change before the closing commit, a post-commit hook takes the after screenshots, the diffs come from the recorded commits, and the ship step joins the clips into a video for the release notes (modeled on LawGrader's release reels).
 
 ## Included: the collapsible sidebar
 
