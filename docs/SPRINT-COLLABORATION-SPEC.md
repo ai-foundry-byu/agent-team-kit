@@ -78,6 +78,12 @@ Agentic development is fast. A developer with a few Claude Code sessions can shi
 
 **R4.** **Where it sits in the navigation.** Default: one more section in the existing rail, `Build`, holding one item, `Sprint`, shown only to developers in every program or tenant view. The inbox lives inside Sprint, so a developer does not also need a separate Feedback inbox item; non-developer admins keep theirs where it is. Use a separate admin area instead only when the app already has one, or when admins who must not see developer tools share the rail (the original LawGrader case: school admins inside `/admin`).
 
+**R4a.** **Lanes.** In an app that serves several programs or tenants, each with its own rail, the Build section shows only in a lane where the developer already holds a product role there. The grant never opens a program to anyone: a developer with a role only in program B sees Build in B's rail and has no access to A at all. (First build, 2026-11-12: Scott holds roles in both lanes and sees Build in both; JD, a leader in one, sees it only there.)
+
+**R4b.** **Cards are filtered by program in the database.** A developer reads cards only from programs where they hold a role, enforced by row-level security, not by the page. On another developer's plan, cards the viewer cannot read show at most as a count ("+3 in Strategy"), never a title, id or reporter; a count that needs a function returns numbers only.
+
+**R4c.** **The grant has no program and no rank.** A small `app_developers` table (`user_id`, `granted_by`, `since`, `until`) fits better than the grants table when that table requires a program. Developer never affects impersonation (R3).
+
 **R5.** Every write is checked on the server against the grant (row-level security on the plan columns, or the server action's guard). Hiding the rail item is not access control.
 
 ## 5. The data model
@@ -121,6 +127,8 @@ No new table for cards. Add plan columns to `bug_reports` from the feedback-loop
 **R9.** Two settings, kept in one config module: the sprint **length** (one or two weeks) and the **boundary** (a weekday and a local time in the team's time zone, for example Friday 5 pm America/Denver, which is when the team meets). The sprint containing a moment is computed from these with a real time-zone library, never a fixed UTC offset, so a boundary does not drift by an hour across daylight saving time.
 
 **R10.** Sprints are named by their dates everywhere: "Sprint ending Fri, Nov 20", with the range "Nov 7 to Nov 20" beside it.
+
+**R10a.** A sprint's working days may be shorter than its length. The first build uses one-week sprints that run Monday to Saturday: the boundary is the local midnight that ends Saturday, Sunday belongs to the next sprint, and the sprint is named by its Saturday ("Sprint ending Sat, Nov 14", "Nov 9 to Nov 14"). Planned versus added (R12) uses the boundary, so a card put on the plan on Sunday or later counts as added. A team that reviews whenever it likes needs no meeting time in the setting; the review is open at any point in the sprint.
 
 ## 6. The page: two modes with different jobs
 
@@ -444,6 +452,14 @@ For the recorder, see [`DRIVING-THE-APP.md`](./DRIVING-THE-APP.md); LawGrader's 
 - **L6. Done work does not need to be a card.** A card exists to be decided on. Work nobody chose and that is already finished needs a demo, not a row in the plan; one stack per developer gives it that.
 - **L5. Show the release.** In agentic development, what shipped in which release is hard to reconstruct a week later. The Demo shows the release, links its notes and highlights the card's line, so the review and the release notes tell the same story.
 
+## 17a. Notes from the first build (strategy.byu.edu, 2026-11-12)
+
+- **Commit grammar.** The app's existing hook reads `(bug <id>)` in the subject, and a `Bug-Progress:` trailer turns subject references into mentions; the parser accepts that and the spec's `Bug-Progress: (bug <id>)` form. Pick one grammar per app and parse it in one function.
+- **Diffs are stored with the commit.** A push webhook carries file lists but no diffs or line counts, so the webhook records the commit and the backfill (run by the ship step) fills in per-file diffs, trimmed, so the Demo needs no code-host token at read time.
+- **A real 403.** A streamed page has already sent 200 by the time a layout refuses; the refusal belongs in middleware (or equivalent) for the page's own path, with the layout and every write checking again.
+- **R26 gap.** Without personal tokens, the agent commands write with the service role on the developer's machine and name the developer and session as the actor in every event. Replace with a personal token before a second developer runs them on a machine without the service key.
+- **R37 without a staging database.** Capture refuses any target that is not a local dev server; a local server still reads live data, so the demo bucket is private to developers and clips are filmed on pages whose visible rows are the developer's own work.
+
 ## 18. Open questions
 
 | # | Question | Recommended default |
@@ -458,4 +474,4 @@ For the recorder, see [`DRIVING-THE-APP.md`](./DRIVING-THE-APP.md); LawGrader's 
 | Q8 | Narrated or captions only? | Captions always; a voice is optional per project (LawGrader voices its reels). Narration costs a voice API call and a check that the take matches the text. |
 | Q9 | Who sees the release video? | Developers first, as LawGrader does for its super admins. Showing it to every user on the release-notes page is a separate decision per app. |
 | Q10 | How does the hook find the card's page? | The card's `route` (from the report, or the Page field of a card added by hand). A card with no route gets no automatic screenshots. |
-| Q11 | Does a card or entry that is built but not shipped show its clip in Review? | No (strict): its Demo shows only its status, "Not shipped yet: goes out with the next `/ship`", and the clip and screenshots appear once it is in a release, so nothing looks finished until it is live. The lenient alternative shows the clip early, labelled as not live. Section 8.3 describes the lenient behavior until this is decided. |
+| Q11 | Does a card or entry that is built but not shipped show its clip in Review? | **Decided for the first build (2026-11-12): lenient.** The clip and screenshots show as soon as they exist, labelled "Not live yet: filmed on a local build", and Open it live stays disabled until a release carries the card. The strict alternative (status only until it ships) remains reasonable for a team that demos only shipped work. |
