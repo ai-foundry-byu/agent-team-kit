@@ -12,6 +12,35 @@ It was designed in two passes. A first version was built and used in a productio
 
 Everything anyone wants done lives in one **inbox**: reports from the Feedback widget, and cards a developer or an agent adds by hand. Planning is dragging cards from the inbox onto a developer's **plan** for the sprint, in rank order. Nothing is copied: a card on a plan is the same row, with an owner, a sprint and a rank set on it. Work happens in Claude Code sessions; commits that name a card attach to it and close it, and work done without a card lands in the author's **Unplanned work**, a stack of demos that shows only in Review, so nothing is lost and nothing clutters the plan. When the sprint ends (or any time during it), **Review** shows the same plan grouped by what happened, and opening a card shows its **Demo**: what shipped, where to see it live, and the exact change.
 
+### 1.1 The development and accountability loop
+
+The whole spec serves one loop. It has six phases, and four actors share the work: **anyone** (who reports and hears back), the **developer** (who decides and answers for the result), the **agent** (Claude Code, which does the work), and **automation** (hooks, the push webhook and the app, which record it). Every phase leaves a record, so the human review at the end can show what was asked, who took it, what changed, and proof that it works in production.
+
+| Phase | Who acts | What happens | What it records |
+|---|---|---|---|
+| **1. Request** | Anyone, developer, agent | A feature request, bug or idea enters the inbox: a Feedback widget report with its screenshot, **+ New card** on the Sprint page, or `/file-card` from Claude Code. The inbox is the whole backlog. | The card and its ticket id; the reporter's words and screenshot |
+| **2. Plan** | Developer (agent may propose) | The developer drags cards onto their plan for the sprint, in rank order. `/plan-next-sprint` can propose a plan, which the developer approves. | Owner, sprint, rank; planned (on the plan before the sprint started) or added mid-sprint |
+| **3. Build** | Agent | `/take` or `/fix-bug` starts a Claude Code session on the card. Its commits name the card with `Bug-Progress:`. | Commits that name the card |
+| **4. Agentic demo** | Agent | Before the closing commit, the agent runs `/show-it`, which films a short captioned clip of the change and takes after screenshots (section 12). | The clip and screenshots |
+| **5. Commit and ship** | Agent, then developer, then automation | The closing commit (`(bug <id>)` with a `Bug-Note:`) closes the card; the post-commit hook takes screenshots if `/show-it` did not and nudges if there is no clip. The developer pushes and runs `/ship`: the webhook records every commit on its card, and `/ship` writes the release notes, joins the clips into a release video, and tells the reporter once the deploy is live. | The card closed by its commit; the release, its notes line and its video |
+| **6. Human review** | Developers together | Review mode: each developer's plan grouped by what happened, a Demo for every card, each developer's Unplanned work, and Present for the meeting. Follow-ups become new cards in the inbox, and the loop starts again. | Planned done out of planned, with added and unplanned work counted separately |
+
+**Work with no card** skips only Request and Plan. It is committed as it goes. When the agent finishes it, `/show-it` (run with no card) films it the same way and makes an entry in that developer's Unplanned work from the session's commits. It is then pushed, recorded and shipped like any other work, and appears in Human review once it is in a release.
+
+**The demo shows shipped work.** The clip is filmed at phase 4, while the change is fresh, but Review presents it as the demo of what went out: the release that carried it, its notes line, and the live page. Work that has not shipped is listed in Review so the plan can be checked, but it is not demonstrated as done (open question Q11).
+
+**What the review can answer, and where the answer was recorded:**
+
+| Question in the review | Answered by | Recorded in phase |
+|---|---|---|
+| What was asked, and by whom? | The report or card, with the reporter's words and screenshot | 1. Request |
+| Who said they would do it, and when? | Owner, sprint and rank; planned or added | 2. Plan |
+| What was actually changed? | Every commit on the card, with its diff and a link to it | 3. Build, 5. Commit and ship |
+| Does it work? | The clip, before and after screenshots, and Open it live | 4. Agentic demo, 5. Commit and ship |
+| Did it reach people? | The release it shipped in, its notes line, and the reporter told | 5. Commit and ship |
+| What got done that nobody planned? | Each developer's Unplanned work: entries with demos, then other commits | 4. Agentic demo |
+| Did we do what we said? | Planned done out of planned, kept apart from added and unplanned work | 6. Human review |
+
 ## 2. Why this is worth building
 
 Agentic development is fast. A developer with a few Claude Code sessions can ship more in a day than they can remember by Friday, and much of it was never planned. Commit logs and release notes record it, but nobody reads a commit log in a meeting. What a small team needs is:
@@ -429,3 +458,4 @@ For the recorder, see [`DRIVING-THE-APP.md`](./DRIVING-THE-APP.md); LawGrader's 
 | Q8 | Narrated or captions only? | Captions always; a voice is optional per project (LawGrader voices its reels). Narration costs a voice API call and a check that the take matches the text. |
 | Q9 | Who sees the release video? | Developers first, as LawGrader does for its super admins. Showing it to every user on the release-notes page is a separate decision per app. |
 | Q10 | How does the hook find the card's page? | The card's `route` (from the report, or the Page field of a card added by hand). A card with no route gets no automatic screenshots. |
+| Q11 | Does a card or entry that is built but not shipped show its clip in Review? | No (strict): its Demo shows only its status, "Not shipped yet: goes out with the next `/ship`", and the clip and screenshots appear once it is in a release, so nothing looks finished until it is live. The lenient alternative shows the clip early, labelled as not live. Section 8.3 describes the lenient behavior until this is decided. |
