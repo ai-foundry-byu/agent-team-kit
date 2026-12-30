@@ -204,11 +204,11 @@ Computer                             Phone
 +----------------------+             +----------------------+
 | (◇) Activities       |  tab 1      |                      |
 | (◇) Age groups     3 |  tab 2      |   the page           |
-| (◇) Find a guest     |  tab 3      |                      |
-| (◇) Requests      12 |  tab 4      |                      |
+| (◇) Requests      12 |  tab 3      |                      |
+| (◇) Alerts           |  tab 4      |                      |
 |                      |             +----------------------+
 | Camp life            |  heading    | (◇) (◇) (◇) (◇)  ☰•  |
-| (◇) Alerts           |  in More    | Act Age Find Req More|
+| (◇) Find a guest     |  in More    | Act Age Req Alrt More|
 | (◇) Tournaments      |  in More    +----------------------+
 | Office               |  heading
 | (◇) Report           |  in More    More opens a sheet with the same
