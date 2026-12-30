@@ -186,23 +186,48 @@ report whatever remains.
 
 ## 7. Report
 
-Always end with one report page, even when nothing was found. Write `findings.json` in the scratch folder
-and build the page with [`report.mjs`](./report.mjs) (the format is in the comment at its top):
+Always end with one report page, even when nothing was found. Write `findings.json` and its pictures in
+`personas/reports/<date>/` inside the project, and build the page there with [`report.mjs`](./report.mjs)
+(the format is in the comment at its top):
 
-    node <path>/report.mjs findings.json report/
+    node <path>/report.mjs personas/reports/<date>/findings.json personas/reports/<date>/report
 
-It shows, in this order: **decisions for the user**, numbered, each with a screenshot and a suggestion;
+Add `personas/reports` to `.gitignore`, and to the host's ignore file (`.vercelignore`) if there is one. Do not
+build it in a scratch folder: the answers the user pastes back name each picture by its full path, and scratch
+folders get cleared.
+
+The page opens with a **clickable contents list**: every section, and each decision by name with the user's
+answer beside it. A Contents link stays in the bar at the bottom. Then it shows, in this order: **decisions
+for the user**, numbered, each with a screenshot, a suggestion, two buttons and a note;
 anything still broken; **what was fixed**, with before and after pictures and the commit; whether each
 person finished their job before and after; and what was not tested.
 
 Look at the page once. Then publish the folder as a **private Claude artifact**, `index.html` and its
 pictures together, and give the user the link. If there is no artifact tool, or the project's
 confidentiality rules do not allow it, open the local file instead and say why. Pictures must show
-synthetic data only.
+synthetic data only. Then put the artifact's address in `findings.json` as `link`, rebuild, and update the
+artifact, so that pasted answers lead back to it.
+
+**The buttons.** Every decision has **Approve the build** and **Decline the feature**. When a decision is not
+something to build, such as a question for the client, set its `yes` and `no` labels to say what happens
+("Ask the client", "Skip it"). Write each `happened` and `suggest` so that it can be built from the pasted text
+alone: name the screen, the people it affects and what should change.
+
+**Copy all**, in the bar at the bottom, copies the answers as one message: approved items in full with the
+user's notes and picture paths, declined items, notes that need an answer, and what was left unanswered.
+Answers are saved in that browser as the user goes, by title, so keep the titles when you update the page.
 
 In the chat, write a few lines: how many were fixed, the decisions by number with your suggestion for each,
-that the fixes are committed but not pushed or deployed, and the link. When the user answers by number, do
-those, and update the same page.
+that the fixes are committed but not pushed or deployed, and the link.
+
+**When the answers come back**, pasted or by number:
+
+1. Read the pictures for the approved items, then build them, one commit and one check each.
+2. Leave declined items alone, and list them in `personas/USERS.md` as declined so the next run does not
+   suggest them again.
+3. Answer any note on an undecided item before building it.
+4. Update the same page: built items move to Fixed with before and after pictures, and the rest stay.
+   Do not push or deploy unless the user says so.
 
 ## What it cannot tell you
 
