@@ -17,7 +17,7 @@ Then, in plain words:
    order.
 4. **How to go back.**
 
-Run the migration on a disposable copy before showing this, and say that you did. Link the file. Say if its number clashes
+Run the migration on the local database (the [`database`](../database/SKILL.md) skill) before showing this, and say that you did. Link the file. Say if its number clashes
 with one on the main branch.
 
 **No migrations in this app yet?** Try the change on a database made before it, and say what a teammate must run,

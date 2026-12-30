@@ -25,6 +25,8 @@ mentor's skills.
 | **2. With the first working path** | | | |
 | Sign-in, with roles checked on the server | | | `NEW-OR-EXISTING.md` |
 | Every record has an owner, and every query is limited by it | | | `NEW-OR-EXISTING.md` |
+| Local database, rebuilt from nothing with one command | | | `/database setup` |
+| One customer cannot see another's records, and a test proves it | | | `/database` |
 | Synthetic data from a script | | | `/initial-build` step 3 |
 | Changes record who made them | | | `IMPERSONATION-SPEC.md` R35 |
 | Outside messages go through one switch | | | `NEW-OR-EXISTING.md` |
