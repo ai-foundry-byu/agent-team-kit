@@ -2,7 +2,7 @@
 
 The README lists "separate dev from prod" as an unsolved gap. This is the
 solution, and it is the **substrate the agentic QA layer stands on**: the place
-where crawlers and the [ux-critique](../skills/ux-critique/SKILL.md) critic can
+where crawlers and the [user-test](../skills/user-test/SKILL.md) critic can
 drive your real app, mutating data and firing actions, without spending real
 money, polluting production, or losing the ability to hit undo. Get this wrong
 and "let an agent fuzz the app" is a way to email your customers and bill your
@@ -134,7 +134,7 @@ Not all "drive the app" agents carry the same blast radius, and the rule differs
 - **Fuzzers** (the route/action/monkey [crawlers](./CRAWLERS-SPEC.md)) POST junk
   to every action and click everything. **Disposable project only, always.** Give
   them a hard seatbelt (below). They never touch prod.
-- **The deliberate critic** ([ux-critique](../skills/ux-critique/SKILL.md)) walks
+- **The deliberate critic** ([user-test](../skills/user-test/SKILL.md)) walks
   intended flows like a careful user. **Default disposable**, but it *may* be
   pointed at prod as a **deliberate escalation** for the rare case that needs real
   prod data (reproducing a bug against a specific real record) or a real

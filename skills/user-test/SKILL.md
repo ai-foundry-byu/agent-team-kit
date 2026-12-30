@@ -1,6 +1,6 @@
 ---
 name: user-test
-description: Send agents to use the app as specific people, each with a real job to finish, then confirm what they find, fix the clear problems without asking, retest, and report. Learns who the app is for, proposes 3 to 5 personas for approval, gives each its own browser and its own copy of the data, and ends with a private report page: decisions for the user with screenshots, and what was fixed. The first run in a project works out who its users are and saves that. Use when the user says "/user-test", "send out personas", "UAT", "test this as real users", "pretend you're a <user>", "have someone try to break it", "user acceptance test", or wants the app hardened before a demo or a release. For one critic judging one flow against the code, use ux-critique. For crashes and 404s, use the crawlers.
+description: Send agents to use the app as specific people, each with a real job to finish, then confirm what they find, fix the clear problems without asking, retest, and report. Learns who the app is for, proposes 3 to 5 personas for approval, gives each its own browser and its own copy of the data, and ends with a private report page: decisions for the user with screenshots, and what was fixed. The first run in a project works out who its users are and saves that. Use when the user says "/user-test", "send out personas", "UAT", "test this as real users", "pretend you're a <user>", "have someone try to break it", "user acceptance test", or wants the app hardened before a demo or a release. Can also send one critic to judge a single flow step by step ("walk me through X and critique it", "UX review", "does this flow make sense"). For crashes and 404s, use the crawlers.
 ---
 
 # user-test, agents that use the app as its users
@@ -13,12 +13,9 @@ something, and can do it again after every fix.
 This is user testing done by agents. It is not QA, which checks the app against its spec, and it is not
 user acceptance testing, which is the client's own people signing off. Run it before asking for that sign-off.
 
-| | [`ux-critique`](../ux-critique/SKILL.md) | `user-test` |
-|---|---|---|
-| Who | One critic | Three to five different people |
-| Reads the code first | Yes, to predict what should happen | No, so it knows only what the screen says |
-| Asks | Does this flow match what it should do? | Can this person finish their job? |
-| Best at | A close look at one flow | Finding what nobody on the team thought to try |
+It can also send **one critic** for a close look at one flow. Everyone else judges the app knowing only what the
+screen says. The critic reads the code first, so it also catches a step that does something other than what the
+code or the screen promises.
 
 ## What the user can type
 
@@ -29,6 +26,7 @@ The command alone is enough. Anything after it narrows the run; never require it
 | `/user-test` | Work out the users if this is the first run, then propose people for whatever changed most recently |
 | `/user-test the new checkout` | Only the people who touch that part |
 | `/user-test a nurse on her phone and a skeptical pharmacist` | Use those people. Suggest at most one more |
+| `/user-test critique the checkout` | One critic, step by step through that flow. No people to approve, so start at once |
 | `/user-test before Monday's demo` | The path the demo will follow, and what would embarrass the presenter |
 | `/user-test again` | The same people as last time, to check the fixes, plus one new person |
 | `/user-test who` | Steps 1 and 2 only: show or update the user types and send nobody |
@@ -75,6 +73,11 @@ them across the people you choose:
 - **The expert who checks facts**, who compares numbers, words and rules with a source and does the sums.
 - **The one who tries to break it**: double taps, the Back button, two tabs, nonsense input, other people's records.
 
+**The critic** is the exception to reading no code. Send one when the user asks for it, or beside the people when one flow
+matters most. It needs no card. Its brief says: read the code behind each screen of this flow, and "Already intended"
+in `personas/USERS.md`. Then at every step write what should happen, take one action, look, and compare. Report only a
+real difference, or a next step a person would not find. Give the file where the fix probably belongs.
+
 Write each one as a card. Save the cards beside `USERS.md` in the project's `personas/` folder so
 the same people can come back next release.
 
@@ -101,6 +104,7 @@ message as the people, so the user can change any of them in a word. What the us
 | Demo mode, if the app has one | Its data and cast, with a world for each persona | The first sign-up, or the empty first day, is the test |
 | Accounts | New synthetic accounts, one or more per user type | A persona should arrive with no account and sign up |
 | Data | A lot, and realistic: months of history, long names, empty and overdue cases | The empty first day is the test |
+| Outside services and AI answers | Real ones, on test keys. A stand-in that always gives the same answer makes people report things that are not true | The cost or the wait is too high. Then list each stand-in as a known gap |
 | Browser | Playwright, hidden, Chromium | iPhone users matter: `"browser": "webkit"`. The user wants to watch: `"show": true` |
 | Screen | The device on each persona's card | |
 | Sharing | A separate copy of the data for each | Two people working together is the test |
@@ -237,6 +241,8 @@ that the fixes are committed but not pushed or deployed, and the link.
 
 ## What it cannot tell you
 
+**It is a list to judge, not a pass or fail.** Two runs will not find exactly the same things.
+
 These are not real users. An agent can show that a job cannot be finished, a number is wrong or a label
 makes no sense. It cannot show that anyone wants the product, will pay for it, or will keep using it. It
 is also more patient than people are, so something it calls "a little confusing" may lose a real person.
@@ -246,5 +252,9 @@ tell you.
 ## Learn from each run
 
 Before closing, add to `personas/USERS.md`: which people found something nobody else did, which found
-nothing new, any user type the run showed was missing, findings the user said were intended, and the choices that worked (where,
-accounts, seed command, browser). The next run starts from that.
+nothing new, any user type the run showed was missing, and the choices that worked (where, accounts, seed command,
+browser). The next run starts from that.
+
+Keep one list there called **"Already intended"**: each finding the user said was meant to be that way, with **their reason**. The
+reason is what lets a later run judge a new case. Every brief copies this list into "Already known". If the project has an older
+`taste.md`, move its lines here.

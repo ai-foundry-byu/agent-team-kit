@@ -10,7 +10,7 @@ its screenshot and context already attached.
 
 This is a spec, not code, so a coding agent can build it in whatever stack you
 use. It pairs with the [crawlers](./CRAWLERS-SPEC.md), the
-[ux-critique](../skills/ux-critique/SKILL.md) skill, and the
+[user-test](../skills/user-test/SKILL.md) skill, and the
 [feedback loop](./FEEDBACK-LOOP-SPEC.md), and it is the report-producing,
 ticket-filing evolution of that critic. It assumes Postgres + Supabase as the
 default and calls out the generic equivalent for anything specific.
@@ -33,7 +33,7 @@ spec asserts a handful of things and discards the rest. Walks and sweeps keep
 the **whole trail** (a screenshot per state, the URL, the console errors, the
 failed requests) and put a human (or an agent) in front of it to judge.
 
-The [ux-critique](../skills/ux-critique/SKILL.md) skill is the ancestor: an
+The [user-test](../skills/user-test/SKILL.md) critic is the ancestor: an
 LLM walking a flow with an expectation loop. This spec is what it becomes when
 you want it **repeatable, catalogued, and wired to the fix pipeline**: two
 named pass types, one report, one filing path.
@@ -74,7 +74,7 @@ state change on the way through.
 
 The unit of a walk is a **step**: an action, plus a plain-language sentence of
 what should happen, written *before* the action runs. This is the expectation
-loop from the ux-critic (predict → act → observe → judge), and the written
+loop from the critic (predict → act → observe → judge), and the written
 prediction is what turns a finding from a vibe into something concrete. The
 sentence lands next to the screenshot in the report, so a reviewer can judge
 "is this what I'd expect" without reading the script.
@@ -244,7 +244,7 @@ signal; a walk/sweep finding is your own QA output, generated in batches, and
 mixing them drowns the former and distorts every "how much feedback did we get"
 count. The [feedback spec's `source` column](./FEEDBACK-LOOP-SPEC.md#findings-come-from-humans-or-agents-the-source-tag)
 is exactly this axis: file with `source: 'walkthrough'` (alongside `'user'`,
-`'ux-critic'`, the crawler sources), and give the inbox a filter (*from people*
+`'persona'`, the crawler sources), and give the inbox a filter (*from people*
 / *from our passes* / *all*), defaulting to people.
 
 ### D2. The finding carries the same tidy context package
