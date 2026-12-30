@@ -59,7 +59,7 @@ how it ends. If a solo walk turns out to have other people in it, say so and swi
 
 ## On a student team
 
-**Use it whenever people talk about the app:** client calls, team meetings, and solo walks before and after a change.
+**Use it whenever people discuss the app:** client calls, team meetings, and solo walks before and after a change.
 What is said becomes the next tasks. When the project has a `HANDOFF.md`, these rules come first:
 
 - **Before a client call, read its "Client calls" line.** If it says no, or is blank, do not start: ask the mentor.
@@ -121,7 +121,7 @@ exploration: research is never wasted, and an unwanted build is.
   thing exists and is hard to find, which is a different fix.
 - Keep a running list: feedback, decisions, promises (who, what, when), open questions, ideas.
 
-## 4. Turning talk into work
+## 4. Turning discussion into work
 
 | What was heard | What to do |
 |---|---|
