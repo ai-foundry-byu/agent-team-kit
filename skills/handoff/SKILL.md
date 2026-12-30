@@ -58,6 +58,9 @@ Fill in every part from the code, `FOUNDATION.md`, `field/FIELD.md` and the hist
 what is in their head: what the client was promised, whether client calls may be recorded and used with an AI assistant, what not to touch, who to ask about what, and how to reach them. **Leave out
 anything the client's terms keep private from the team,** and tell the user what you left out.
 
+**Who releases:** the team, unless the user says otherwise. Each change and each release needs a teammate's approval, and
+whoever releases makes the tour. A release that changes the live database or real records stays with the mentor.
+
 "Yours now" holds one tiny practice change per student, for `/start`, and then three to five tasks, smallest
 first. The first can be finished in a day and seen on the screen. Give each one a line on what done looks like. If the project uses a task board, put them there and
 link to it.
@@ -96,6 +99,10 @@ access.
 
 Also check that nobody on the team needs a secret that opens real data or the live system. They get their own
 keys for development.
+
+**Prove the team can release without one.** Pushing a version tag, or merging, must put the app live by itself, with the
+keys held by GitHub or the host. If a release needs the mentor's laptop today, fix that, or write "mentor only"
+beside "Who releases" for now.
 
 ## 6. Finish
 

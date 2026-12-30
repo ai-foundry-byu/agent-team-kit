@@ -5,7 +5,7 @@
  *
  *   node student-build/install.mjs <project>          install or update
  *   node student-build/install.mjs <project> --only   also remove the kit's
- *        other skills (release to production, live calls, ...), when unedited
+ *        other skills (stage, promote, merge-worktree, ...), when unedited
  *   node student-build/install.mjs <project> --check  say what is left to fill in
  *   node student-build/install.mjs <project> --checks only the checks (install.sh uses this)
  *

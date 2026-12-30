@@ -19,10 +19,13 @@ straight to `main`, this section wins.
 3. Keep it small enough to submit within three days. Push the branch every day.
 4. Submit with the `submit` skill: it runs the checks, shows what changed as Today next to After, and opens
    the pull request when the student says to send it.
-5. A teammate reviews by using the change, not only by reading it. Sign-in, permissions, the database,
+5. A teammate reviews by using the change, not only by reading it. Nobody approves their own work, the team lead
+   included. Sign-in, permissions, the database,
    payments, and anything in `.github/` also need the mentor. **A change to real records needs the mentor's
    approval before it runs,** however small.
-6. Only the mentor, or someone they name, releases to real users.
+6. Anyone on the team can release with the `release` skill, once a teammate has approved everything in it, unless
+   `HANDOFF.md` names someone else. A release that changes the live database or real records goes to the mentor.
+7. Whoever releases it also makes the tour, with the `tour` skill.
 
 **Discussing the app**
 

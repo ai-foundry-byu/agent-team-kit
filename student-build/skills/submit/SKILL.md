@@ -51,7 +51,9 @@ Ask the teammate to review. `CODEOWNERS` adds the mentor when the change touches
 **A Schema or Data diff always needs the mentor,** so ask them yourself if it did not. Give the student the link
 and one line they can send to the teammate.
 
-Do not merge it. After approval, the student merges with "Squash and merge" and deletes the branch.
+Do not merge it. Nobody approves their own work, the team lead included. After approval, the student merges with "Squash
+and merge" and deletes the branch. Then say it is merged and not released yet, and offer the `release` skill if
+`HANDOFF.md` lets the team release.
 
 **When more work is added,** do steps 2 to 6 again on the same pull request. `changes.mjs --still <folder>` says
 whether the page is out of date.

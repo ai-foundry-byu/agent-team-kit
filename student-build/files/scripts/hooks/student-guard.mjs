@@ -10,6 +10,7 @@
  * The mentor's own computer: git config student-build.role mentor
  */
 import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { execFileSync } from "node:child_process";
 
 let p = {};
@@ -25,6 +26,13 @@ if (!text) process.exit(0);
 const git = (...a) => {
   try {
     return execFileSync("git", a, { cwd: p.cwd || process.cwd(), encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }).trim();
+  } catch {
+    return "";
+  }
+};
+const handoff = () => {
+  try {
+    return readFileSync(join(git("rev-parse", "--show-toplevel"), "HANDOFF.md"), "utf8");
   } catch {
     return "";
   }
@@ -67,8 +75,14 @@ for (const c of parts) {
       const targets = refs.length ? refs.map((r) => (r.includes(":") ? r.split(":").pop() : r)) : [git("branch", "--show-current")];
       if (targets.some((t) => isMain(t === "HEAD" ? git("branch", "--show-current") : t)))
         stop("main only changes through a pull request. Make a branch (git switch -c <short-name>), push that, and use the submit skill.");
-      if (words.includes("--tags") || targets.some((t) => /^(refs\/tags\/)?v\d/.test(t)))
-        stop("A version tag can release the app to real users. The mentor does that.");
+      if (words.includes("--tags") || words.includes("--follow-tags")) stop("Push one version tag by name: git push origin v1.2.3.");
+      // A version tag can release the app, so it must point at work that was approved and merged.
+      for (const r of refs.filter((x) => /^(refs\/tags\/)?v\d/.test(x.split(":").pop()))) {
+        if (/^[-*\s]*who releases:[*\s]*(the\s+)?(mentor|professor) only/im.test(handoff())) stop("HANDOFF.md says only the mentor releases this app.");
+        const sha = git("rev-parse", "--verify", "--quiet", r.split(":")[0].replace(/^\+/, "") + "^{commit}");
+        if (!sha) stop("Make the tag first, on its own, then push it. The release skill has the steps.");
+        if (git("merge-base", sha, "origin/main") !== sha) stop("That version is not merged into main on GitHub yet. A teammate approves it first: use the release skill.");
+      }
     }
   }
   if (sub === "commit" && !mentor && isMain(git("branch", "--show-current")) && git("rev-parse", "--verify", "HEAD")) {
