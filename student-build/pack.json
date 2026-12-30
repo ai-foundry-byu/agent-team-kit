@@ -1,7 +1,7 @@
 {
-  "version": "1.1.0",
+  "version": "1.2.0",
   "skills": ["spec", "build-spec", "mockup", "database", "changes", "fix-bug", "regression-check", "release", "user-test", "tour", "learn-field", "receipts", "share-memory", "listen"],
-  "packSkills": ["start", "submit"],
+  "packSkills": ["onboard", "submit"],
   "docs": [
     "FEEDBACK-LOOP-SPEC.md", "SIDEBAR-SPEC.md", "DEMO-MODE-SPEC.md", "IMPERSONATION-SPEC.md",
     "RELEASE-FLAGS-SPEC.md", "WALKS-AND-SWEEPS-SPEC.md", "MOCKUP-SHELLS-SPEC.md",

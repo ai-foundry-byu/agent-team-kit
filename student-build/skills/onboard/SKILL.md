@@ -1,9 +1,9 @@
 ---
-name: start
-description: Get a student ready to build on this app. Works out their computer and coding tool, fixes what is missing, teaches them what they inherited, and takes them through one small practice change to an open pull request. Use the first time someone opens the project, on a new computer, or when the user says "/start", "$start", "set me up", "help me get started", "I just joined", or "is my setup right".
+name: onboard
+description: Get a student ready to build on this app. Works out their computer and coding tool, fixes what is missing, teaches them what they inherited, and takes them through one small practice change to an open pull request. Use the first time someone opens the project, on a new computer, or when the user says "/onboard", "$onboard", "set me up", "help me get started", "I just joined", or "is my setup right".
 ---
 
-# start, from a fresh clone to a first change
+# onboard, from a fresh clone to a first change
 
 The student may be new to git, to this app, or to both. Do the work, explain each step in a sentence, and
 ask only what you cannot find out. Never ask them to paste a password or key into the chat.

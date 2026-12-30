@@ -61,14 +61,14 @@ anything the client's terms keep private from the team,** and tell the user what
 **Who releases:** the team, unless the user says otherwise. Each change and each release needs a teammate's approval, and
 whoever made the week's last release makes the weekly tour. Ask which day it goes out and who receives it. A release that changes the live database or real records stays with the mentor.
 
-"Yours now" holds one tiny practice change per student, for `/start`, and then three to five tasks, smallest
+"Yours now" holds one tiny practice change per student, for `/onboard`, and then three to five tasks, smallest
 first. The first can be finished in a day and seen on the screen. Give each one a line on what done looks like. If the project uses a task board, put them there and
 link to it.
 
 ## 4. Try it as a newcomer
 
 Clone the branch into a new temporary folder. Do not copy anything from the working folder, including `.env`.
-Give a fresh agent only that folder and this: "You are a new student developer. Run the start skill. Get the
+Give a fresh agent only that folder and this: "You are a new student developer. Run the onboard skill. Get the
 app running and explain what it is for. Write down everything you had to guess."
 
 Fix the project or the page for each guess. Then do it again with another fresh agent, until it gets through.
@@ -112,8 +112,8 @@ merge; do not merge it or invite anyone yourself.
 Then give the user:
 
 1. What the team gets, in three lines, and what is still "not yet".
-2. The message to send them, ready to paste: the repository, "clone it, open it in your tool, type `/start`
-   (or `$start` in Codex)", who to ask, and the first task.
+2. The message to send them, ready to paste: the repository, "clone it, open it in your tool, type `/onboard`
+   (or `$onboard` in Codex)", who to ask, and the first task.
 3. An agenda for a half-hour walkthrough. The students drive.
 
 A handoff is finished when each student's practice change is merged, not when the message is sent. Offer to

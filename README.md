@@ -7,7 +7,7 @@
 | You want to | Go to | Command |
 |---|---|---|
 | **Start an app,** and get to a first version in a day or two | [`initial-build/`](./initial-build/README.md) and [the method](./docs/CALL-TO-PROTOTYPE.md) | `/initial-build` |
-| **Hand an app to a team** of students or new developers | [`student-build/`](./student-build/README.md) | `/handoff`, then they type `/start` |
+| **Hand an app to a team** of students or new developers | [`student-build/`](./student-build/README.md) | `/handoff`, then they type `/onboard` |
 | **Add the kit to an app you already have** | [New app or existing app](./docs/NEW-OR-EXISTING.md), then [`ADOPT.md`](./docs/ADOPT.md) | `install.sh` |
 | **Add one feature** (feedback, demo mode, View as, release notes) | The build specs in [`docs/`](#whats-in-here-repository-map) | "Build this from the spec" |
 | **Run many agents at once** without collisions | [Two ways to run it](#two-ways-to-run-it-pick-one) | `cs`, `wt`, `cockpit` |
@@ -93,7 +93,7 @@ agent-team-kit/
 │   ├── install.mjs               # puts the pack in a project, or updates it (Mac, Windows, Linux)
 │   ├── pack.json                 # which skills, lessons and documents go in
 │   ├── files/                    # instructions, HANDOFF.md, the guard, the checks, GitHub settings
-│   └── skills/                   # start (set up, learn the app, first change), submit (open or review a change)
+│   └── skills/                   # onboard (set up, learn the app, first change), submit (open or review a change)
 │
 ├── hub/                          # hub-and-spokes: one command center per project, content mounted via --add-dir
 │   ├── install-hub.sh            # one-time: create ~/hubs, install the dispatcher + template, add the `hub` alias

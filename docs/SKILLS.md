@@ -33,8 +33,8 @@ The first column is the usual order. **6,N** is sixth the first time, then again
 |---|---|---|---|---|---|
 | 1,N | `listen` on a call, `listen solo` alone | **P L S** | Before the first build, and any time you discuss or improve the app. Everyone on a call agrees first | Notes and findings | `initial-build`, `mockup`, `spec`, `build-spec`, `fix-bug` |
 | 2, 3 | `initial-build`, which runs `learn-field` | **P** | The first two days | `field/FIELD.md`, `FOUNDATION.md` | `mockup`, `user-test`, `handoff` |
-| 4 | `handoff` | **P** | Ready for a team | `HANDOFF.md` | `start` |
-| 5 | `start` | **L S** | Once per computer | Their first merged change | |
+| 4 | `handoff` | **P** | Ready for a team | `HANDOFF.md` | `onboard` |
+| 5 | `onboard` | **L S** | Once per computer | Their first merged change | |
 | 6,N | `mockup`, which also makes clickable prototypes | P **L S** | A new feature or screen | The approved mockup | `spec` |
 | 7,N | `spec` | P **L S** | The look is agreed | The approved spec | `build-spec`, `changes` |
 | 8,N | `build-spec` | P **L S** | The spec is approved | A finished feature | `submit` |
@@ -132,7 +132,7 @@ one door, the release, lets everyone move fast behind it.
 
 **Why the pattern matters.** Everyone means to add the feedback loop and never decides not to. A page where each feature is done, not yet with a task, or not needed with a reason makes leaving something out a decision.
 
-**Project-specific to swap.** The rows of `FOUNDATION.md`, and `student-build/pack.json`. The student pack has two more skills, `start` and `submit`, which `install.sh` does not install.
+**Project-specific to swap.** The rows of `FOUNDATION.md`, and `student-build/pack.json`. The student pack has two more skills, `onboard` and `submit`, which `install.sh` does not install.
 
 ---
 
