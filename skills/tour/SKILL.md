@@ -1,6 +1,6 @@
 ---
 name: tour
-description: After shipping, write a short guided tour of what changed for one particular person, such as a manager, client or stakeholder. A numbered checklist with links and screenshots that has them open the app and try each new screen, feature and flow. Covers what went live since their last tour (the last 24 hours the first time), walks every step on the live app first, and opens as a formatted email in Chrome to paste into Outlook or Gmail. Use when the user says "/tour", "show my boss what's new", "what should they try", "walk them through the update", "checklist of what shipped", or "email what changed". For customer release notes, use push. For testing the app, use user-test.
+description: After shipping, write a short guided tour of what changed for one particular person, such as a manager, client or stakeholder. A numbered checklist with links and screenshots that has them open the app and try each new screen, feature and flow. Covers what went live since their last tour (the last 24 hours the first time), walks every step on the live app first, and opens as a formatted email in Chrome to paste into Outlook or Gmail. Use when the user says "/tour", "show my boss what's new", "what should they try", "walk them through the update", "checklist of what shipped", "email what changed", or "make the sprint review agenda". For customer release notes, use push. For testing the app, use user-test.
 ---
 
 # tour, have someone experience what shipped
@@ -19,6 +19,7 @@ The command alone is enough.
 | `/tour since Friday`, `/tour since v1.4` | That period instead |
 | `/tour the new checkout` | Only that part |
 | `/tour short` | The three stops that matter most |
+| `/tour for the sprint review` | Everything live since the last review, as the agenda for the meeting |
 | `/tour again` | Rebuild the last one over the same period, with the user's changes |
 
 ## 1. Settle the reader and the period
@@ -77,6 +78,28 @@ reader when a step sends or saves something.
 **Pictures must not show real people's data.** Take them on synthetic data, using the test copy at the same
 version if the live one has real records. Crop to the part that changed, with enough around it to recognize
 the page. Outline the new button if it is easy to miss.
+
+## The sprint review version
+
+The tour is the agenda: the group goes through the stops in order, in the live app. Everything above still
+applies, with these differences:
+
+- **Period:** since the last sprint review, logged under the reader "sprint review".
+- **Open with the sprint goal** and whether it was met, in one or two plain sentences (`goal`).
+- **Each stop gets** a time, the person who built it, and the question the group should answer (`minutes`,
+  `who`, `ask`). Drop a stop that needs no reaction; list it under "Smaller things".
+- **Someone other than the builder drives.** Watching a stakeholder use it shows more than a demo does.
+- **Say what was planned and not finished**, and why (`missed`). A review that shows only successes is not
+  one the group can plan from.
+- **End with the decisions needed** in place of the one question (`decide`).
+- **Fit the meeting.** Stops take at most two thirds of the time. Ask how long it is if you do not know;
+  assume 30 minutes.
+
+Send it the day before, so people can try the stops and arrive with opinions. During the meeting, write what
+people say under its stop number. Afterward, turn each into a bug, a decision or a backlog item. If the
+project has a Sprint page
+([`SPRINT-COLLABORATION-SPEC.md`](../../docs/SPRINT-COLLABORATION-SPEC.md)), take the goal, the unfinished
+cards and the builders from it, and link to it.
 
 ## 4. Build the email
 

@@ -11,6 +11,8 @@
 //   "more": ["smaller things to look at"], "also": ["changes they will not see"], "ask": "The one question.",
 //   "signoff": "Thanks,\nScott"
 // }
+// For a sprint review, also: "goal", "missed": [], "decide": [] (in place of ask), and on each stop
+// "minutes", "who" and "ask".
 // Leave shots out when the screen looks the same. width: about 560 for a laptop screen, 260 for a phone.
 import { readFileSync, statSync, writeFileSync } from 'node:fs'
 import { dirname, extname, resolve } from 'node:path'
@@ -20,7 +22,8 @@ if (!from) { console.error('node email.mjs tour.json'); process.exit(1) }
 const d = JSON.parse(readFileSync(from, 'utf8')), here = dirname(resolve(from)), stops = d.stops ?? []
 const e = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`)
 const fail = m => { console.error(m); process.exit(1) }
-for (const k of ['subject', 'greeting', 'intro', 'minutes', 'ask']) if (!d[k]) fail(`tour.json needs "${k}"`)
+for (const k of ['subject', 'greeting', 'intro', 'minutes']) if (!d[k]) fail(`tour.json needs "${k}"`)
+if (!d.ask && !d.decide?.length) fail('tour.json needs "ask", or "decide" for a sprint review')
 if (!stops.length) fail('A tour needs at least one stop')
 for (const s of stops) {
   if (!s.title || !s.do?.length || !s.expect) fail(`This stop needs title, do and expect: ${s.title}`)
@@ -47,19 +50,22 @@ const heading = t => P(`<b>${e(t)}</b>`, 'margin-top:18pt;font-size:13pt')
 const body = [
   P(e(d.greeting)),
   P(e(d.intro)),
+  d.goal ? P(`<b>Sprint goal:</b> ${e(d.goal)}`) : '',
   P(`${stops.length === 1 ? 'There is one thing' : `There are ${stops.length} things`} to try, about ${e(d.minutes)} ${d.minutes === 1 ? 'minute' : 'minutes'} in all.${d.signin ? ' ' + e(d.signin) : ''}`),
   ...stops.flatMap((s, i) => [
     P(`&#9744;&nbsp; <b>${i + 1}. ${e(s.title)}</b>`, 'margin-top:18pt;margin-bottom:6pt;font-size:13pt'),
     P(`<a href="${e(s.url)}" style="color:#0563c1">${e(s.link ?? 'Open this screen')}</a>`, 'margin-bottom:6pt'),
+    s.who || s.minutes ? P([s.who && `Built by ${e(s.who)}`, s.minutes && `${e(s.minutes)} min`].filter(Boolean).join(', '), 'margin-bottom:6pt') : '',
     list('ul', s.do),
     P(`<b>You will see:</b> ${e(s.expect)}`, 'margin-bottom:8pt'),
     s.note ? P(`<b>Note:</b> ${e(s.note)}`, 'margin-bottom:8pt') : '',
+    s.ask ? P(`<b>To discuss:</b> ${e(s.ask)}`, 'margin-bottom:8pt') : '',
     ...(s.shots ?? []).map(picture),
   ]),
   d.more?.length ? heading('Smaller things') + list('ul', d.more) : '',
   d.also?.length ? heading('Also changed, nothing to try') + list('ul', d.also) : '',
-  heading('One question'),
-  P(e(d.ask)),
+  d.missed?.length ? heading('Planned, not finished') + list('ul', d.missed) : '',
+  d.decide?.length ? heading('Decisions we need') + list('ol', d.decide) : heading('One question') + P(e(d.ask)),
   P('If something does not work, reply with its number.'),
   P(e(d.signoff ?? 'Thanks,').replace(/\n/g, '<br>')),
 ].join('\n')
