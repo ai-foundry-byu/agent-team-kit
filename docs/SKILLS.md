@@ -33,15 +33,17 @@ FDE, a forward deployed engineer, on client work). Bold means they usually run i
 | 2 | `initial-build`, which runs `learn-field` | **P** | The first two days | `field/FIELD.md`, `FOUNDATION.md` | `mockup`, `user-test`, `handoff` |
 | 3 | `handoff` | **P** | Ready for a team | `HANDOFF.md` | `start` |
 | 4 | `start` | **L S** | Once per computer | Their first merged change | |
-| 5 | `fix-bug`, for a report | P **L S** | Each task | The approved preview | `changes` |
-| | or `mockup`, `spec`, `build-spec`, for a feature | P **L S** | Each task | The approved mockup and spec | `changes` |
-| 6 | `changes plan` | P **L S** | Before coding | The approved plan | `submit` |
-| 7 | `submit`, which runs `regression-check` and `changes` | P **L S** | The task is finished | The "What changed" page | the reviewer, `release`, `tour` |
-| 8 | `submit review` | P **L S** | A teammate asks. Nobody approves their own. Risky parts also need P | A merged change | `release` |
-| 9 | `release` | P **L S** | Merged work is ready. A teammate approves the release too | Release notes, a version | `tour` |
+| 5 | `mockup`, which also makes clickable prototypes | P **L S** | A new feature or screen | The approved mockup | `spec` |
+| 6 | `spec` | P **L S** | The look is agreed | The approved spec | `build-spec`, `changes` |
+| 7 | `build-spec` | P **L S** | The spec is approved | A finished feature | `submit` |
+| | or `fix-bug`, which runs `changes plan` | P **L S** | Someone reported a problem | A finished fix | `submit` |
+| | or `changes plan` | P **L S** | A small change that needs no spec | The approved plan | `submit` |
+| 8 | `submit`, which runs `regression-check` and `changes` | P **L S** | The task is finished | The "What changed" page | the reviewer, `release`, `tour` |
+| 9 | `submit review` | P **L S** | A teammate asks. Nobody approves their own. Risky parts also need P | A merged change | `release` |
+| 10 | `release` | P **L S** | Merged work is ready. A teammate approves the release too | Release notes, a version | `tour` |
 | | or `stage`, then `promote` | **P** | It changes the live database, or needs a private trial first | Release notes, a version | `tour` |
-| 10 | `tour` | P **L S** | Once a week, for everything that went live. Whoever released last makes it | What each person has been shown | the next `tour` |
-| 11 | The feedback button | Anyone using the app | Someone hits a problem | A bug report | `fix-bug` |
+| 11 | `tour` | P **L S** | Once a week, for everything that went live. Whoever released last makes it | What each person has been shown | the next `tour` |
+| 12 | The feedback button | Anyone using the app | Someone hits a problem | A bug report | `fix-bug` |
 
 At any point: `receipts`, `user-test`, `ux-critique`, `share-memory`, `userflow-map`, `merge-worktree`, `remove-flag`. In a project without pull
 requests, run `changes` where the table says `submit`.
