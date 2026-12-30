@@ -91,12 +91,46 @@ late arrival, a lost connection.
 
 ## 3. Prepare a safe place
 
-- **A separate copy of the data for each persona.** Never production, and never the copy a client is
-  using. See [`DISPOSABLE-ENVIRONMENT.md`](../../docs/DISPOSABLE-ENVIRONMENT.md).
-- **A browser each can drive** across several commands, with screenshots it can look at. See
-  [`DRIVING-THE-APP.md`](../../docs/DRIVING-THE-APP.md).
-- **Outward actions off**: no real messages, payments or paid lookups.
-- **Known gaps listed**, so nobody reports them.
+**Choose from the project, then say what you chose.** Work these out yourself and put them in the same
+message as the people, so the user can change any of them in a word. What the user types, or what
+`personas/USERS.md` says from last time, beats the default.
+
+| Choice | Default | Change it when |
+|---|---|---|
+| Where | The local app with a test database | Phones, speed or hosting matter: a preview or staging address. A demo with no real users: the live address, in its own copy of the data |
+| Accounts | New synthetic accounts, one or more per user type | A persona should arrive with no account and sign up |
+| Data | A lot, and realistic: months of history, long names, empty and overdue cases | The empty first day is the test |
+| Browser | Playwright, hidden, Chromium | iPhone users matter: `"browser": "webkit"`. The user wants to watch: `"show": true` |
+| Screen | The device on each persona's card | |
+| Sharing | A separate copy of the data for each | Two people working together is the test |
+
+**The one rule with no override: never real users' data.** A persona can email someone, charge someone or
+change shared records. A local app is often connected to the production database, so "it is on localhost"
+proves nothing. Read which database the running app uses and confirm it is the test one. If you cannot
+tell, stop and ask. If no test copy exists, offer to make one
+([`DISPOSABLE-ENVIRONMENT.md`](../../docs/DISPOSABLE-ENVIRONMENT.md)).
+
+**Create accounts and data freely.** In the test copy, do not ask first: make as many accounts and records
+as the people need, through a seed script that is safe to run again. Simple passwords are fine
+(`synthetic-june-1`), and they can appear in the brief, `run.json` and the conversation, because they open
+nothing real. Two limits: addresses must not reach a person (`june@example.test`), and these accounts must
+never exist in production. Real keys and real people's passwords are still secrets.
+
+**Google sign-in, emailed links and two-factor codes stop an agent.** In the test copy only, turn on email
+and password for the synthetic accounts, or have a script create the session. Test the real sign-in once,
+separately, with the user.
+
+**The browser.** [`browser.mjs`](./browser.mjs) gives each persona its own signed-out Playwright browser, all
+at once. It signs in, reports page errors, and blocks opening pages or sending data outside the addresses
+you allow. That guard covers the browser only: messages and charges sent by the app's server must be off
+in the test copy. Usage and `run.json` are in the comment at the top of the file.
+
+Playwright runs a real browser with real clicks, so layout, forms, errors and speed are what a person would
+get. It does not show how scrolling and animation feel, or how a real iPhone handles its keyboard, camera
+and notifications. Check those once on a real phone. Use Claude in Chrome only when the job needs the
+user's own signed-in browser: its personas would share one session and could reach real accounts.
+
+**List the known gaps**, so nobody reports them.
 
 Copy [`BRIEF.md`](./BRIEF.md) into a scratch folder and fill it in. Every persona reads this one file;
 its own prompt is then only its card and its tasks.
@@ -146,5 +180,6 @@ tell you.
 ## Learn from each run
 
 Before closing, add to `personas/USERS.md`: which people found something nobody else did, which found
-nothing new, any user type the run showed was missing, and findings the user said were intended. The next
+nothing new, any user type the run showed was missing, findings the user said were intended, and the choices that worked (where, accounts,
+seed command, browser). The next
 run starts from that.

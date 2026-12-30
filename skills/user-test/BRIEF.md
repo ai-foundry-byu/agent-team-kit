@@ -9,8 +9,14 @@ finish. Then report as a careful tester.
 
 - Address: <address of the test copy, with this persona's own copy of the data>
 - Never open: <production, or the copy the client uses>
-- Signing in: <how, and where the test credentials are. Never print them.>
-- Driving the browser: <command, with one worked example that opens the app and takes a screenshot>
+- Signing in: `await signIn()` uses your synthetic account. <Or: you have no account, so sign up.>
+- Driving the browser, which stays open between commands:
+
+      node <path>/browser.mjs <path>/run.json <persona> <<'JS'
+      await p.goto(base); return await shot('01-start')
+      JS
+
+  `p` is a Playwright page. Look at each picture with Read.
 - Already known, do not report: <sample screens, stand-ins, planned work>
 
 ## How to work
