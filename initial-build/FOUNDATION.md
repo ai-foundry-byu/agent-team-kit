@@ -7,7 +7,7 @@ of each session and says what is due. `/handoff` will not finish while a status 
 **The hard part:** <one line>
 
 The files in the last column are in this project's `docs/`, or in the
-[Agent Team Kit](https://github.com/ai-foundry-byu/agent-team-kit). `/initial-build` and `/handoff` are the
+[Builder-Consultant Harness](https://github.com/ai-foundry-byu/agent-team-kit). `/initial-build` and `/handoff` are the
 mentor's skills.
 
 - **done**: you have used it on the running app, and on the live one once there is one. Say how it was checked.

@@ -18,5 +18,5 @@ recall their own memories.
 - **What never goes here:** credentials, customer data, anything about a person
   that they would not put in a shared doc. `/share-memory` scrubs for these.
 
-Seeded from the agent team kit's portable memory pack. Delete what does not fit
+Seeded from the Builder-Consultant Harness's portable memory pack. Delete what does not fit
 this project; edit the rest to its stack.
