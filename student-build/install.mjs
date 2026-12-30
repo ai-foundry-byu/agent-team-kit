@@ -215,7 +215,7 @@ else {
 // Line endings and sharing rules.
 const add = (rel, lines) => { const now = has(at(rel)) ? read(at(rel)) : ""; const want = lines.filter((l) => !now.split(/\r?\n/).includes(l)); if (want.length) fs.writeFileSync(at(rel), (now ? now.trimEnd() + "\n" : "") + want.join("\n") + "\n"); };
 add(".gitattributes", [".githooks/* text eol=lf"]);
-add(".gitignore", [".env", ".env.*", "!.env.example", "!.env.sample", ".claude/settings.local.json", ".mockups/", ".specs/"]);
+add(".gitignore", [".env", ".env.*", "!.env.example", "!.env.sample", ".claude/settings.local.json", ".mockups/", ".specs/", ".bugs/", ".tours/"]);
 const probe = [".claude/settings.json", ".claude/skills/start/SKILL.md", `${TM}/MEMORY.md`, ".student-build.json", ".agents/skills/start/SKILL.md", ".codex/hooks.json"].filter((f) => git("check-ignore", "--no-index", f));
 if (probe.length) say("NOTE", `.gitignore hides ${probe.join(", ")} from the team. Change the rule that covers it (for example ".claude/" to ".claude/*" with "!.claude/skills/")`);
 
