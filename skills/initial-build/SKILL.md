@@ -19,6 +19,25 @@ linked). If `initial-build/FOUNDATION.md` is not there, clone
 | `/initial-build status` | The count, what is due next, and what you would skip. Build nothing |
 | `/initial-build skip staging, no real users until March` | Record "not needed" or "not yet", with the reason |
 
+## What to give it
+
+**One sentence is enough to start:** who it is for and what they need to finish. Everything else makes the first
+version closer to right. Look for these in the project folder before asking, and ask for what is missing **once,
+in one message**. Then start with what there is.
+
+| Give it | Why | If there is none |
+|---|---|---|
+| **The call transcript,** or `/listen` notes | The client's own words, requests and exceptions. The most useful thing on this list | Your notes, or tell it what you remember. It counts as your account, not the client's |
+| **What they use today:** a form, a spreadsheet, screenshots, the old app | The real fields and odd cases | It becomes a question for the client |
+| **What was promised:** the proposal, letter or emails, and any date | What the first version must have | It proposes the first path and you decide |
+| **What may not leave this computer:** an agreement, or real records in the files | Decides which tools, searches and repositories are allowed | It treats the client as confidential: it searches for the field, never for them |
+| **Their logo, colors, website** | Makes it look like theirs | It uses something plain |
+| **Your own opinion:** the hard part, an app you like | Saves a round | It proposes, and you react |
+
+Put files in the project's `client/` folder and list it in `.gitignore`. The parts the project relies on go into
+`field/` in plain words, and into receipts. Real records are for understanding the shape only: never load them
+into the app.
+
 ## Every session
 
 If the project has a `FOUNDATION.md`, run `node <kit>/initial-build/check.mjs .` first. Tell the user in two or

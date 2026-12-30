@@ -1,9 +1,16 @@
 ---
 name: listen
-description: Follow the user's live meeting through a local transcript and screen snapshots, and make this conversation the cockpit for it, answering questions about what is being said, looking at the screen, researching and building what comes up with background agents while the call is still going, and bringing the user the key decisions. Also has a solo mode for walking an app alone and talking through what works and what does not. Use when the user says "/listen", "/listen solo", "listen while I walk the app", "I'm going to click through this and talk", "listen to my call", "I'm on a call", "follow this meeting", "snap", "what did they just say", or "that call wrapped up" while one is being followed. Needs macOS and Wispr Flow (or another live transcriber, see Setup).
+description: Listen live in one of two modes. CALL mode ("/listen") follows a meeting with other people through a local transcript and screen snapshots, and makes this conversation the cockpit for it, answering questions about what is being said, looking at the screen, researching and building what comes up with background agents while the call is still going, and bringing the user the key decisions. SOLO mode ("/listen solo") follows the user alone, clicking through an app and saying aloud what works and what does not, and turns each remark into a sorted, pictured list and fixes. Use when the user says "/listen", "/listen solo", "listen while I walk the app", "I'm going to click through this and talk", "listen to my call", "I'm on a call", "follow this meeting", "snap", "what did they just say", or "that call wrapped up" while one is being followed. Needs macOS and Wispr Flow (or another live transcriber, see Setup).
 ---
 
-# listen, work the call while it is happening
+# listen, on a call or on your own
+
+| Typed | Mode | What happens |
+|---|---|---|
+| `/listen` | **Call** | Follows the meeting you are in. This page |
+| `/listen solo` | **Solo** | Follows you alone, walking an app and thinking aloud. [`solo.md`](./solo.md) |
+
+If it is not clear which, ask in one line: "On a call, or just you?"
 
 The user is in a live meeting and multitasking. The aim: feedback is captured, researched and built
 while the call is still going, so finished work can be shown before it ends. This conversation is the

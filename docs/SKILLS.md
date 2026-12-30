@@ -1,6 +1,6 @@
 # Skills reference
 
-The kit bundles twenty skills (under `skills/`) as worked examples: `build-spec`, `initial-build`, `fix-bug`, `handoff`, `learn-field`, `listen`, `merge-worktree`, `mockup`, `promote`, `push`, `receipts`, `regression-check`, `remove-flag`, `share-memory`, `spec`, `stage`, `tour`, `user-test`, `userflow-map` and `ux-critique`. Most come from the real project they were built in, so their *specifics* are project-bound (table names, file paths, the deploy host) while the *patterns* generalize; `merge-worktree` is kit-native (worktree-mode integration), and `spec`, `build-spec`, `mockup` and `share-memory` have been generalized to drop in as-is, taking project commands from your CLAUDE.md. They are here to show the kinds of skill an AI-native team should write for itself. Treat the project-specific paths inside them as placeholders to adapt.
+The kit bundles twenty-one skills (under `skills/`) as worked examples: `build-spec`, `changes`, `initial-build`, `fix-bug`, `handoff`, `learn-field`, `listen`, `merge-worktree`, `mockup`, `promote`, `push`, `receipts`, `regression-check`, `remove-flag`, `share-memory`, `spec`, `stage`, `tour`, `user-test`, `userflow-map` and `ux-critique`. Most come from the real project they were built in, so their *specifics* are project-bound (table names, file paths, the deploy host) while the *patterns* generalize; `merge-worktree` is kit-native (worktree-mode integration), and `spec`, `build-spec`, `mockup` and `share-memory` have been generalized to drop in as-is, taking project commands from your CLAUDE.md. They are here to show the kinds of skill an AI-native team should write for itself. Treat the project-specific paths inside them as placeholders to adapt.
 
 ## What a skill is, and why it matters for a team
 
@@ -13,6 +13,31 @@ In other words, a skill is **an executable playbook.** For a single developer th
 - **They are shared like any other tracked file.** Because the kit's `.gitignore` tracks `.claude/skills/`, a skill one of you writes is on the other's machine at the next pull, auto-discovered, no setup.
 
 Below, each example, what it does, why the pattern is valuable, and what is project-specific you would swap.
+
+---
+
+## The skills in order
+
+Each one leaves something the next one reads. That is how they know about each other.
+
+| | Skill | When | Leaves | Read by |
+|---|---|---|---|---|
+| 1 | `listen` (call mode) | On the client call | Call notes | `initial-build` |
+| 2 | `initial-build`, which runs `learn-field` | The first two days | `field/FIELD.md`, `FOUNDATION.md` | `mockup`, `user-test`, `handoff` |
+| 3 | `handoff` | Ready for a team | `HANDOFF.md` | `start` |
+| 4 | `start` | A student, once per computer | Their first merged change | |
+| 5 | `fix-bug`, for a report | Each task | The approved preview | `changes` |
+| | or `mockup`, `spec`, `build-spec`, for a feature | Each task | The approved mockup and spec | `changes` |
+| 6 | `changes plan` | Before coding | The approved plan | `submit` |
+| 7 | `submit`, which runs `regression-check` and `changes` | The task is finished | The "What changed" page | the reviewer, `push`, `tour` |
+| 8 | `submit review` | A teammate asks | A merged change | `stage`, `push` |
+| 9 | `stage`, then `promote` | See it privately first | Release notes, a version | `tour` |
+| | or `push` | Straight to everyone | Release notes, a version | `tour` |
+| 10 | `tour` | Once it is live | What each person has been shown | the next `tour` |
+| 11 | The feedback button | Someone hits a problem | A bug report | `fix-bug` |
+
+At any point: `receipts`, `user-test`, `ux-critique`, `listen solo` (you alone, walking the app and talking), `share-memory`. In a project without pull
+requests, run `changes` where the table says `submit`.
 
 ---
 
@@ -33,6 +58,16 @@ Below, each example, what it does, why the pattern is valuable, and what is proj
 **Why the pattern matters.** The single most common regression is changing a shared function and only verifying the feature you were working on, while a different feature that funnels through the same code silently breaks. This skill is the disciplined pass that catches it. The general lesson: **encode your team's definition-of-done and verification rituals as skills**, so the careful pass happens by default instead of being the thing everyone skips under time pressure. This one generalizes almost unchanged to any codebase.
 
 **Project-specific to swap.** The example paths (`src/lib/domains`, the rubric-save anecdote) and the test commands.
+
+---
+
+## `changes`, show a change to someone who does not read code
+
+**What it does.** Works out which of five diffs a piece of work needs (Screen, Flow, Schema, Data, Code), and makes one page with Today next to After and every change numbered. It runs before coding, to get approval, and after, to check that what was built is what was approved. It records the files it describes, so `submit`, `push` and `tour` can tell whether the page is still true.
+
+**Why the pattern matters.** When agents write the code, the reviewer's job is to judge the effect. A code diff hides a permission change and says nothing about records in the live database. A Data diff gets its own approval, because undoing the code does not undo it.
+
+**Project-specific to swap.** The file patterns at the top of `changes.mjs`, and how a screen is captured.
 
 ---
 
@@ -158,7 +193,7 @@ Below, each example, what it does, why the pattern is valuable, and what is proj
 
 ---
 
-## `listen`, work a call while it is happening
+## `listen`, on a call or on your own
 
 **What it does.** Follows a live meeting through a local transcript and screen pictures, and makes the session a cockpit: agents research and build in the background, and the person on the call gets short answers they can say aloud and one ready decision at a time. It reads the kind of call first (existing product, exploration, client work, anything else), because the right help differs: a bug call wants a cause and a fix, and an exploration wants research and good questions, not a build.
 

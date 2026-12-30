@@ -90,6 +90,8 @@ End with a tight summary:
 - **Blast radius:** symbols changed → features affected.
 - **Findings:** any regressions caught (and how fixed), or "none".
 - **Coverage added:** the behavior test(s) now guarding this, by name.
+- **For the "What changed" page:** if another feature's behavior changed on purpose, add it to that page
+  (the [`changes`](../changes/SKILL.md) skill), because nobody will see it in the changed files.
 - **Nets run:** check / test / e2e results.
 
 Keep it honest: if you couldn't reach a feature with a test, name the gap so the

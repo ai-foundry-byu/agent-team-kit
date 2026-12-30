@@ -17,10 +17,11 @@ straight to `main`, this section wins.
 2. For anything bigger than a small fix, agree on what "done" means first (the `spec` skill), and look at a
    mockup before building a new screen (the `mockup` skill).
 3. Keep it small enough to submit within three days. Push the branch every day.
-4. Submit with the `submit` skill: it runs the checks, helps the student explain the change, and opens the
-   pull request.
+4. Submit with the `submit` skill: it runs the checks, shows what changed as Today next to After, and opens
+   the pull request when the student says to send it.
 5. A teammate reviews by using the change, not only by reading it. Sign-in, permissions, the database,
-   payments, and anything in `.github/` also need the mentor.
+   payments, and anything in `.github/` also need the mentor. **A change to real records needs the mentor's
+   approval before it runs,** however small.
 6. Only the mentor, or someone they name, releases to real users.
 
 **Always**
@@ -37,6 +38,5 @@ straight to `main`, this section wins.
   `--no-verify`.
 - Say what you did not test.
 
-**Teach while you build.** The student must be able to explain what they submit. When they ask for something
-they do not seem to understand, explain the idea in a few plain sentences, then build it. When there are two
-reasonable ways, say so and let them choose.
+**The student decides; you explain.** Show them what a change does with the `changes` skill, in plain words, and
+do not quiz them. When there are two reasonable ways, say so and let them choose.
