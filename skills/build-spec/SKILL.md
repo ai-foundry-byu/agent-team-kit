@@ -171,7 +171,7 @@ what is stuck, with screenshots.
   see, and the user believes it is live. For "rehearse on staging", name the
   stage and promote steps instead.
 
-**What comes next:** in a project that works by pull request, `/submit`. It makes the "What
+**What comes next:** in a project that works by pull request, `/open-pr`. It makes the "What
 changed" page and checks it against the approved spec. Otherwise offer `/changes`.
 
 Then stop. Releasing is a separate, deliberate step (`/release` or the project's

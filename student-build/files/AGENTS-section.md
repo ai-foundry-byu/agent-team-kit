@@ -17,7 +17,7 @@ straight to `main`, this section wins.
 2. For anything bigger than a small fix, agree on what "done" means first (the `spec` skill), and look at a
    mockup before building a new screen (the `mockup` skill).
 3. Keep it small enough to submit within three days. Push the branch every day.
-4. Submit with the `submit` skill: it runs the checks, draws what changed as Today next to After, opens the pull
+4. Open a pull request with the `open-pr` skill: it runs the checks, draws what changed as Today next to After, opens the pull
    request, and shows the student that page.
 5. A teammate reviews by using the change, not only by reading it. Nobody approves their own work, the team lead
    included. Sign-in, permissions, the database,

@@ -100,7 +100,7 @@ cannot check. Never copy a reporter's own screenshot or name.
 
 | Before | This skill | After |
 |---|---|---|
-| `fix-bug`, `mockup` and `spec` settle what the change should be | shows it | `submit` puts it in the pull request |
+| `fix-bug`, `mockup` and `spec` settle what the change should be | shows it | `open-pr` puts it in the pull request |
 | | | `release` and `promote` write release notes from it |
 | | | `tour` takes its stops from it |
 

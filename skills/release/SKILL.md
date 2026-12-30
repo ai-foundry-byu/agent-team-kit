@@ -22,7 +22,7 @@ which releases the exact commit staging served instead of HEAD.
 
 **Who runs it:** the owner, or on a student team anyone `HANDOFF.md` lets release, usually the whole team. **On a
 student team, follow [the team release](#on-a-student-team) below instead of the procedure.** If the work has not been
-reviewed and merged yet, offer `/submit` first.
+reviewed and merged yet, offer `/open-pr` first.
 
 Invoking this skill counts as the explicit "push now" authorization required
 by CLAUDE.md; it does NOT carry over to later turns. It does not ask "are you
@@ -133,7 +133,7 @@ pull request, and the person releasing never approves it.
 1. **May they?** Read "Who releases" and "How a release goes live" in `HANDOFF.md`. If either is blank, ask the mentor.
 2. **What is going out.** Bring `main` up to date and list everything merged since the last version tag. For each pull
    request, check that someone other than its author approved it:
-   `gh pr view <n> --json number,title,author,reviews`. If one was not approved, stop: a teammate reviews it now.
+   `gh pr view <n> --json number,title,author,reviews`. If one was not approved, stop: a teammate reviews it now, with `review-pr`.
 3. **Does the mentor need to run this one?** Yes if it changes the live database or real records, or touches
    "Do not change without asking" without their approval. Tell the student what to send them. The team holds no
    keys to the live system.

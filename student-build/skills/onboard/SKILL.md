@@ -25,12 +25,12 @@ Work out which tool you are running in. Ask if you cannot tell.
 
 | Tool | How to start a skill | Check this |
 |---|---|---|
-| **Claude Code, terminal** | `/submit` | Started from the project's top folder |
-| **Claude Code, VS Code** | `/submit` in the panel | The project folder itself is open, not its parent |
-| **Claude Code, desktop app** | `/submit` in the Code tab | A local session with this folder chosen |
-| **Claude Code, in the cloud** | `/submit` | It works on a copy at GitHub, so their `.env` is not there. Fine for code and tests, not for running the app with real services |
-| **Codex, terminal, editor or app** | `$submit`, or `/skills` | The project is trusted, and the hook is approved once: type `/hooks` and read it first. Until then the guard does not run. Codex also asks before it writes to git or starts the app's server: approve those. If it cannot ask, it fails with "operation not permitted" |
-| **Anything else** | "Follow `.agents/skills/submit/SKILL.md`" | It reads `AGENTS.md`. The guard does not run, but the checks before a push and on GitHub still do |
+| **Claude Code, terminal** | `/open-pr` | Started from the project's top folder |
+| **Claude Code, VS Code** | `/open-pr` in the panel | The project folder itself is open, not its parent |
+| **Claude Code, desktop app** | `/open-pr` in the Code tab | A local session with this folder chosen |
+| **Claude Code, in the cloud** | `/open-pr` | It works on a copy at GitHub, so their `.env` is not there. Fine for code and tests, not for running the app with real services |
+| **Codex, terminal, editor or app** | `$open-pr`, or `/skills` | The project is trusted, and the hook is approved once: type `/hooks` and read it first. Until then the guard does not run. Codex also asks before it writes to git or starts the app's server: approve those. If it cannot ask, it fails with "operation not permitted" |
+| **Anything else** | "Follow `.agents/skills/open-pr/SKILL.md`" | It reads `AGENTS.md`. The guard does not run, but the checks before a push and on GitHub still do |
 
 **Prove the guard works:** make a branch-safe test by running `git push --dry-run origin HEAD:main`. It should
 be refused with a message about pull requests, before git runs it. If it is not, say so and find out why.
@@ -61,7 +61,7 @@ on the screen. Then go through the whole route once:
 1. `git switch -c <short-name>`.
 2. Find the file together. Show how you found it.
 3. Change it and look at it in the app.
-4. Commit, then use the `submit` skill. It opens the pull request and makes their first "What changed" page. Go through it with them:
+4. Commit, then use the `open-pr` skill. It opens the pull request and makes their first "What changed" page. Go through it with them:
    Today next to After, the number on the picture and the line in the code it stands for. This is how every change
    on this team is reviewed.
 5. Their teammate reviews it, and they review the teammate's.

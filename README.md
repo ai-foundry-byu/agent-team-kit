@@ -93,7 +93,7 @@ agent-team-kit/
 │   ├── install.mjs               # puts the pack in a project, or updates it (Mac, Windows, Linux)
 │   ├── pack.json                 # which skills, lessons and documents go in
 │   ├── files/                    # instructions, HANDOFF.md, the guard, the checks, GitHub settings
-│   └── skills/                   # onboard (set up, learn the app, first change), submit (open or review a change)
+│   └── skills/                   # onboard (set up, learn the app, first change), open-pr, review-pr
 │
 ├── hub/                          # hub-and-spokes: one command center per project, content mounted via --add-dir
 │   ├── install-hub.sh            # one-time: create ~/hubs, install the dispatcher + template, add the `hub` alias

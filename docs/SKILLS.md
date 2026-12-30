@@ -21,7 +21,7 @@ Below, each example, what it does, why the pattern is valuable, and what is proj
 Each one leaves something the next one reads. That is how they know about each other. The first time runs across
 the top. After that, the work goes around the loop.
 
-![The skills as a loop: discuss, build, submit, review, release, tour, and back to discuss. The first time only, discuss leads to prototype, handoff and join the team.](skills-loop.svg)
+![The skills as a loop: discuss, build, open PR, review, release, tour, and back to discuss. The first time only, discuss leads to prototype, handoff and join the team.](skills-loop.svg)
 
 **P** is the professor, mentor or owner. **L** is the team lead (Senior PM). **S** is a student or developer (PM, or
 FDE, a forward deployed engineer, on client work). Bold means they usually run it; plain means they can. **L** and
@@ -37,19 +37,19 @@ The first column is the usual order. **6,N** is sixth the first time, then again
 | 5 | `onboard` | **L S** | Once per computer | Their first merged change | |
 | 6,N | `mockup`, which also makes clickable prototypes | P **L S** | A new feature or screen | The approved mockup | `spec` |
 | 7,N | `spec` | P **L S** | The look is agreed | The approved spec | `build-spec`, `changes` |
-| 8,N | `build-spec` | P **L S** | The spec is approved | A finished feature | `submit` |
-| N | or `fix-bug`, which shows you the fix before coding it | P **L S** | Someone reported a problem | A finished fix | `submit` |
-| 9 to 11,N | `submit`, which runs `regression-check` and `changes` | P **L S** | It is ready for a teammate | An open pull request, and the "What changed" page | the reviewer, `release`, `tour` |
-| N | `submit review` | P **L S** | A teammate asks. Nobody approves their own. Risky parts also need P | A merged change | `release` |
-| 12,N | `release` | P **L S** | Merged work is ready. A teammate approves the release too | Release notes, a version | `tour` |
+| 8,N | `build-spec` | P **L S** | The spec is approved | A finished feature | `open-pr` |
+| N | or `fix-bug`, which shows you the fix before coding it | P **L S** | Someone reported a problem | A finished fix | `open-pr` |
+| 9 to 11,N | `open-pr`, which runs `regression-check` and `changes` | P **L S** | It is ready for a teammate | An open pull request, and the "What changed" page | the reviewer, `release`, `tour` |
+| 12,N | `review-pr` | P **L S** | A teammate asks. Nobody approves their own. Risky parts also need P | A merged change | `release` |
+| 13,N | `release` | P **L S** | Merged work is ready. A teammate approves the release too | Release notes, a version | `tour` |
 | N | or `stage`, then `promote` | **P** | It changes the live database, or needs a private trial first | Release notes, a version | `tour` |
-| 13,N | `tour` | P **L S** | Once a week, for everything that went live. Whoever released last makes it | What each person has been shown | the next `tour` |
+| 14,N | `tour` | P **L S** | Once a week, for everything that went live. Whoever released last makes it | What each person has been shown | the next `tour` |
 | N | The feedback button | Anyone using the app | Someone hits a problem | A bug report | `fix-bug` |
 
 While building: `database`, for anything that touches a table, a permission or stored records.
 
 At any point: `changes`, to see what changed so far, and `receipts`, `user-test`, `ux-critique`, `share-memory`, `userflow-map`, `merge-worktree`, `remove-flag`. In a project without pull
-requests, run `changes` where the table says `submit`.
+requests, run `changes` where the table says `open-pr`.
 
 ---
 
@@ -75,7 +75,7 @@ requests, run `changes` where the table says `submit`.
 
 ## `changes`, show a change to someone who does not read code
 
-**What it does.** Works out which of five diffs a piece of work needs (Screen, Flow, Schema, Data, Code), and makes one page with Today next to After and every change numbered. It runs when the work is done, and checks that what was built is what was approved. It records the files it describes, so `submit`, `release` and `tour` can tell whether the page is still true.
+**What it does.** Works out which of five diffs a piece of work needs (Screen, Flow, Schema, Data, Code), and makes one page with Today next to After and every change numbered. It runs when the work is done, and checks that what was built is what was approved. It records the files it describes, so `open-pr`, `release` and `tour` can tell whether the page is still true.
 
 **Why the pattern matters.** When agents write the code, the reviewer's job is to judge the effect. A code diff hides a permission change and says nothing about records in the live database. A Data diff gets its own approval, because undoing the code does not undo it.
 
@@ -132,7 +132,7 @@ one door, the release, lets everyone move fast behind it.
 
 **Why the pattern matters.** Everyone means to add the feedback loop and never decides not to. A page where each feature is done, not yet with a task, or not needed with a reason makes leaving something out a decision.
 
-**Project-specific to swap.** The rows of `FOUNDATION.md`, and `student-build/pack.json`. The student pack has two more skills, `onboard` and `submit`, which `install.sh` does not install.
+**Project-specific to swap.** The rows of `FOUNDATION.md`, and `student-build/pack.json`. The student pack has three more skills, `onboard`, `open-pr` and `review-pr`, which `install.sh` does not install.
 
 ---
 
