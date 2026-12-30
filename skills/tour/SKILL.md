@@ -1,12 +1,14 @@
 ---
 name: tour
-description: After shipping, write a short guided tour of what changed for one particular person, such as a manager, client or stakeholder. A numbered checklist with links and screenshots that has them open the app and try each new screen, feature and flow. Covers what went live since their last tour (the last 24 hours the first time), walks every step on the live app first, and builds one polished HTML file, plus a PDF, to attach to an email. Use when the user says "/tour", "show my boss what's new", "what should they try", "walk them through the update", "checklist of what shipped", "email what changed", or "make the sprint demo agenda" (or sprint review). For customer release notes, use push. For testing the app, use user-test.
+description: After shipping, write a short guided tour of what changed for one particular person, such as a manager, client or stakeholder. It opens with a short video of what is new, then lists the things to try, each with a link, a picture and its moment in the video. Covers what went live since their last tour (the last 24 hours the first time), walks every step on the live app first, and builds one polished HTML file, plus a PDF, to attach to an email. Use when the user says "/tour", "show my boss what's new", "what should they try", "walk them through the update", "checklist of what shipped", "email what changed", or "make the sprint demo agenda" (or sprint review). For customer release notes, use release. For testing the app, use user-test.
 ---
 
 # tour, have someone experience what shipped
 
 Release notes tell everyone what changed. A tour takes one person through it: open this, do this, and you
 will see this. When they finish, they have used everything new that matters to them.
+
+**The video comes first, then the list.** Someone with one minute watches. Someone with ten tries each thing.
 
 ## What the user can type
 
@@ -97,6 +99,22 @@ reader when a step sends or saves something.
 version if the live one has real records. Crop to the part that changed, with enough around it to recognize
 the page. Outline the new button if it is easy to miss.
 
+## 4. Make the video
+
+One clip per stop, 5 to 15 seconds each, under 2 minutes in all, showing exactly what the stop says to try.
+
+- **Look for one first.** If the release already has a video (its release notes, or clips made with each change), use it: put
+  it in `tour.json` as `video`, with `at` on each stop it shows.
+- **Otherwise film the stops as you walk them,** in the demo or on synthetic data, never on real records. Playwright's
+  `recordVideo` at 1280 by 800 works. Start each clip on the right screen (`from` cuts off signing in), type at a
+  speed a person can follow, and hold the result for a second.
+- **Join them:** `node <path>/video.mjs .tours/<date>-<reader>/tour.json <the project>`. It puts a card with "What's new" before
+  each clip and records where each stop begins. It needs `ffmpeg`. There is no sound, so the cards carry the words.
+- **Watch it once** before anyone else does: nothing private, no error, no long wait.
+
+A video over 7 MB is too big to email. Shorten it, or put it where this reader can open it and add `video.url`. If nothing
+on the tour can be seen on a screen, or a clip cannot be made, leave the video out and say so.
+
 ## The sprint demo version
 
 The same list is the agenda: the group takes the tour together in the live app, in order. It covers everything
@@ -108,15 +126,15 @@ since the last sprint demo (log it under the reader "sprint demo") and adds only
 
 Have someone other than the builder drive. Watching a person use it shows more than a presentation does.
 
-## 4. Build the page
+## 5. Build the page
 
 Write `tour.json` in `.tours/<date>-<reader>/`, with the pictures beside it, and build the page with
 [`page.mjs`](./page.mjs) (the format is in the comment at its top):
 
     node <path>/page.mjs .tours/<date>-<reader>/tour.json --pdf <the project>
 
-It makes one HTML file with the pictures inside it, and a PDF of the same page with every picture showing. The
-page is a flat list: what is new, try it, see it. Tick a stop when it is done, and click a picture to enlarge it.
+It makes one HTML file with the video and pictures inside it, and a PDF of the same page with every picture showing. The
+video is at the top. Under it is a flat list: what is new, try it, see it. "Watch at 0:12" jumps to that moment. Tick a stop when it is done, and click a picture to enlarge it.
 There is nothing to fill in.
 Use the app's own main color for `accent`.
 
@@ -128,7 +146,7 @@ emails: what is new, how long it takes, and to download the file and open it in 
 Some mail systems block or warn about HTML attachments, and many phones show only a preview of one, so attach
 the PDF too.
 
-## 5. Record it
+## 6. Record it
 
 **Save it in the app** when the project has a Tours tab on its release notes page (admins only; section 4 of
 the version chip part of [`SIDEBAR-SPEC.md`](../../docs/SIDEBAR-SPEC.md)). Run `tour:save <folder>` and give

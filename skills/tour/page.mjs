@@ -1,4 +1,4 @@
-// Builds the tour as one file to attach to an email: a flat list. What is new, try it, see it.
+// Builds the tour as one file to attach to an email: the video first, then a flat list. What is new, try it, see it.
 //   node page.mjs tour.json                      the page
 //   node page.mjs tour.json --pdf /path/to/app   the page and a PDF, using that project's Playwright
 // {
@@ -10,6 +10,8 @@
 // }
 // new: one short sentence on what changed. do: one command, starting with a verb. Leave shots out if the screen looks the same.
 // The first picture shows as a small one that opens in place. Its top left corner is what shows, so crop to the change.
+// "video": { "file": "tour.mp4", "poster": "tour-poster.jpg" } opens the page, and "at": 12 on a stop jumps to that second. video.mjs
+// makes all three. A video over 7 MB is too big to email: put it where the reader can open it and add "url" to it.
 // For a sprint demo, also: "goal", "who" on each stop, "missed": [], "decide": [].
 import { createRequire } from 'node:module'
 import { readFileSync, statSync, writeFileSync } from 'node:fs'
@@ -41,8 +43,22 @@ const picture = p => {
   statSync(file); pictures++
   return `<img src="data:${type};base64,${readFileSync(file).toString('base64')}" alt="${e(p.alt)}">`
 }
+const LIMIT = 7e6, v = d.video
+let film = ''
+if (v) {
+  if (!v.poster) fail('video needs a poster picture')
+  if (v.url && !/^https?:\/\//.test(v.url)) fail('video.url must be a full link')
+  const size = v.file ? statSync(resolve(here, v.file)).size : Infinity
+  const poster = picture({ file: v.poster, alt: `Video: ${d.title}` })
+  if (size > LIMIT && !v.url) fail(`The video is ${(size / 1e6).toFixed(1)} MB, too big to email. Shorten it, or upload it and add video.url.`)
+  film = size > LIMIT
+    ? `<a class="film" href="${e(v.url)}" target="_blank" rel="noopener">${poster}<span>Watch the video</span></a>`
+    : `<div class="film"><video controls playsinline preload="metadata" aria-label="${e(d.title)}" poster="${poster.match(/src="([^"]+)/)[1]}" src="data:video/mp4;base64,${readFileSync(resolve(here, v.file)).toString('base64')}"></video><div class="paper">${poster}${v.url ? `<a href="${e(v.url)}">Watch the video</a>` : '<span>The video is in the HTML file.</span>'}</div></div>`
+}
+const plays = film.includes('<video'), clock = t => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`
+const watch = s => (plays && s.at != null ? `<button type="button" class="at" data-at="${+s.at}">Watch at ${clock(s.at)}</button>` : '')
 const row = (s, i) => {
-  const line = `<input type="checkbox" id="t${i}" aria-label="Done: ${e(s.do)}"><span class="new">${e(s.new)}${s.who ? ` <span class="who">${e(s.who)}</span>` : ''}</span><span class="do"><a href="${e(s.url)}" target="_blank" rel="noopener">${e(s.do)}</a></span>`
+  const line = `<input type="checkbox" id="t${i}" aria-label="Done: ${e(s.do)}"><span class="new">${e(s.new)}${s.who ? ` <span class="who">${e(s.who)}</span>` : ''}${watch(s)}</span><span class="do"><a href="${e(s.url)}" target="_blank" rel="noopener">${e(s.do)}</a></span>`
   if (!s.shots?.length) return `<li><div class="row">${line}</div></li>`
   const [first, ...others] = s.shots.map(picture)
   return `<li><details><summary>${line}<span class="see">${first}</span></summary>${others.length ? `<div class="others">${others.join('')}</div>` : ''}</details></li>`
@@ -70,12 +86,15 @@ img{display:block;border:1px solid #cfd5da;border-radius:7px}
 .see img{width:168px;height:105px;object-fit:cover;object-position:left top;cursor:zoom-in}summary:hover .see img{border-color:var(--a)}
 details[open] .see{grid-column:2/-1;margin-top:10px}details[open] .see img,.others img{width:auto;height:auto;max-width:100%;max-height:560px;cursor:zoom-out}
 .others{display:flex;flex-wrap:wrap;gap:16px;padding:0 0 22px 48px}
+.film{display:block;margin:30px 0 0}.film video,.film img{display:block;width:100%;border:1px solid #cfd5da;border-radius:10px;background:#fff}a.film span{display:block;margin-top:10px}.paper{display:none}
+.at{display:block;margin:6px 0 0;padding:3px 0;border:0;background:none;color:#59626b;font:inherit;font-size:15px;text-decoration:underline;text-underline-offset:3px;cursor:pointer}.at:hover{color:var(--a)}
 .small{margin:0 0 8px;color:#3b444c;font-size:16px}:focus-visible{outline:3px solid color-mix(in srgb,var(--a) 45%,#fff);outline-offset:3px}
 @media(max-width:640px){.head{display:none}ol{margin-top:28px}summary,.row{grid-template-columns:22px minmax(0,1fr);gap:6px 14px}.do,.see{grid-column:2}.see{margin-top:6px}details[open] .see{grid-column:1/-1}.others{padding-left:0}}
 @page{size:letter;margin:.7in}
-@media print{*{print-color-adjust:exact;-webkit-print-color-adjust:exact}body{font-size:11.5pt}main{padding:0;max-width:none}h1{font-size:24pt}.head{margin-top:20px}ol{margin-bottom:20px}summary,.row{padding:12px 0}.head,summary,.row{grid-template-columns:22px minmax(0,1fr) minmax(0,1fr)}li{break-inside:avoid}details[open] .see img,.others img{max-height:2.7in}.head :last-child{display:none}.small{font-size:11pt}}
+@media print{.film video,.at{display:none}.paper{display:block}.film img{width:3.2in}*{print-color-adjust:exact;-webkit-print-color-adjust:exact}body{font-size:11.5pt}main{padding:0;max-width:none}h1{font-size:24pt}.head{margin-top:20px}ol{margin-bottom:20px}summary,.row{padding:12px 0}.head,summary,.row{grid-template-columns:22px minmax(0,1fr) minmax(0,1fr)}li{break-inside:avoid}details[open] .see img,.others img{max-height:2.7in}.head :last-child{display:none}.small{font-size:11pt}}
 </style></head><body><main>
 <h1>${e(d.title)}</h1><p class="line">${e(d.line)}</p>${d.goal ? `<p class="goal"><b>Sprint goal:</b> ${e(d.goal)}</p>` : ''}
+${film}
 <div class="head"><span>What's new</span><span>Try it</span><span>See it</span></div>
 <ol>${stops.map(row).join('\n')}</ol>
 ${small('Not finished:', d.missed)}${small('To decide:', d.decide)}${small('Also changed:', d.also)}
@@ -83,6 +102,8 @@ ${small('Not finished:', d.missed)}${small('To decide:', d.decide)}${small('Also
 const key = ${JSON.stringify(`tour ${d.title} ${stops.map(s => s.do).join('|')}`).replace(/</g, '\\u003c')}, ticks = [...document.querySelectorAll('input')]
 try { const on = JSON.parse(localStorage.getItem(key)) ?? []; ticks.forEach((t, i) => { t.checked = !!on[i] }) } catch {}
 for (const t of ticks) t.onchange = () => { try { localStorage.setItem(key, JSON.stringify(ticks.map(x => x.checked))) } catch {} }
+const v = document.querySelector('video')
+for (const b of document.querySelectorAll('.at')) b.onclick = ev => { ev.preventDefault(); ev.stopPropagation(); v.currentTime = +b.dataset.at + .05; v.play().catch(() => {}); v.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' }) }
 addEventListener('beforeprint', () => { for (const x of document.querySelectorAll('details')) x.open = true })
 }</script></body></html>
 `
@@ -90,7 +111,7 @@ const name = d.file ?? 'tour', out = resolve(here, `${name}.html`)
 writeFileSync(out, html)
 console.log(`${out}\n${stops.length} stops, ${pictures} pictures, ${(html.length / 1e6).toFixed(1)} MB`)
 if (stops.length > 8) console.log('More than 8 stops. Most readers will not finish; move some to "also".')
-if (html.length > 10e6) console.log('Over 10 MB. Crop the pictures or save them as JPEG, or some mail servers will refuse it.')
+if (html.length > 12e6) console.log('Over 12 MB. Shorten the video, or crop the pictures and save them as JPEG, or some mail servers will refuse it.')
 
 if (flag) {
   const need = createRequire(join(resolve(project), 'package.json'))
