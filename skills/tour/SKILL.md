@@ -53,16 +53,18 @@ Order the stops as one trip through the app, so each starts near where the last 
 important one first**, in case it is the only one they do. Aim for 3 to 8 stops and under 10 minutes. With
 more, keep the best 8 and list the rest in one line each.
 
-Each stop has:
+**Each stop is one line, written as a command.** It has:
 
-- **A title** that says what they can now do.
-- **A link that opens that exact screen.**
-- **What to do**: one to three actions, with the real button labels.
-- **What they will see**, so they can tell that it worked.
-- **A screenshot** when the screen looks different. Add a before picture only when the difference is the point.
+- **What to do**, starting with a verb, using the words on the screen: "Record a check for Ina Cole." Under 80
+  characters. It links to that exact screen.
+- **What changed**, in one short sentence: "You can do this yourself now."
+- **A picture** when the screen looks different, tucked behind the line.
 
-Say plainly when something is simulated, unfinished or uses synthetic data. A reader who finds out alone will
-doubt the rest.
+If a stop needs a paragraph, either it is two stops or the app is hard to use. Leave out how it was built, how
+long each stop takes, and what the reader should think of it.
+
+Say so in the line when something is simulated or unfinished ("Receipts are simulated for now"). A reader who
+finds out alone will doubt the rest.
 
 ## 3. Walk it first
 
@@ -81,25 +83,14 @@ the page. Outline the new button if it is easy to miss.
 
 ## The sprint demo version
 
-The tour is the agenda: the group goes through the stops in order, in the live app. Everything above still
-applies, with these differences:
+The same list is the agenda: the group takes the tour together in the live app, in order. It covers everything
+since the last sprint demo (log it under the reader "sprint demo") and adds only:
 
-- **Period:** since the last sprint demo, logged under the reader "sprint demo".
-- **Open with the sprint goal** and whether it was met, in one or two plain sentences (`goal`).
-- **Each stop gets** a time, the person who built it, and the question the group should answer (`minutes`,
-  `who`, `ask`). Drop a stop that needs no reaction; list it under "Smaller things".
-- **Someone other than the builder drives.** Watching a stakeholder use it shows more than a presentation does.
-- **Say what was planned and not finished**, and why (`missed`). A demo that shows only successes is not
-  one the group can plan from.
-- **End with the decisions needed** in place of the one question (`decide`).
-- **Fit the meeting.** Stops take at most two thirds of the time. Ask how long it is if you do not know;
-  assume 30 minutes.
+- the sprint goal and whether it was met, in one line (`goal`);
+- who built each stop (`who`);
+- what was planned and not finished (`missed`), and the decisions needed (`decide`), one line each.
 
-Send it the day before, so people can try the stops and arrive with opinions. During the meeting, write what
-people say under its stop number. Afterward, turn each into a bug, a decision or a backlog item. If the
-project has a Sprint page
-([`SPRINT-COLLABORATION-SPEC.md`](../../docs/SPRINT-COLLABORATION-SPEC.md)), take the goal, the unfinished
-cards and the builders from it, and link to it.
+Have someone other than the builder drive. Watching a person use it shows more than a presentation does.
 
 ## 4. Build the page
 
@@ -108,16 +99,12 @@ Write `tour.json` in `.tours/<date>-<reader>/`, with the pictures beside it, and
 
     node <path>/page.mjs .tours/<date>-<reader>/tour.json --pdf <the project>
 
-It makes one HTML file with everything inside it, and a PDF of the same page. The reader opens the file, works
-down the steps, and ticks each one, which folds it away. They can type notes beside a step; **Copy my notes**
-puts those in a reply. Ticks and notes stay in their own browser, and nothing is sent anywhere. The PDF has the
-links and pictures but no notes. Use the app's own main color for `accent`.
+It makes one HTML file with the pictures inside it, and a PDF of the same page with every picture showing. The
+page is a flat list: tick a stop when it is done, open its line to see the picture. There is nothing to fill in.
+Use the app's own main color for `accent`.
 
-Keep `.tours/` out of git. Look at the page and the PDF once, then open the page in the browser.
-
-Write as the user, to one person: plain and short, with no commit numbers and no developer words. Never put a
-password in it; say which account to use. End with **one question** the user wants answered, because "let me
-know what you think" gets little back.
+Keep `.tours/` out of git. Look at both once, then open the page in the browser. **Cut every word that does not
+help the reader take the tour.** No commit numbers, developer words or passwords.
 
 **The user sends it.** Give them a cover note of two or three sentences in whatever form they usually get
 emails: what is new, how long it takes, and to download the file and open it in a browser. Name both files.
@@ -135,6 +122,5 @@ full path.
 
 ## When the reader replies
 
-Match their numbers to the stops. Treat a problem as a bug report, and an opinion as a decision for the user.
-If they got stuck on a step, look at the screen before blaming the instructions: a tour that is hard to follow
-often means the app is.
+Treat a problem as a bug report and an opinion as a decision for the user. If they got stuck, look at the
+screen before blaming the instructions: a tour that is hard to follow often means the app is.
