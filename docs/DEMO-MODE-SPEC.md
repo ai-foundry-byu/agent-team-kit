@@ -130,7 +130,7 @@ Find the app's shape. Many apps are a mix: use each row for the part it fits.
 
 ## 7. Where people find it
 
-**R19. In the account menu, at the bottom left, for everyone.** The account row at the foot of the rail opens it. On a phone it is the account row at the bottom of **More**. The people are listed right there, so there is no second menu to open:
+**R19. In the account menu, at the bottom left, for everyone.** Clicking the name or the small caret beside it opens the menu. **Until then the rail shows nothing about the demo**: no item, no button, no badge. On a phone it is the account row at the bottom of **More**. The people are listed right there, so there is no second menu to open:
 
 ```
 |  Alex Lane                     ✓  |   your own account, always first
