@@ -21,7 +21,7 @@ Below, each example, what it does, why the pattern is valuable, and what is proj
 Each one leaves something the next one reads. That is how they know about each other. The first time runs across
 the top. After that, the work goes around the loop.
 
-![The skills as a loop: discuss, shape, submit, review, release, show, and back to discuss. The first time only, discuss leads to build it, hand it over and join.](skills-loop.svg)
+![The skills as a loop: discuss, build, submit, review, release, tour, and back to discuss. The first time only, discuss leads to prototype, hand it over and join the team.](skills-loop.svg)
 
 **P** is the professor, mentor or owner. **L** is the team lead (Senior PM). **S** is a student or developer (PM, or
 FDE, a forward deployed engineer, on client work). Bold means they usually run it; plain means they can. **L** and
@@ -43,7 +43,7 @@ FDE, a forward deployed engineer, on client work). Bold means they usually run i
 | 10 | `tour` | **P L** S | Once it is live | What each person has been shown | the next `tour` |
 | 11 | The feedback button | Anyone using the app | Someone hits a problem | A bug report | `fix-bug` |
 
-At any point: `receipts`, `user-test`, `ux-critique`, `share-memory`. In a project without pull
+At any point: `receipts`, `user-test`, `ux-critique`, `share-memory`, `userflow-map`, `merge-worktree`, `remove-flag`. In a project without pull
 requests, run `changes` where the table says `submit`.
 
 ---
