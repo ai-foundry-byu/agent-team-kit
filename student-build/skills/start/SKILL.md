@@ -41,6 +41,11 @@ Read `HANDOFF.md`, `FOUNDATION.md`, `field/FIELD.md` and the main folders. Then 
 plain lines: who uses this app, what those people need to finish, what is real and what is simulated, the
 hard part, and what is theirs now.
 
+**On a Mac with Claude Code, set up `listen` now,** not five minutes before their first client call: run its `check`,
+then have them do the click-through below with `/listen solo` on, saying what they like and what confuses them.
+Their remarks make good first tasks. Anywhere else, show them how to save a transcript from the team's
+meeting tool. If setup takes more than ten minutes, make it a task and go on.
+
 Start the app and have **them** click through "See it in ten minutes". Then ask three questions, one at a
 time, and explain what they miss:
 

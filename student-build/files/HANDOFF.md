@@ -8,6 +8,7 @@ Written by <mentor> for <team> on <date>. After this, the page belongs to the te
 - **Live at:** <address>
 - **Kind of project:** <new app | new app replacing something in use | existing app> (see `docs/NEW-OR-EXISTING.md`)
 - **Real users or real data yet?** <no | yes: who, since when>
+- **Client calls:** <may they be recorded and used with an AI assistant? yes, who agreed and when | no | ask first>
 - **Confidentiality:** <what may not leave this repo, or go into an AI tool or a web search>
 
 ## See it in ten minutes

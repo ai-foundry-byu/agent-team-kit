@@ -25,7 +25,7 @@ usually run it; plain means they can. Leads and students get the same skills, be
 
 | | Skill | Who | When | Leaves | Read by |
 |---|---|---|---|---|---|
-| 1 | `listen` (call mode) | **P** | On the client call | Call notes | `initial-build` |
+| 1 | `listen` on a call, `listen solo` alone | **P L S** | Before the first build, and any time you talk about or improve the app. Everyone on a call agrees first | Notes and findings | `initial-build`, `mockup`, `spec` |
 | 2 | `initial-build`, which runs `learn-field` | **P** | The first two days | `field/FIELD.md`, `FOUNDATION.md` | `mockup`, `user-test`, `handoff` |
 | 3 | `handoff` | **P** | Ready for a team | `HANDOFF.md` | `start` |
 | 4 | `start` | **L S** | Once per computer | Their first merged change | |
@@ -39,7 +39,7 @@ usually run it; plain means they can. Leads and students get the same skills, be
 | 10 | `tour` | **P L** S | Once it is live | What each person has been shown | the next `tour` |
 | 11 | The feedback button | Anyone using the app | Someone hits a problem | A bug report | `fix-bug` |
 
-At any point: `receipts`, `user-test`, `ux-critique`, `listen solo` (you alone, walking the app and talking), `share-memory`. In a project without pull
+At any point: `receipts`, `user-test`, `ux-critique`, `share-memory`. In a project without pull
 requests, run `changes` where the table says `submit`.
 
 ---

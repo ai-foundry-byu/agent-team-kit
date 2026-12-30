@@ -149,6 +149,8 @@ Say plainly:
   want the runner. Do not present walk mode as the default, or as already agreed
   because Step 4 scaffolded a skeleton.
 
+**What comes before:** notes from a client call, in `field/calls/` or the `listen` call folder. Quote what was asked.
+
 **What comes next:** `/build-spec` builds it. The approved spec and mockup are then the
 plan that the [`changes`](../changes/SKILL.md) skill compares the finished work with, so do not
 draw the change a second time.
