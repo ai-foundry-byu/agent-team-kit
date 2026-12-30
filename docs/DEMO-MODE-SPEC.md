@@ -2,7 +2,7 @@
 
 A stack-agnostic specification for a **demo that is the app itself**. Any signed-in person can switch, in one click, into a private copy of a full, lived-in world of synthetic data, as any kind of user the app has. They can change anything, break things, show it to anyone, record it, keep it or reset it, and switch back.
 
-**The experience, in full:** you click **Demo mode** in the left rail. The same app, at the same address, is now being used by a different person, and it is full of their work. Click anything. When you are done, click **Leave demo** in the same spot and you are yourself again. Next time, the demo is as you left it, unless you reset it. Anyone who has switched accounts or profiles in an app already knows how this works.
+**The experience, in full:** it is the account switcher people know from Gmail and Chrome. You click your name at the bottom left. Under your own account are the demo people. You pick one, and the same app, at the same address, is now being used by that person, and it is full of their work. Click anything. To go back, click the name in the same corner and pick yourself. Next time, the demo is as you left it, unless you reset it.
 
 It exists because the usual ways of showing an app are bad. Your own account exposes real people. A new account is empty. A slide or a separate demo site shows something other than the product, and drifts from it within weeks.
 
@@ -120,17 +120,33 @@ Find the app's shape. Many apps are a mix: use each row for the part it fits.
 
 **R15b. The whole browser switches, and no save can land in the wrong place.** Other open tabs of the app follow at once, or show "You're in demo mode. Reload" over the page. Behind that, every page carries the id of the account it was opened as, and **the server refuses a save whose id does not match the session**, with a message that keeps what was typed. Without this, a person with two tabs open switches in one, then saves real work from the other into the demo. This check is the price of using one address, and it is not optional.
 
-**R15c. Links know where they belong.** Opening a link to a real item while in the demo, from an email or a bookmark, says "This is in your own account" with one button, **Leave demo and open it**.
+**R15c. Links know where they belong.** Opening a link to a real item while in the demo, from an email or a bookmark, says "This is in your own account" with one button, **Switch to Alex Lane and open it**.
 
 **R16. The server decides.** A signed-in person can open only their own world, and be only its cast. The check runs on every request, from the session, never from a value the page sends.
 
-**R17. One click in, one click out.** No form, no confirmation, no reason to give. The demo opens on the same kind of screen where there is one (their class list becomes the demo class list), otherwise on the first screen of the one path. A one-line message says "You're now Dana, a teacher. Nothing here is real. Click anything." Leaving returns to the exact page they left, with a short message: "You're back in your own account."
+**R17. Pick a person, and you are them.** Open the menu, choose a name: two clicks in, two clicks out. No form, no confirmation, no reason to give. The demo opens on the same kind of screen where there is one (their class list becomes the demo class list), otherwise on the first screen of the one path. A one-line message says "You're now Dana, a teacher. Nothing here is real. Click anything." Leaving returns to the exact page they left, with a short message: "You're back in your own account."
 
-**R18. Switching cast members keeps the world.** Pick another person from the label and see the same world from their side, at once.
+**R18. Switching cast members keeps the world.** Pick another demo person from the same menu and see the same world from their side, at once.
 
 ## 7. Where people find it
 
-**R19. In the left rail, for everyone.** An item named **Demo mode**, just above the account row at the foot of the rail, and under **More** on a phone. It is in the rail itself, not inside the account menu, so people find it. Not an admin feature, not a setting.
+**R19. In the account menu, at the bottom left, for everyone.** The account row at the foot of the rail opens it. On a phone it is the account row at the bottom of **More**. The people are listed right there, so there is no second menu to open:
+
+```
+|  Alex Lane                     ✓  |   your own account, always first
+|  alex@example.com                  |
+|-----------------------------------|
+|  DEMO MODE                        |
+|  Dana Ortiz        Teacher        |   the cast: a picture or initial,
+|  Sam Whitaker      Student        |   a name, and what they are
+|  Reset demo data                  |
+|-----------------------------------|
+|  Settings    Feedback    Sign out |
+|-----------------------------------|
+|  (A)  Alex Lane                ^  |   the account row that opened it
+```
+
+The check marks who you are now. More than about six cast members: show the main ones and **All demo people**. Not an admin feature, not a setting. A person with one real account and a person with several see the same menu; real accounts come first, demo people after.
 
 **R20. On empty screens.** A new person's empty page offers "See this with sample data" beside the button that creates the first real item. This is where the demo helps a new customer most.
 
@@ -162,7 +178,7 @@ A test searches the source and fails on any other use. Each `if (demo)` in a scr
 
 **R26. The person still sees it work.** Refusing would break promise 1. For each line of "What leaves the app" in the profile, choose one:
 
-- **Show it.** Messages go to a **Sent in this demo** page in the label's menu, looking as the receiver would see them, and arrive in the cast member's account if they are in the cast.
+- **Show it.** Messages go to a **Sent in this demo** page in the account menu, looking as the receiver would see them, and arrive in the cast member's account if they are in the cast.
 - **Answer it.** Partner systems get a realistic reply, with a realistic delay, including the ordinary failures. Keep the replies in `demo/`, taken from the partner's documentation or test system.
 - **Use the partner's test system**, for payments above all, when it is as good as the real one.
 
@@ -188,11 +204,11 @@ A test searches the source and fails on any other use. Each `if (demo)` in a scr
 
 ## 12. The label
 
-**R35. Always visible, never in the way.** The **Demo mode** item in the rail becomes the label, in the same spot, filled in so it stands out: "Demo: Dana, teacher". The account row shows Dana too. What turned it on is what turns it off. On a phone, a slim strip above the tabs. The tab title begins with "Demo". It takes no space from the page's content.
+**R35. Always visible, never in the way.** The account row is the label. In the demo it shows the demo person's picture and name with a filled **Demo** tag, in the same corner where the switch was made. With the rail folded, the picture carries the tag. On a phone, where that row is behind More, a slim strip above the tabs says "Demo: Dana, teacher" and opens the same menu. The tab title begins with "Demo". It takes no space from the page's content.
 
-It opens a menu: **Leave demo** first, then switch person, starting points (R37), sent in this demo, reset demo data, hide the label.
+In the demo the menu has the same layout, with the person's own account still first, and adds starting points (R37), sent in this demo, and hide the label.
 
-**R36. Hide it to record.** One control hides the label for an hour, for clean video. The tab title keeps the word. Hiding is possible only in the demo, and a sign-in or a restart brings it back.
+**R36. Hide it to record.** One control hides the Demo tag and the phone strip for an hour, for clean video. The account row then looks like any other person's. The tab title keeps the word. Hiding is possible only in the demo, and a sign-in or a restart brings it back.
 
 **R37. Starting points.** A short list of links to the best moments, from the one path: "A paper waiting for review", "An order the insurer refused". Each opens the right screen as the right person. They are also the scenes for a video and the stops for a meeting.
 
@@ -207,7 +223,7 @@ It opens a menu: **Leave demo** first, then switch person, starting points (R37)
 | **Staging** ([spec](./STAGING-TWIN-SPEC.md)) | A fenced copy of production | Yes | The team | Testing a release |
 | **Test database** ([doc](./DISPOSABLE-ENVIRONMENT.md)) | Seeded | Yes | Developers and agents | Building |
 
-Only one is active at a time. View-as is refused inside a demo, and Demo mode is hidden during view-as.
+Only one is active at a time. View-as is refused inside a demo, and the demo people are hidden during view-as.
 
 The local test database should be seeded from the **same template**. Then agents build and test against the data the demo will show, and there is one set of data to maintain.
 
@@ -227,7 +243,7 @@ When the template changes, new worlds use it. Worlds in use stay as they are, an
 
 - **Tours, release videos, help pictures, store screenshots and web pages** are all taken in the demo, so no picture ever needs checking for private data.
 - **Agent user tests** ([`/user-test`](../skills/user-test/SKILL.md)) give each persona its own world, and solo walks ([`/listen solo`](../skills/listen/SKILL.md)) need no setup.
-- **Sales, training and support** can say "click Demo mode" and be looking at the same thing as the other person.
+- **Sales, training and support** can say "click your name and pick Dana" and be looking at the same thing as the other person.
 
 ## 16. Build order
 
@@ -289,7 +305,7 @@ Then, after approval: "Build steps 2 to 6, one commit each. Show me the checks i
 | One shared demo account | Everyone sees everyone's changes, and someone empties it before your meeting. It must be locked down to survive, and then it is not the full app |
 | The presenter's own account | It holds real people. This is the problem being solved |
 | A separate demo site | It is behind on versions and settings, and it needs its own upkeep |
-| The same app at a second address (`demo.example.com`) | It separates tabs and saved settings for free, but the person feels they left the app, and phone apps cannot do it. Switching in place is familiar, and R15b covers what the address would have |
+| The same app at a second address (`demo.example.com`) | It separates tabs and saved settings for free, but the person feels they left the app, and phone apps cannot do it. Switching accounts in place is familiar, and R15b covers what the address would have |
 | Fake answers in the browser | It never runs the server, the permissions or the database, so it shows a different product |
 | Real data with the names changed | People can be recognized from the rest of it, and one missed field is a leak |
 | Read-only demo | People learn an app by doing something in it |
