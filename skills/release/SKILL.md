@@ -63,7 +63,7 @@ sure"; it stops only on genuine blockers (below).
 
 3. **Apply production migrations**, if any are pending, before the deploy.
    Code against a stale schema fails. Follow "Changes that reach the live database" in the
-   [`database`](../database/SKILL.md) skill: preview the list, check the backup, apply. A destructive migration (a drop, a
+   [`database`](../database/SKILL.md) skill: check that live matches the files (`db.mjs live`), preview the list, check the backup, apply. A destructive migration (a drop, a
    rename, not-null on a populated column) is a stop: say what it will do.
 
 4. **Collect what shipped.** Find the last commit that touched the release

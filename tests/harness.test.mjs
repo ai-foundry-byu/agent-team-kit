@@ -75,13 +75,21 @@ test("the database check reads change files, and rebuild refuses a database that
   r = node(db, "check"); assert.equal(r.code, 1); assert.match(r.out, /bills with no row level security/); assert.match(r.out, /removes every record/);
   put(".env.local", "DATABASE_URL=postgresql://a:b@db.x.supabase.co/postgres\n");
   r = node(db, "rebuild"); assert.equal(r.code, 1); assert.match(r.out, /not on this computer/);
-  assert.equal(node(db, "run", "node show.cjs").code, 1);
-  put("show.cjs", "console.log('uses ' + process.env.DATABASE_URL)");
-  put(".env.localdb.local", "DATABASE_URL=postgresql://a:b@127.0.0.1:54322/postgres\r\n");
-  r = node(db, "run", "node", "show.cjs"); assert.equal(r.code, 0, r.out); assert.match(r.out, /uses postgresql:\/\/a:b@127\.0\.0\.1:54322\/postgres\r?\n$/);
+  // One file: the app's name is the hosted one, and LOCAL_ in front is this computer's.
+  put(".env.local", "DATABASE_URL=postgresql://a:b@db.x.supabase.co/postgres\r\nLOCAL_DATABASE_URL=postgresql://a:b@127.0.0.1:54322/postgres\r\nPARSER=live\r\nLOCAL_PARSER=no\r\n");
+  const cfg = JSON.parse(readFileSync(join(app, "database.json"), "utf8")), quiet = { ...cfg, start: "", update: "node -e 0", reset: "node -e 0", test: "" };
+  put("database.json", JSON.stringify(quiet));
+  put("show.cjs", "console.log('uses ' + process.env.DATABASE_URL + ' ' + (process.env.PARSER || ''))");
+  r = node(db, "run", "node", "show.cjs"); assert.equal(r.code, 0, r.out); assert.match(r.out, /uses postgresql:\/\/a:b@127\.0\.0\.1:54322\/postgres \r?\n$/);
   assert.equal(node(db, "where").code, 0);
-  put(".env.local", "DATABASE_URL=postgresql://a:b@db.x.supabase.co/postgres\nOTHER_DATABASE_URL=postgresql://a:b@db.y.supabase.co/postgres\n");
-  assert.equal(node(db, "run", "node", "show.cjs").code, 1);
+  // Up to date says nothing. A new file is added. A changed old file means building again.
+  assert.doesNotMatch(node(db, "run", "node", "show.cjs").out, /behind|again/);
+  put("supabase/migrations/3_c.sql", "select 1;"); assert.match(node(db, "run", "node", "show.cjs").out, /behind this branch/);
+  put("supabase/migrations/3_c.sql", "select 2;"); assert.match(node(db, "run", "node", "show.cjs").out, /Building it again/);
+  put(".env.local", "DATABASE_URL=postgresql://a:b@db.x.supabase.co/postgres\nLOCAL_DATABASE_URL=postgresql://a:b@db.y.supabase.co/postgres\n");
+  r = node(db, "run", "node", "show.cjs"); assert.equal(r.code, 1); assert.match(r.out, /must be an address on this computer/); assert.equal(node(db, "rebuild").code, 1);
+  put("database.json", JSON.stringify(cfg)); put(".env.local", "A=1\n");
+  r = node(db, "live"); assert.equal(r.code, 1); assert.match(r.out, /no live database address/);
 });
 
 test("the changes script sorts a change and knows when its page is out of date", () => {
@@ -111,7 +119,7 @@ test("foundry sets itself up, opens only on a Team account, and each account sta
   r = f(["add", "../evil/.."]); assert.notEqual(r.code, 0);
   // Typed the way a student types it, from somewhere else.
   r = win ? spawnSync("foundry", { env: e, cwd: base, shell: true, encoding: "utf8" }) : spawnSync("foundry", [], { env: e, cwd: base, encoding: "utf8" });
-  assert.match(r.stdout || "", /OPENED .*shop .*\.claude-foundry key=none \["--chrome"\]/, (r.stdout || "") + (r.stderr || ""));
+  assert.match(r.stdout || "", /OPENED .*shop .*\.claude-foundry key=none \["--chrome","\/onboard"\]/, (r.stdout || "") + (r.stderr || ""));
   assert.match(f(["shop", "two words"]).out, /\["--chrome","two words"\]/);
   assert.match(f(["shop"], { env: { FAKE: "max" } }).out, /not a Team account/); assert.match(f(["shop"], { env: { FAKE: "out" } }).out, /Not signed in/);
   assert.match(f(["other"]).out, /No project named other/);
@@ -121,4 +129,17 @@ test("foundry sets itself up, opens only on a Team account, and each account sta
   assert.equal(p({}), 2); assert.equal(p({ CLAUDE_CONFIG_DIR: join(home, ".claude") }), 2); assert.equal(p({ CLAUDE_CONFIG_DIR: join(home, ".claude-foundry") }), 0);
   assert.ok(readFileSync(join(mine, ".claude", "settings.json"), "utf8").includes("guard-project"));
   run("git", ["-C", mine, "config", "student-build.role", "mentor"]); assert.equal(p({}), 0);
+  run("git", ["-C", mine, "config", "--unset", "student-build.role"]);
+
+  // The first day, interrupted. The GitHub invitation is not accepted yet, so the download fails.
+  writeFileSync(join(bin, "gh.mjs"), 'import { spawnSync } from "node:child_process"; const a = process.argv.slice(2); if (a[0] === "api") console.log(JSON.stringify({ login: "sam", id: 7, name: "Sam" })); if (a[0] === "repo") process.exit(process.env.INVITED ? spawnSync("git", ["clone", "-q", process.env.INVITED, a[3]]).status : 1);');
+  if (win) writeFileSync(join(bin, "gh.cmd"), `@"${process.execPath}" "${join(bin, "gh.mjs")}" %*\r\n`);
+  else { writeFileSync(join(bin, "gh"), `#!/bin/sh\nexec "${process.execPath}" "${join(bin, "gh.mjs")}" "$@"\n`); chmodSync(join(bin, "gh"), 0o755); }
+  r = f(["start", "team/bikes"]); assert.equal(r.code, 1, r.out); assert.match(r.out, /team\/bikes\/invitations/); assert.match(r.out, /type: foundry/);
+  assert.equal(git("config", "--global", "user.email"), "7+sam@users.noreply.github.com");
+  // Later, only "foundry". It remembers the project, and goes on to /onboard until that is finished.
+  r = f([], { env: { INVITED: from } }); assert.equal(r.code, 0, r.out); assert.match(r.out, /OPENED .*bikes .*\/onboard/);
+  const bikes = join(hub, "bikes"); assert.match(f(["bikes"]).out, /\/onboard/);
+  r = f(["done", "--url", "http://localhost:9"], { cwd: bikes }); assert.equal(r.code, 1); assert.notEqual(run("git", ["-C", bikes, "config", "foundry.onboarded"]).code, 0);
+  run("git", ["-C", bikes, "config", "foundry.onboarded", "2027-01-05"]); assert.doesNotMatch(f(["bikes"]).out, /\/onboard/);
 });

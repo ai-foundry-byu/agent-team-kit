@@ -4,12 +4,13 @@
  * checks, reports the rest, and changes nothing else. Prints one line each:
  * ok, FIX (needed to build on this app, with what to do), or note (needed only for some skills).
  *
- * Keys: .env.local has every key. .env.localdb.local, if there is one, has the local database under the same
- * names, and wins. .env.example lists the names, and grows with the app. keys.mjs hands .env.local to a teammate.
+ * Keys: one .env.local. A LOCAL_ name is this computer's database, and db.mjs writes it. .env.example lists the names,
+ * and grows with the app. keys.mjs hands the service keys to a teammate.
  */
 import { readFileSync, existsSync, readdirSync } from "node:fs";
 import { execFileSync, spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
+import { totalmem } from "node:os";
 import { dirname, join } from "node:path";
 
 process.chdir(join(dirname(fileURLToPath(import.meta.url)), ".."));
@@ -46,13 +47,14 @@ if (!out("gh", "--version")) fix("The GitHub command line tool is missing: https
 else spawnSync("gh", ["auth", "status"], { stdio: "ignore" }).status === 0 ? ok("signed in to GitHub") : fix("Not signed in to GitHub. Type: gh auth login");
 
 const names = (f) => [...readFileSync(f, "utf8").matchAll(/^\s*(?:export\s+)?([A-Z][A-Z0-9_]*)\s*=/gm)].map((m) => m[1]);
-const OVER = ".env.localdb.local", DATA = /DATABASE|SUPABASE|POSTGRES|MYSQL|MONGO|(^|_)DB(_|$)/;
-const example = [".env.example", ".env.sample"].find((f) => existsSync(f));
+const DATA = /DATABASE|SUPABASE|POSTGRES|MYSQL|MONGO|(^|_)DB(_|$)|^DIRECT_URL$/, DB = [".claude/skills/database/db.mjs", ".agents/skills/database/db.mjs"].find((f) => existsSync(f));
+const example = [".env.example", ".env.sample"].find((f) => existsSync(f)), hasDb = existsSync("database.json");
+const mine = [".env", ".env.local"].filter((f) => existsSync(f)).flatMap(names);
 if (example) {
-  const mine = [".env", ".env.local", OVER].filter((f) => existsSync(f)).flatMap(names), missing = names(example).filter((n) => !mine.includes(n));
+  const missing = names(example).filter((n) => !n.startsWith("LOCAL_") && !mine.includes(n) && !(DATA.test(n) && mine.includes("LOCAL_" + n)));
   const data = missing.filter((n) => DATA.test(n)), keys = missing.filter((n) => !DATA.test(n));
   if (keys.length) fix(`Your .env.local is missing: ${keys.join(", ")}. Ask a teammate to run: node scripts/keys.mjs share`);
-  if (data.length) fix(`No database settings yet: ${data.join(", ")}. The database skill sets up a local one and writes ${OVER}.`);
+  if (data.length) fix(hasDb ? `No local database settings yet: ${data.join(", ")}. This starts it and writes them: node ${DB} run node -v` : `No database settings: ${data.join(", ")}. The database skill sets up a local one.`);
   if (!missing.length) ok("every setting in " + example + " has a value here");
 }
 // A setting the code reads that nobody listed breaks the app for the next person.
@@ -60,11 +62,10 @@ const listed = example ? names(example) : [];
 const used = new Set([...out("git", "grep", "-hoE", "(process\\.env\\.|import\\.meta\\.env\\.)[A-Z][A-Z0-9_]+", "--", "*.js", "*.jsx", "*.ts", "*.tsx", "*.mjs", "*.mts", "*.cjs", "*.vue", "*.svelte", ":!scripts/hooks", ":!.claude", ":!.agents").matchAll(/env\.([A-Z][A-Z0-9_]+)/g)].map((m) => m[1]));
 const unlisted = [...used].filter((n) => !listed.includes(n) && !/^(NODE_ENV|CI|PORT|HOME|PATH|TMPDIR|DEBUG|DEV|PROD|MODE|SSR|BASE_URL|VERCEL\w*|NEXT_RUNTIME|GITHUB_\w+)$/.test(n));
 if (unlisted.length) note(`the code reads ${unlisted.slice(0, 8).join(", ")}${unlisted.length > 8 ? ` and ${unlisted.length - 8} more` : ""}, but .env.example does not list ${unlisted.length > 1 ? "them" : "it"}. Add the name, with no value.`);
-const over = existsSync(OVER) ? names(OVER) : [];
-for (const f of [".env", ".env.local", OVER].filter((f) => existsSync(f))) {
+for (const f of [".env", ".env.local"].filter((f) => existsSync(f))) {
   for (const m of readFileSync(f, "utf8").matchAll(/^\s*(?:export\s+)?([A-Z][A-Z0-9_]*)\s*=\s*["']?[a-z][\w+.-]*:\/\/(?:[^@/\s]*@)?(\[[^\]]+\]|[^:/?\s"']+)/gim))
-    if (DATA.test(m[1]) && !over.includes(m[1]) && !/^(localhost|127(\.\d+){3}|\[::1\]|0\.0\.0\.0|host\.docker\.internal)$/i.test(m[2]))
-      note(`${m[1]} in ${f} points at ${m[2]}, not at this computer, so the app here uses that database. The database skill can add a local one beside it, in ${OVER}.`);
+    if (DATA.test(m[1]) && !mine.includes("LOCAL_" + m[1]) && !/^(localhost|127(\.\d+){3}|\[::1\]|0\.0\.0\.0|host\.docker\.internal)$/i.test(m[2]))
+      note(`${m[1]} in ${f} points at ${m[2]}, not at this computer, so the app here uses that database. The database skill can add a local one beside it, named LOCAL_${m[1]}.`);
   if (spawnSync("git", ["check-ignore", "-q", f]).status !== 0) fix(`${f} is not ignored by git, so its keys could be committed. Add it to .gitignore.`);
 }
 if (Object.keys({ ...pkg.dependencies, ...pkg.devDependencies }).length && !existsSync("node_modules")) {
@@ -75,6 +76,11 @@ if (existsSync("foundry.json") && !mentor && !process.env.GITHUB_ACTIONS) {
   const r = spawnSync(process.execPath, ["scripts/foundry.mjs", "check"], { encoding: "utf8" });
   r.status === 0 ? ok(r.stdout.trim().replace(/^ok\s+/, "")) : fix((r.stderr || "").trim().replace(/^FIX\s+/, "") || "The foundry command could not check the Claude account.");
 }
+
+// The app has to start on the local database unless it is told otherwise.
+if (hasDb && pkg.scripts?.dev && !/db\.mjs run/.test(pkg.scripts.dev)) note('"npm run dev" does not go through "db.mjs run", so it uses whatever .env.local points at. The database skill says how to change it.');
+const memory = Math.round(totalmem() / 2 ** 30);
+if (hasDb && memory < 12) note(`this computer has ${memory} GB of memory. Close other apps while the local database runs, and stop it when you finish: npx supabase stop`);
 
 // Tools that only some skills need.
 const all = { ...pkg.dependencies, ...pkg.devDependencies }, mac = process.platform === "darwin", win = process.platform === "win32";

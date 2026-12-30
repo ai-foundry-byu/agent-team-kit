@@ -78,6 +78,8 @@ const walk = (d) => fs.readdirSync(d, { withFileTypes: true }).flatMap((e) => (e
 function check() {
   const todo = [];
   for (const f of ["HANDOFF.md", "FOUNDATION.md"]) if (!has(at(f))) todo.push(`${f} is missing`);
+  if (has(at("database.json")) && !/db\.mjs run/.test(pkgJson().scripts?.dev || "")) todo.push('"npm run dev" does not start on the local database. The database skill, Setup step 5, says how');
+  if (has(at("supabase")) && !has(at("database.json"))) todo.push("this app has a database and no database.json, so students have no local one. Run the database skill's setup");
   if (has(at("HANDOFF.md")) && /<[A-Za-z][^>\n]*>/.test(read(at("HANDOFF.md")).replace(/<!--[\s\S]*?-->|<https?:[^>]*>/g, ""))) todo.push("HANDOFF.md still has <blanks>");
   if (has(at(".github/CODEOWNERS")) && read(at(".github/CODEOWNERS")).includes("REPLACE-WITH-MENTOR")) todo.push(".github/CODEOWNERS has no mentor");
   if (!has(at("checks.json")) || !JSON.parse(read(at("checks.json"))).run?.length) todo.push("checks.json has no commands, so nothing is tested");
