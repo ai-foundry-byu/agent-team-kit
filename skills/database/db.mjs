@@ -32,22 +32,23 @@ const config = () => {
   return JSON.parse(read("database.json"));
 };
 
-/** Every database or Supabase address in this shell or in a local .env file, by name. LIVE_ names are kept apart: the app never reads them. */
-function addresses(live = false) {
+const OVER = ".env.localdb.local"; // the local database, under the same names as .env.local, laid on top of it
+const pairs = (f) => [...read(f).matchAll(/^[ \t]*(?:export[ \t]+)?([A-Za-z_]\w*)[ \t]*=[ \t]*(?:"([^"\n]*)"|'([^'\n]*)'|([^#\r\n]*))/gm)].map((m) => [m[1], (m[2] ?? m[3] ?? m[4] ?? "").trim()]);
+const over = existsSync(OVER) ? Object.fromEntries(pairs(OVER)) : {};
+/** Every database or Supabase address in this shell or in a local .env file, by name. "covered" means the local file replaces it. */
+function addresses() {
   const found = [], add = (name, value, from) => {
-    if (/^LIVE_/.test(name) !== live) return;
     if (!/DATABASE|SUPABASE|POSTGRES|MYSQL|MONGO|REDIS|(^|_)(DB|PG)(_|$|HOST)/i.test(name)) return;
     const url = /^[a-z][\w+.-]*:\/\/(?:[^@/\s]*@)?(\[[^\]]+\]|[^:/?\s,]+)/i.exec(value)?.[1] ?? (/HOST$/i.test(name) ? value.trim() : "");
-    if (url) found.push({ name, host: url.replace(/^\[|\]$/g, "").toLowerCase(), from });
+    if (url) found.push({ name, host: url.replace(/^\[|\]$/g, "").toLowerCase(), from, covered: from !== OVER && !!over[name] });
   };
   for (const [k, v] of Object.entries(process.env)) add(k, v, "this shell");
-  for (const f of [".env", ".env.local", ".env.development", ".env.development.local"]) if (existsSync(f))
-    for (const m of read(f).matchAll(/^\s*(?:export\s+)?([A-Za-z_]\w*)\s*=\s*(?:"([^"\n]*)"|'([^'\n]*)'|([^#\n]*))/gm)) add(m[1], (m[2] ?? m[3] ?? m[4] ?? "").trim(), f);
+  for (const f of [".env", ".env.local", ".env.development", ".env.development.local", OVER]) if (existsSync(f)) for (const [k, v] of pairs(f)) add(k, v, f);
   return found;
 }
 const local = (h) => /^(localhost|127(\.\d+){3}|::1|0\.0\.0\.0|host\.docker\.internal)$|\.(localhost|test)$/.test(h);
 
-const [cmd] = process.argv.slice(2);
+const [cmd, ...rest] = process.argv.slice(2);
 if (cmd === "init") {
   if (existsSync("database.json")) { console.log("database.json is already here."); process.exit(0); }
   const kind = existsSync("supabase") ? "supabase" : existsSync("prisma") ? "prisma" : "other";
@@ -57,16 +58,23 @@ if (cmd === "init") {
   const a = addresses();
   if (!a.length) console.log("No database address found in this shell or the .env files.");
   for (const x of a) console.log(`${local(x.host) ? "LOCAL " : "REMOTE"} ${x.name} -> ${x.host}  (${x.from})`);
-  for (const x of addresses(true)) console.log(`LIVE   ${x.name} -> ${x.host}  (${x.from}), for commands only`);
-  process.exit(a.some((x) => !local(x.host)) ? 2 : 0);
+  const far = a.filter((x) => !local(x.host));
+  if (far.length && far.every((x) => x.covered)) console.log(`\n"db.mjs run <command>" uses the LOCAL ones, from ${OVER}. A command without it uses the REMOTE ones.`);
+  process.exit(far.some((x) => !x.covered) ? 2 : 0);
+} else if (cmd === "run") {
+  if (!rest.length) { console.error("Name the command: db.mjs run npm run dev"); process.exit(1); }
+  if (!existsSync(OVER)) { console.error(`STOP  there is no ${OVER}, so this would use whatever .env.local points at. The database skill makes it.`); process.exit(1); }
+  const bad = addresses().filter((x) => !local(x.host) && !x.covered);
+  if (bad.length) { console.error(`STOP  these are not on this computer, and ${OVER} does not replace them:\n` + bad.map((x) => `  ${x.name} -> ${x.host}  (${x.from})`).join("\n")); process.exit(1); }
+  process.exit(spawnSync(rest.join(" "), { shell: true, stdio: "inherit", env: { ...process.env, ...over } }).status ?? 1);
 } else if (cmd === "rebuild") {
-  const c = config(), far = addresses().filter((x) => !local(x.host));
+  const c = config(), far = addresses().filter((x) => !local(x.host) && !x.covered);
   if (far.length) { console.error("STOP  this wipes a database, and these are not on this computer:\n" + far.map((x) => `  ${x.name} -> ${x.host}  (${x.from})`).join("\n")); process.exit(1); }
   if (/--(linked|remote|project-ref|db-url)\b/.test([c.start, c.reset, c.test].join(" "))) { console.error("STOP  start, reset and test in database.json must only touch the local database."); process.exit(1); }
   if (!c.reset) { console.error('STOP  database.json has no "reset" command.'); process.exit(1); }
   for (const k of ["start", "reset", "test"]) if (c[k]) {
     console.log(`\n>   ${c[k]}`);
-    const r = spawnSync(c[k], { shell: true, stdio: ["inherit", k === "test" ? "pipe" : "inherit", "inherit"], encoding: "utf8", maxBuffer: 1 << 28 });
+    const r = spawnSync(c[k], { shell: true, stdio: ["inherit", k === "test" ? "pipe" : "inherit", "inherit"], encoding: "utf8", maxBuffer: 1 << 28, env: { ...process.env, ...over } });
     if (r.stdout) process.stdout.write(r.stdout);
     if (r.status !== 0) { console.error(`\nSTOP  "${c[k]}" failed. Read the first error above.`); process.exit(1); }
     // Supabase calls it a success when it ran nothing.

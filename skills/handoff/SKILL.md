@@ -98,7 +98,7 @@ nothing enforces it. Teachers can apply for GitHub Team at no cost through GitHu
 access.
 
 **Keys.** The team uses the same service keys as the mentor (AI, email, maps). `node scripts/keys.mjs share` writes them to one file
-to AirDrop, and leaves out `LIVE_` keys, which can change real data. The mentor can add those with `--live` for a person who needs
+to AirDrop, and leaves out three kinds: the live database, live payment keys and admin keys. The mentor can add those with `--live` for a person who needs
 them. Three things keep a shared key from hurting: set a monthly spending limit at each service that has one, use one key per app so
 replacing it breaks nothing else, and replace them when the team ends.
 

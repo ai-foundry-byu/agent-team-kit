@@ -23,7 +23,8 @@ login`, and getting the keys.
 
 **Keys:** the team shares one set. A teammate or the mentor runs `node scripts/keys.mjs share` and AirDrops the file, or hands it over
 on a USB stick for Windows. Then run `node scripts/keys.mjs take` here: it puts the keys in `.env.local` and deletes the file. Never by
-chat, Slack, email or GitHub. Run the doctor again until it says Ready.
+chat, Slack, email or GitHub. If the app has a
+database, the `database` skill then makes a local one and writes `.env.localdb.local`. Run the doctor again until it says Ready.
 
 **After pulling new work,** run it again if the app stops working: a teammate may have added a key.
 

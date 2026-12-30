@@ -16,6 +16,8 @@ finish. Then report as a careful tester.
       await p.goto(base); return await shot('01-start')
       JS
 
+  In PowerShell, which has no `<<`, save the lines in a file and add its name instead: `... <persona> step.js`.
+
   `p` is a Playwright page. Look at each picture with Read.
 - Already known, do not report: <sample screens, stand-ins, planned work>
 
