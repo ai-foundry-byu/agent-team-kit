@@ -148,3 +148,32 @@ test("foundry sets itself up, opens only on a Team account, and each account sta
   r = f(["done", "--url", "http://localhost:9"], { cwd: bikes }); assert.equal(r.code, 1); assert.notEqual(run("git", ["-C", bikes, "config", "foundry.onboarded"]).code, 0);
   run("git", ["-C", bikes, "config", "foundry.onboarded", "2027-01-05"]); assert.doesNotMatch(f(["bikes"]).out, /\/onboard/);
 });
+
+test("a new project is private, clean and closed to everyone else before anything is sent", () => {
+  const win = process.platform === "win32", bin = join(base, "bin2"), log = join(base, "calls.txt"), src = join(base, "house"), far = join(base, "house.git");
+  for (const d of [bin, src]) mkdirSync(d, { recursive: true });
+  writeFileSync(log, ""); run("git", ["init", "-q", "--bare", far]);
+  // A stand-in for GitHub: remembers what was asked for.
+  writeFileSync(join(bin, "gh.mjs"), 'import fs from "node:fs"; const a = process.argv.slice(2).join(" "), L = process.env.LOG, seen = fs.readFileSync(L, "utf8"); fs.appendFileSync(L, a + "\\n"); const made = seen.includes("repo create"); if (/^api orgs/.test(a)) console.log(process.env.BASEP); else if (/visibility$/.test(a)) { if (!made) { console.error("HTTP 404"); process.exit(1); } console.log(process.env.VIS || "private"); } else if (/^api users/.test(a)) console.log("sam (Sam)"); else if (/protection/.test(a)) { console.error("Upgrade to GitHub Team (HTTP 403)"); process.exit(1); }');
+  if (win) { writeFileSync(join(bin, "gh.cmd"), `@"${process.execPath}" "${join(bin, "gh.mjs")}" %*\r\n`); } else { writeFileSync(join(bin, "gh"), `#!/bin/sh\nexec "${process.execPath}" "${join(bin, "gh.mjs")}" "$@"\n`); chmodSync(join(bin, "gh"), 0o755); }
+  const e = { ...env, PATH: [bin, env.PATH || env.Path].join(delimiter), LOG: log, BASEP: "none" }; delete e.Path;
+  const g = (...a) => run("git", ["-C", src, ...a]), p = (args, more = {}) => run(process.execPath, [join(kit, "student-build/project.mjs"), ...args], { env: { ...e, ...more } }), calls = () => readFileSync(log, "utf8");
+  g("init", "-q", "-b", "main"); g("config", "user.name", "T"); g("config", "user.email", "t@example.com"); writeFileSync(join(src, "a.txt"), "a"); g("add", "-A"); g("commit", "-qm", "a");
+  const cmd = ["new", "product", "House Tool", "--from", src, "--team", "sam"], keys = () => run(process.execPath, [join(kit, "student-build/files/scripts/checks.mjs"), "--keys", src]);
+  if (win) return; // The real gh is a program Windows can start. This stand-in is not.
+  let r = p(cmd, { BASEP: "read" }); assert.equal(r.code, 1); assert.match(r.out, /Every member .* can open every private project/);
+  r = p(cmd); assert.equal(r.code, 0, r.out); assert.match(r.out, /would make ai-foundry-byu\/product-house-tool, private/); assert.match(r.out, /Nothing was changed/); assert.doesNotMatch(calls(), /create|PUT/);
+  // A key that was committed once and removed later still counts, and so does an .env file.
+  const jwt = (role) => "eyJhbGciOiJIUzI1NiJ9." + Buffer.from(JSON.stringify({ iss: "supabase", role })).toString("base64url") + ".abc";
+  assert.equal(keys().code, 0); writeFileSync(join(src, "k.txt"), jwt("anon")); g("add", "-A"); g("commit", "-qm", "public key"); assert.equal(keys().code, 0);
+  writeFileSync(join(src, "k.txt"), jwt("service_role")); g("add", "-A"); g("commit", "-qm", "x"); g("rm", "-q", "k.txt"); g("commit", "-qm", "y");
+  assert.equal(keys().code, 1); r = p([...cmd, "--go"]); assert.equal(r.code, 1); assert.doesNotMatch(calls(), /create|PUT/); g("reset", "-q", "--hard", "HEAD~3");
+  writeFileSync(join(src, ".env"), "A=1"); g("add", "-f", ".env"); g("commit", "-qm", "e"); g("rm", "-q", ".env"); g("commit", "-qm", "f"); assert.equal(keys().code, 1); g("reset", "-q", "--hard", "HEAD~2");
+  assert.equal(run(process.execPath, [join(kit, "student-build/files/scripts/checks.mjs"), "--keys", base]).code, 1);
+  // GitHub made it public anyway: nothing is sent.
+  r = p([...cmd, "--go"], { VIS: "public" }); assert.equal(r.code, 1); assert.equal(run("git", ["-C", far, "rev-parse", "main"]).code !== 0, true); writeFileSync(log, "");
+  g("config", `url.${far}.insteadOf`, "https://github.com/ai-foundry-byu/product-house-tool.git");
+  r = p([...cmd, "--go"]); assert.equal(r.code, 0, r.out); assert.match(r.out, /NOT protected.*GitHub Team/); assert.match(r.out, /sam \(Sam\) is invited/); assert.match(r.out, /start\.sh\)" -- ai-foundry-byu\/product-house-tool/);
+  assert.equal(run("git", ["-C", far, "rev-parse", "main"]).out, g("rev-parse", "HEAD").out);
+  r = p(["new", "client", "other", "--from", src, "--go"]); assert.equal(r.code, 1); assert.match(r.out, /already belongs to/);
+});

@@ -89,6 +89,10 @@ it again updates what nobody has edited, and lists what it kept.
 
 On the mentor's own computer, `git config student-build.role mentor` lets them push to `main`.
 
+**Where projects live.** One GitHub organization, one private repository per project: `client-<name>` or `product-<name>`. Students are
+invited to their project and not to the organization, so each sees only their own. `project.mjs` sets one up, and
+`node student-build/project.mjs access` lists who can open each one. When a client owns the code, transfer the repository to them at the end.
+
 **Turn on branch protection,** or the last row of the table is not true. GitHub does not enforce it on private
 repositories in a free organization, so check the plan before the first client project.
 ([About protected branches](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches))
@@ -98,6 +102,7 @@ repositories in a free organization, so check the plan before the first client p
 | File | What it is |
 |---|---|
 | `pack.json` | Which skills, lessons and documents go in. Change the pack here |
+| `project.mjs` | Makes the private repository, protects it, and invites the students |
 | `install.mjs` | Puts it in a project, or updates it |
 | `files/` | The instructions, handoff page, guard, checks, and GitHub settings |
 | `skills/` | The two skills only students need |

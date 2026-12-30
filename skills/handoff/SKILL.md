@@ -78,6 +78,11 @@ Remove the temporary folder and stop anything it started.
 
 Look at whether `main` is protected: `gh api repos/<owner>/<repo>/branches/main/protection`.
 
+**Not on GitHub yet?** `node <kit>/student-build/project.mjs new client <name> --from . --team <usernames>` shows what it will do, and `--go`
+does it: a private repository named `client-<name>` (or `product-<name>`), a search of the whole history for keys, the code, the
+protection below, and an invitation for each student to that one project. It refuses if every member of the organization could open it.
+The user says yes before `--go`.
+
 If not, show the user what you will turn on, and **do it when they agree**, since it changes how everyone
 works: a pull request for every change, one approval, code owner approval, the `checks` job passing, and no
 force pushes.
@@ -92,7 +97,7 @@ JSON
 ```
 
 If GitHub refuses because of the plan, tell the user plainly: until that changes, review is an agreement and
-nothing enforces it. Teachers can apply for GitHub Team at no cost through GitHub Education.
+nothing enforces it. GitHub Team costs a few dollars a person each month. Teachers can apply to have it free through GitHub Education.
 
 `enforce_admins: false` lets the mentor act in an emergency, so do not make students admins. Give them write
 access.
