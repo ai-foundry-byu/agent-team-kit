@@ -114,7 +114,8 @@ Call it `$ID`.
    decision, and the user approves it from a picture of the change, not from a
    code diff or a paragraph. Once the bug is verified real and you know the
    fix's shape (read enough code to know what you would change, change
-   nothing), STOP and draw the preview, titled "Proposed fix, not built yet".
+   nothing), STOP and draw the preview, titled "Proposed fix, not built yet",
+   in `.bugs/<short-id>/preview.html`.
    Follow the drawing rules in the [`changes`](../changes/SKILL.md) skill
    (sections 1 and 2) for the diffs that apply (Screen, Flow, Schema, Data):
    one base, Today next to After, numbered changes, what does not change.
