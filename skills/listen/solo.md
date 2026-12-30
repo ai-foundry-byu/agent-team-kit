@@ -43,6 +43,9 @@ the app's code, how it runs, its open bug reports, and `personas/USERS.md` if th
 | "How does this work?" | Look it up in the code. Answer at the pause, or at once if they are waiting. |
 | The same complaint on several screens | One finding, one fix. |
 
+"Which skill takes it from here" in `SKILL.md` applies here too: broken goes to `fix-bug`, a new look to `mockup`, a larger idea to
+`spec`.
+
 **Wait until they leave the screen** before starting, since the next sentence often changes the first. An
 explicit "fix that now" starts at once.
 

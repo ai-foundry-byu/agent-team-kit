@@ -1,6 +1,6 @@
 # Skills reference
 
-The kit bundles twenty-one skills (under `skills/`) as worked examples: `build-spec`, `changes`, `initial-build`, `fix-bug`, `handoff`, `learn-field`, `listen`, `merge-worktree`, `mockup`, `promote`, `release`, `receipts`, `regression-check`, `remove-flag`, `share-memory`, `spec`, `stage`, `tour`, `user-test`, `userflow-map` and `ux-critique`. Most come from the real project they were built in, so their *specifics* are project-bound (table names, file paths, the deploy host) while the *patterns* generalize; `merge-worktree` is kit-native (worktree-mode integration), and `spec`, `build-spec`, `mockup` and `share-memory` have been generalized to drop in as-is, taking project commands from your CLAUDE.md. They are here to show the kinds of skill an AI-native team should write for itself. Treat the project-specific paths inside them as placeholders to adapt.
+The kit bundles twenty-two skills (under `skills/`) as worked examples: `build-spec`, `changes`, `database`, `initial-build`, `fix-bug`, `handoff`, `learn-field`, `listen`, `merge-worktree`, `mockup`, `promote`, `release`, `receipts`, `regression-check`, `remove-flag`, `share-memory`, `spec`, `stage`, `tour`, `user-test`, `userflow-map` and `ux-critique`. Most come from the real project they were built in, so their *specifics* are project-bound (table names, file paths, the deploy host) while the *patterns* generalize; `merge-worktree` is kit-native (worktree-mode integration), and `spec`, `build-spec`, `mockup` and `share-memory` have been generalized to drop in as-is, taking project commands from your CLAUDE.md. They are here to show the kinds of skill an AI-native team should write for itself. Treat the project-specific paths inside them as placeholders to adapt.
 
 ## What a skill is, and why it matters for a team
 
@@ -27,25 +27,28 @@ the top. After that, the work goes around the loop.
 FDE, a forward deployed engineer, on client work). Bold means they usually run it; plain means they can. **L** and
 **S** get the same skills, because the lead builds too.
 
-| | Skill | Who | When | Leaves | Read by |
-|---|---|---|---|---|---|
-| 1 | `listen` on a call, `listen solo` alone | **P L S** | Before the first build, and any time you discuss or improve the app. Everyone on a call agrees first | Notes and findings | `initial-build`, `mockup`, `spec` |
-| 2 | `initial-build`, which runs `learn-field` | **P** | The first two days | `field/FIELD.md`, `FOUNDATION.md` | `mockup`, `user-test`, `handoff` |
-| 3 | `handoff` | **P** | Ready for a team | `HANDOFF.md` | `start` |
-| 4 | `start` | **L S** | Once per computer | Their first merged change | |
-| 5 | `mockup`, which also makes clickable prototypes | P **L S** | A new feature or screen | The approved mockup | `spec` |
-| 6 | `spec` | P **L S** | The look is agreed | The approved spec | `build-spec`, `changes` |
-| 7 | `build-spec` | P **L S** | The spec is approved | A finished feature | `submit` |
-| | or `fix-bug`, which shows you the fix before coding it | P **L S** | Someone reported a problem | A finished fix | `submit` |
-| 8 | `changes`, which `submit` also runs | P **L S** | The work is done, or anyone asks what changed | The "What changed" page | `submit` |
-| 9 | `submit`, which runs `regression-check` | P **L S** | It is ready for a teammate | An open pull request | the reviewer, `release`, `tour` |
-| 10 | `submit review` | P **L S** | A teammate asks. Nobody approves their own. Risky parts also need P | A merged change | `release` |
-| 11 | `release` | P **L S** | Merged work is ready. A teammate approves the release too | Release notes, a version | `tour` |
-| | or `stage`, then `promote` | **P** | It changes the live database, or needs a private trial first | Release notes, a version | `tour` |
-| 12 | `tour` | P **L S** | Once a week, for everything that went live. Whoever released last makes it | What each person has been shown | the next `tour` |
-| 13 | The feedback button | Anyone using the app | Someone hits a problem | A bug report | `fix-bug` |
+The first column is the usual order. **6,N** is sixth the first time, then again any time. **N** has no fixed place.
 
-At any point: `receipts`, `user-test`, `ux-critique`, `share-memory`, `userflow-map`, `merge-worktree`, `remove-flag`. In a project without pull
+| Order | Skill | Who | When | Leaves | Read by |
+|---|---|---|---|---|---|
+| 1,N | `listen` on a call, `listen solo` alone | **P L S** | Before the first build, and any time you discuss or improve the app. Everyone on a call agrees first | Notes and findings | `initial-build`, `mockup`, `spec`, `build-spec`, `fix-bug` |
+| 2, 3 | `initial-build`, which runs `learn-field` | **P** | The first two days | `field/FIELD.md`, `FOUNDATION.md` | `mockup`, `user-test`, `handoff` |
+| 4 | `handoff` | **P** | Ready for a team | `HANDOFF.md` | `start` |
+| 5 | `start` | **L S** | Once per computer | Their first merged change | |
+| 6,N | `mockup`, which also makes clickable prototypes | P **L S** | A new feature or screen | The approved mockup | `spec` |
+| 7,N | `spec` | P **L S** | The look is agreed | The approved spec | `build-spec`, `changes` |
+| 8,N | `build-spec` | P **L S** | The spec is approved | A finished feature | `submit` |
+| N | or `fix-bug`, which shows you the fix before coding it | P **L S** | Someone reported a problem | A finished fix | `submit` |
+| 9 to 11,N | `submit`, which runs `regression-check` and `changes` | P **L S** | It is ready for a teammate | An open pull request, and the "What changed" page | the reviewer, `release`, `tour` |
+| N | `submit review` | P **L S** | A teammate asks. Nobody approves their own. Risky parts also need P | A merged change | `release` |
+| 12,N | `release` | P **L S** | Merged work is ready. A teammate approves the release too | Release notes, a version | `tour` |
+| N | or `stage`, then `promote` | **P** | It changes the live database, or needs a private trial first | Release notes, a version | `tour` |
+| 13,N | `tour` | P **L S** | Once a week, for everything that went live. Whoever released last makes it | What each person has been shown | the next `tour` |
+| N | The feedback button | Anyone using the app | Someone hits a problem | A bug report | `fix-bug` |
+
+While building: `database`, for anything that touches a table, a permission or stored records.
+
+At any point: `changes`, to see what changed so far, and `receipts`, `user-test`, `ux-critique`, `share-memory`, `userflow-map`, `merge-worktree`, `remove-flag`. In a project without pull
 requests, run `changes` where the table says `submit`.
 
 ---
@@ -80,11 +83,24 @@ requests, run `changes` where the table says `submit`.
 
 ---
 
+## `database`, make the safe way the fast way
+
+**What it does.** Gives each app its own local database that anyone can break and rebuild with one command. Every change is a
+file in git, checked by a script for the mistakes that lose data or show it to the wrong person, and tried on a database built
+from nothing. The live database changes only in a release. `database.json` holds the project's own commands, so it is not tied to Supabase.
+
+**Why the pattern matters.** People get careful, and slow, when every experiment might touch something real. Putting all of the caution at
+one door, the release, lets everyone move fast behind it.
+
+**Project-specific to swap.** `database.json`. The script's checks read SQL files.
+
+---
+
 ## `fix-bug`, load real external context and enforce a verify-first process
 
-**What it does.** Given a bug-report id, it pulls the full report from the database (the user's narrative, route, console and network telemetry, and a screenshot), materializes it locally, and starts diagnosis with the user's actual context loaded. Critically, it enforces a discipline: **verify the bug is real before touching code.** It separates what the user *observed* from their *theory* of the cause, makes you reproduce the behavior and read the actual code path, and classifies the result, only a reproduced real bug leads to a fix; "works as designed" gets closed with a kind note. Before any code, it builds a **change preview**, a diff of the fix in one of three lanes (a **screen diff** mockup, a **flow diff** page, or a **data diff** page), Today next to After the fix with numbered hunks, and waits for approval; after the fix, it checks what was built against that preview hunk by hunk. Closing the loop is bound to the commit by a git hook.
+**What it does.** It takes a report from anywhere: a pasted message, a picture, a GitHub issue, call notes, or the app's own inbox (`inbox.md`, on the owner's computer only). Critically, it enforces a discipline: **verify the bug is real before touching code.** It separates what the user *observed* from their *theory* of the cause, makes you reproduce the behavior and read the actual code path, and classifies the result, only a reproduced real bug leads to a fix; "works as designed" gets closed with a kind note. Before any code, it builds a **change preview**, a diff of the fix in one of three lanes (a **screen diff** mockup, a **flow diff** page, or a **data diff** page), Today next to After the fix with numbered hunks, and waits for approval; after the fix, it checks what was built against that preview hunk by hunk. The person who reported it is told when the fix is live.
 
-**Why the pattern matters.** Two patterns in one. First, **skills can load external context** (here, from your own database and storage) so the agent starts a task fully informed instead of guessing. Second, and more broadly, it encodes **process discipline that resists a default failure mode**, the urge to implement the user's guessed cause without confirming the bug exists. The general lesson: when a task has a tempting wrong shortcut, the skill is where you put the "stop and verify first" gate. Third, the change preview moves the approval from the code diff to a diff of what a person sees, what happens, or what is stored, which is what a non-coder can actually judge, and the same preview becomes the acceptance test.
+**Why the pattern matters.** Two patterns in one. First, **skills can load external context** (here, the report, its picture and the steps before it) so the agent starts a task fully informed instead of guessing. Second, and more broadly, it encodes **process discipline that resists a default failure mode**, the urge to implement the user's guessed cause without confirming the bug exists. The general lesson: when a task has a tempting wrong shortcut, the skill is where you put the "stop and verify first" gate. Third, the change preview moves the approval from the code diff to a diff of what a person sees, what happens, or what is stored, which is what a non-coder can actually judge, and the same preview becomes the acceptance test.
 
 **Project-specific to swap.** The `bug_reports` table shape, the feedback storage bucket, and the close-the-loop git hook.
 

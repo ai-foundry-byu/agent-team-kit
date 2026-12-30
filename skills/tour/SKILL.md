@@ -31,7 +31,7 @@ manager", leave the name blank, and say so. Work out what they care about, which
 which device they use. If `personas/USERS.md` or `field/FIELD.md` exists, read it.
 
 **Period.** Find this reader's last sent tour: `tour:last <reader>` if the project has it, otherwise
-`.tours/log.json`. Start from where that one ended. With no
+`tours.json` at the top of the project (or an older `.tours/log.json`). Start from where that one ended. With no
 earlier tour, use the last 24 hours; if nothing went live in that time, use the latest release. State the
 period in the chat, with the commits it runs between.
 
@@ -138,7 +138,7 @@ video is at the top. Under it is a flat list: what is new, try it, see it. "Watc
 There is nothing to fill in.
 Use the app's own main color for `accent`.
 
-Keep `.tours/` out of git. Look at both once, then open the page in the browser. **Cut every word that does not
+Keep `.tours/` out of git: the videos are large. Look at both once, then open the page in the browser. **Cut every word that does not
 help the reader take the tour.** No commit numbers, developer words or passwords.
 
 **The user sends it.** Give them a cover note of two or three sentences in whatever form they usually get
@@ -154,7 +154,7 @@ the user the address it prints. Saving again before it is sent replaces the same
 sent it, run `tour:save --sent <id>`. The next tour for that reader starts where the last **sent** one ended,
 so an unsent tour skips nothing.
 
-**If the project has no Tours tab,** add an entry to `.tours/log.json` (reader, date, first and last commit,
+**If the project has no Tours tab,** add an entry to `tours.json` (reader by role, date, first and last commit,
 stop titles, sent or not), and offer once to build the tab from the spec. Do not put tours in the
 release-notes file: that ships to every user.
 

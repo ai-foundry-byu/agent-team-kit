@@ -45,7 +45,7 @@ For each meaningful step, in order:
 1. **Ground the expectation in the code, not a map.** Read the route's load +
    action handlers + the main component first, so your "should happen" is anchored
    in what the app actually does, plus product sense and the conventions in
-   `taste.md`. (Do not lean on a stale generated map; fresh code reading beats it.)
+   `personas/taste.md`. (Do not lean on a stale generated map; fresh code reading beats it.)
 2. **Predict.** Write the expectation out loud: "Clicking Publish should make the
    assignment live and confirm it." A written prediction is what makes a finding
    concrete instead of a vibe.
@@ -97,10 +97,11 @@ screenshot.
 
 ## Calibrate every run
 
-**Read `taste.md` first**, it is the owner's accumulated verdicts on what is a real
+**Read `personas/taste.md` first.** If there is none, this is the first run: ask the owner for up to five things that
+look wrong and are intended, and start the file with those. It is the owner's accumulated verdicts on what is a real
 issue vs intentional (e.g. "the uniform scores are stub data, not a bug"). It is
 what keeps this from crying wolf. **After the run**, walk the findings with the
-owner, mark each real/noise, and append the verdicts *with the why* to `taste.md`
+owner, mark each real/noise, and append the verdicts *with the why* to `personas/taste.md`
 so the next run is sharper. The taste file, hand-curated from corrections, is the
 real intent spec, and the only thing that should grow over time.
 

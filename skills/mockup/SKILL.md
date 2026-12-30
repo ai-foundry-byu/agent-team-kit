@@ -30,6 +30,10 @@ team kit) specifies it for any stack. This skill works with or without it:
   structural that little of the frozen layout would survive. Write a standalone
   page (see "Fresh path" below).
 
+**What comes before:** often a call or a solo walk. Read the `listen` notes for the words people used, and what they said works.
+
+**What comes next:** [`spec`](../spec/SKILL.md) once the look is agreed, or build it now if it is small.
+
 ## Rules for both paths
 
 - **Where:** `.mockups/` at the repo root, gitignored. Nothing there is ever

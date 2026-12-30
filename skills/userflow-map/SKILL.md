@@ -17,6 +17,11 @@ the node/edge `kind`s, the file layout, and the conventions. This skill is just 
 procedure; the README is the contract. If the schema and this file ever disagree,
 the README wins.
 
+**No `docs/userflow/` yet?** This is the first map in this project. Create the folder with the user's OK: `userflow.json` in the
+shape described below, a short `README.md` that writes that shape down, and `build.mjs`, a small script with no packages
+that turns the JSON into `userflow.html` (the screens as boxes, the edges as arrows, the issues as a list) and the table in
+`userflow.md`. Start with three screens, and look at the result before adding the rest.
+
 ## When to use
 
 - "Map this screen" / "add a screen to the userflow" / "add screen N"
@@ -84,18 +89,16 @@ re-checking it against the live app.
 ## Dispatching a fix (inline vs subagent)
 
 When the user says "implement i1" / "fix this," the issue is usually a **product**
-change (edit the real SvelteKit app), tracked by the map. Decide how to execute:
+change (edit the real app), tracked by the map. Decide how to execute:
 
 - **Single, small, one-file change → do it inline** in the main session. Faster,
-  keeps shared context. (Removing the `create.actions.3` checkbox is this case:
-  edit `/c/new`'s component, drop the field default.)
+  keeps shared context.
 - **Several issues at once, or a large/multi-file change → fan out subagents**,
   one per issue, in parallel; use `isolation: "worktree"` if they touch overlapping
   files. Then reconcile the results.
 
 Either way, the main session **owns the loop and the bookkeeping**, don't delegate
-that: implement → run `pnpm check`/`pnpm build` (the grading barrel is server-coupled;
-build catches import-guard breaks `check` misses) → flip the issue to `status: "done"`
+that: implement → run the project's own checks → flip the issue to `status: "done"`
 → ask the user to re-screenshot → bump the node's `verifiedAt` → `node build.mjs`.
 Follow project rules for the app change itself (CLAUDE.md): commit, do NOT push.
 
@@ -110,4 +113,4 @@ opens with "continue the userflow map," "flag X," or "implement i<n>."
 - Changing how the graph *looks or behaves* (layout, pan/zoom, colors) means
   editing `userflow.template.html`, then `node build.mjs`. Schema/data changes
   stay in `userflow.json`.
-- Voice/brand: no em dashes; Manuscript++ palette only (see `BRAND.md`).
+- Use the project's own colors and writing rules.

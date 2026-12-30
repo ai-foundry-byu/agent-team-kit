@@ -133,6 +133,20 @@ exploration: research is never wasted, and an unwanted build is.
 | Someone else asks for it and the user has not agreed | Offer it in one line. Wait. |
 | The user types it here | Do it. |
 
+**Which skill takes it from here.** One call often ends in several of these. Give the next skill the exact words said, the
+picture, and the line in the notes.
+
+| What came out of it | Goes to |
+|---|---|
+| A new app or client | `learn-field`, then `initial-build` |
+| A new screen, or "what if it looked like..." | `mockup`. During the call if they are still talking about it |
+| A feature people agreed on, too big to build from memory | `spec` |
+| A go-ahead, or a change, on a spec that is already approved | Update the spec, get a yes on that line, then `build-spec` |
+| Something broken | `fix-bug` |
+| A new table, field, or who may see what | `database`, inside whichever of these builds it |
+| A small, clear change | Build it on a branch, then `submit` |
+| A decision or fact the project will rely on | `receipts` |
+
 **What a spoken yes covers.** Only the user's own, and only work that is easy to throw away: a branch in its
 own worktree, a draft, a mockup, a private file. These always need the user's typed go, whatever was said:
 merging, releasing, sending, publishing, sharing, spending, deleting, live data, and anything about access or
