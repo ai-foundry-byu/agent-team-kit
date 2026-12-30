@@ -139,7 +139,7 @@ The current step is computed from gates (e.g. `current = !defined ? 'assignment'
 
 ### Footer
 
-An account row pinned at the bottom (outside the scroll area): the avatar in the frozen icon column, then the user's name and a chevron when expanded. It's the trigger for an account popover (account, feedback, sign out, etc.). **Demo mode** is its own row just above it, and becomes the Demo label while it is on ([`DEMO-MODE-SPEC.md`](./DEMO-MODE-SPEC.md)); in the rail it is an icon with a tooltip. On collapse, only the avatar remains, same fixed 32px row, so it stays put.
+An account row pinned at the bottom (outside the scroll area): the avatar in the frozen icon column, then the user's name and a chevron when expanded. It's the trigger for an account popover (account, feedback, sign out, etc.). It is also the account switcher: the demo people are listed under the person's own account, and the row carries a **Demo** tag while one is active ([`DEMO-MODE-SPEC.md`](./DEMO-MODE-SPEC.md)); in the rail it is an icon with a tooltip. On collapse, only the avatar remains, same fixed 32px row, so it stays put.
 
 ---
 
