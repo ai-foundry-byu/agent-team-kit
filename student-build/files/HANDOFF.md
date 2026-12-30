@@ -30,8 +30,10 @@ it is today.>
 <Sign-in, permissions, and anything the client was promised.>
 
 ## Decisions already made
-| Decision | Why | What would change our minds |
-|---|---|---|
+| Decision | Why | What would change our minds | Receipt |
+|---|---|---|---|
+
+The proof behind this page is in `receipts/`. Open `receipts/index.html`.
 
 ## Yours now
 **A practice change for each person,** used by `/start`. Tiny, real, and visible on the screen:

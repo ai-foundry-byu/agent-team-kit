@@ -43,7 +43,7 @@ project works?**
 
 | Step | You | The agents | Move on when |
 |---|---|---|---|
-| **1. Learn the field** | Record the call. Ask the basic questions while it is happening | [`/listen`](../skills/listen/SKILL.md) during the call, then [`/learn-field`](../skills/learn-field/SKILL.md): the ride, the map, and a check that the agents know it | You can tell the ride in your own words |
+| **1. Learn the field** | Record the call. Ask the basic questions while it is happening | [`/listen`](../skills/listen/SKILL.md) during the call, then [`/learn-field`](../skills/learn-field/SKILL.md): the ride, the map, a deep dive on the products that already do this, and a check that the agents know it | You can tell the ride in your own words |
 | **2. Choose what to prove** | Pick the one hard part | List every request, with where the client said it | You have a list and one risky part |
 | **3. Build one complete path** | Name one user and what they need to finish | Build that path start to finish, on synthetic data, in the client's own words and look | You can click through it, the same day |
 | **4. Go live** | Open it on your phone and react | Put it at a real address and release often | The client could open the link |

@@ -27,6 +27,10 @@ three lines where things stand and what you suggest next. Then go on; do not wai
 **Keep the page true.** Mark a feature done only after you have used it on the running app, and write where or
 how. An agent's report that it was built is not proof.
 
+**Keep receipts.** From the first day, the project has a `receipts/` folder: the call, the research, the test of the
+hard part, and each decision the user makes, saved with the `receipts` skill. When the user or a client asks
+"how do you know?", the answer is a number they can open.
+
 ## 1. New or existing?
 
 Answer the questions in `docs/NEW-OR-EXISTING.md` from what you can see: the folder, the history, the live
@@ -54,11 +58,13 @@ Run `/learn-field`. Take these from `field/FIELD.md`, because the standard featu
 | The words of the field | The words on the screen |
 | The ordinary case and the hard case | The first path, and the synthetic data |
 | The hard part | What step 5 tests |
+| Expected, loved, hated and missing features, in `field/COMPETITORS.md` | What the first path must have, what to do better, and what to leave out |
 
 If the brief is thin, propose the fewest kinds of user the job needs and mark them as a guess, with a question
 for the client.
 
-Propose the kinds of user, the first path and the hard part in one short message. **This is the one place to
+Propose the kinds of user, the first path, the hard part, and how this will be better than what people can
+buy today, in one short message. If they could simply buy it, say that first. **This is the one place to
 stop and wait for the user.** A wrong answer here costs the whole first day. If nobody is
 there to answer and they told you to go on, write the choice in `FOUNDATION.md` as a guess and go on.
 
@@ -96,7 +102,7 @@ where it is wrong. If it does not work, say so plainly and stop here with them. 
 have something to show.**
 
 Results on synthetic data show how the method behaves, not how accurate it is: you made up the answers it is
-being tested against. Say so beside every number, and name the smallest test on real records.
+being tested against. Say so beside every number, save the test as a receipt, and name the smallest test on real records.
 
 ## 6. The rest
 
