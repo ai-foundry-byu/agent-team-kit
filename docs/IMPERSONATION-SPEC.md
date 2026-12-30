@@ -268,9 +268,11 @@ Copy names into the row. A log that joins to the user table loses its meaning wh
 
 **R35g. Keep out what should not be there.** Never log passwords, tokens, session cookies or full payment details. For long or sensitive text (an essay, a medical note), record that it changed, its length and a fingerprint, with the old version kept in the record's own history. Set how long the log is kept in writing: at least a year unless a law or contract says otherwise.
 
-**R35h. Someone can use it.** An admin page lists sessions, newest first: who, as whom, why, how long, and how many changes. Opening one shows every page and change in order. It can be filtered by either person. From a person's own page, one click shows every session on their account. Tell the owner of the app at once about: an `acting` session, a denied start, and an unusual number of sessions by one person.
+**R35h. Someone can use it.** An admin page lists sessions, newest first: who, as whom, why, how long, and how many changes. Opening one shows every page and change in order. It can be filtered by either person. From a person's page in the admin area, one click shows every session on their account. The person never sees this. Tell the owner of the app at once about: an `acting` session, a denied start, and an unusual number of sessions by one person.
 
-**R36. Visibility to the subject.** When something in their account was **changed**, tell them: who, what and why. For looking only, decide, and write down, whether a person is told they were viewed. Common answers: a "Recent support access" list on their security page for person-mode sessions by staff; nothing for a teacher viewing their own student inside the class relationship. Either answer is defensible. Not deciding is not.
+**R36. Looking is silent. Changing is not.** When an admin only looks, the person is **not told**: no message, no "recent access" list, and no trace in the app they could notice. That includes the indirect ones: last sign-in, "active now", read receipts, view counts and "last opened" (R27, R30). When an admin **changes** something in their account, the person is told what changed, who did it and why.
+
+Looking is still recorded in the admin log (R35), which the person cannot see. Say in the app's privacy policy that staff may access accounts to provide support. If a law or a contract requires telling people about access, that wins, and the app writes the exception down here.
 
 **R37. Feedback reports.** A report filed while impersonating records `user_id = actor`, plus `impersonating = true`, `subject_id`, `mode`, and in role mode `impersonated_role`. The screenshot shows the subject's screen, which is the point; the attribution must still be the real reporter.
 
@@ -302,7 +304,7 @@ List these surfaces next to the actor-only list from R1. They are the only place
 10. Landing and exit with `return_to`, server re-render, in-flight feedback, cache clearing (R13, R25, R31).
 11. Expiry interstitial and a live countdown with Extend (R32, R33).
 12. The bar: full width above the rail, phone, tab title, the shared height offset; acting in the warning tone (R34).
-13. The log, before `acting` is ever switched on: the table, the triggers, the actor carried into jobs, the names on screen, the admin page (R35 to R35h), and feedback attribution (R37). Decide R36.
+13. The log, before `acting` is ever switched on: the table, the triggers, the actor carried into jobs, the names on screen, the admin page (R35 to R35h), and feedback attribution (R37). Nothing shown to the person for looking; a notice for a change (R36).
 
 ## 14. Test checklist
 
@@ -329,6 +331,7 @@ Walk the matrix of **subjects × gated surfaces**, not a sample.
 **Writes and side effects**
 - In support mode, every mutating route is refused with the message, including one added after this feature (the middleware covers it by default).
 - Viewing a notification, an assignment, or any reads-that-write surface leaves the subject's state unchanged.
+- Look around someone's account for a few minutes, then sign in as them. Nothing anywhere says anyone was there. Then change one thing in acting mode: they are told what, who and why.
 - No email, message, payment or external push leaves the system during a session, in any kind.
 - In acting mode, change one record in every table that holds people's data. Each log entry names both people, and has the before and after.
 - Do the same through a background job, a file import and an AI feature started in the session. The actor is still named.
