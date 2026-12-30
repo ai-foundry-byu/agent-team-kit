@@ -1,6 +1,8 @@
 # Demo mode, a build spec
 
-A stack-agnostic specification for a **demo that is the app itself**. Any signed-in person can switch, in one click, into a private copy of a full, lived-in world of synthetic data, as any kind of user the app has. They can change anything, show it to anyone, record it, start over, and switch back.
+A stack-agnostic specification for a **demo that is the app itself**. Any signed-in person can switch, in one click, into a private copy of a full, lived-in world of synthetic data, as any kind of user the app has. They can change anything, break things, show it to anyone, record it, keep it or reset it, and switch back.
+
+**The experience, in full:** you click **Demo mode** in the left rail. The same app, at the same address, is now being used by a different person, and it is full of their work. Click anything. When you are done, click **Leave demo** in the same spot and you are yourself again. Next time, the demo is as you left it, unless you reset it. Anyone who has switched accounts or profiles in an app already knows how this works.
 
 It exists because the usual ways of showing an app are bad. Your own account exposes real people. A new account is empty. A slide or a separate demo site shows something other than the product, and drifts from it within weeks.
 
@@ -17,7 +19,7 @@ Everything below serves these. When a choice is not covered, pick the one that k
 1. **It is the real app.** Same build, same screens, same rules, same permissions, same speed.
 2. **It is full.** Every feature works and every screen has something worth looking at.
 3. **It is safe.** No real person's data can appear, and nothing done in it reaches the outside world.
-4. **It is yours.** What one person does in the demo, no one else sees. Start over always works.
+4. **It is yours.** What one person does in the demo, no one else sees. It stays as they left it until they reset it.
 5. **It stays current.** A feature is not finished until the demo shows it.
 
 ## 2. Words used here
@@ -74,7 +76,7 @@ Before building, write `demo/DEMO.md` in the app and have the owner of the app a
 
 **R5. Lived in, not tidy.** Months of history, uneven activity, long and short names, names from several places, a late one, a failed one, a disputed one, a half-finished draft, a comment thread. A list of twelve identical successes convinces nobody. Use the vocabulary of the field and quantities a professional would believe. Have someone who does the job, or a careful agent with sources, read it.
 
-**R6. Dates move with the calendar.** Store every date as a distance from the day the world is made ("due in 2 days", "3 weeks ago"), respecting weekdays, opening hours and seasons where they matter. An untouched world is rebuilt quietly the next day. One with changes in it is kept, and the label offers **Start over** once it is a week old.
+**R6. Dates move with the calendar.** Store every date as a distance from the day the world is made ("due in 2 days", "3 weeks ago"), respecting weekdays, opening hours and seasons where they matter. An untouched world is rebuilt quietly the next day. One with changes in it is never touched without asking: once it is a week old, the menu notes "This demo is from March 3" beside **Reset demo data**.
 
 **R7. Entirely synthetic.** Never copy, sample, mask or "anonymize" real records; masked data still leaks. Emails use reserved domains (`example.com`, `.example`, `.test`). US phone numbers use 555-0100 through 555-0199. Account, license and medical numbers use ranges that cannot be issued, where the field has them. No real company's name or logo without permission. Portraits are generated, or are licensed for this.
 
@@ -91,7 +93,7 @@ Find the app's shape. Many apps are a mix: use each row for the part it fits.
 | **One person's history** | Learning, fitness, money, habits | A new account with months of activity | Generate the activity for the new account. Shared content (lessons, words, books) is referred to, never copied |
 | **Projects** | Design, writing, analysis tools | An account with a few projects at different stages | Copy the project files. Large pictures and models are shared, read-only, and copied only when changed |
 
-**An app that is itself a prototype on synthetic data** already is its demo. Build the rest anyway: private copies, start over, the cast switcher, the label. On the day real data arrives, the demo is already separate from it.
+**An app that is itself a prototype on synthetic data** already is its demo. Build the rest anyway: private copies, reset, the cast switcher, the label. On the day real data arrives, the demo is already separate from it.
 
 **R9. The copy is complete, and stays complete.** Keep one list of tables with how each is treated: copied, shared or left out, with the reason. A test reads the live schema and fails when a table is missing from the list. Otherwise the next feature's table is forgotten and its screen is empty.
 
@@ -101,30 +103,34 @@ Find the app's shape. Many apps are a mix: use each row for the part it fits.
 
 **R12. Ready in three seconds.** Copy with set-based statements, and keep a few unused worlds ready if copying is slower. Show progress past one second. Pressing the button twice makes one world.
 
-**R13. Cleaned up.** One world per person. Delete a world, its accounts and its files after 14 days without use. Staff may name and keep several (`keep`), for a scheduled demo or a video series.
+**R13. Kept until reset.** One world per person, and it is there when they come back. Only after 90 days without use is it deleted, with its accounts and files, and the next click makes a fresh one. Staff may name and keep several (`keep`), for a scheduled demo or a video series.
 
 ## 6. Switching over
 
 **R14. The demo user is a real account, really signed in.** The app does not pretend. The server signs the browser in as a member of the cast, and from there every page, permission, query and live update works as it does for anyone. This is what makes the demo 100% faithful, and what keeps demo code out of the rest of the app. Cast accounts have no password and cannot be signed in to any other way.
 
-**R15. The person's own session is untouched**, and the two never mix. Hold them apart in one of two ways:
+**R15. Same app, same address.** No second site, no new window, no second sign-in. The real session stays where it is, and the demo session is held beside it. While the demo session is present, the server answers as the cast member. Leaving removes it, and the real session is there, still signed in.
 
-| | Use it for | How |
-|---|---|---|
-| **Its own address** (default on the web) | Any web app that can have one, such as `demo.example.com` | The same deployment answers both addresses. The button sends a one-time code, good for a minute, and the demo address signs in the cast member. Cookies, saved settings, offline files and the tab icon are separate because the address is. Check that no cookie is set for the whole domain |
-| **A second session in the same place** | Phone apps, and web apps that cannot add an address | Sessions, caches, local databases, offline queues and notification tokens are each stored under the world's id. Every page also carries the id of the world it was opened in, and **the server refuses a save whose id does not match the session** |
+| Where the session lives | How to hold the second one |
+|---|---|
+| A cookie the server reads | A second signed, server-only cookie naming the world and the cast member. The one function that works out who is asking reads it first |
+| The browser or phone itself | Both sessions are stored, under different names, and the app's one data client is rebuilt with the active one |
 
-Without that last check, a person with two tabs open enters the demo in one, and then saves real work from the other into the demo.
+**R15a. Switching is a clean break.** Finish saving any open draft and any offline queue first. Then reload the app fully, so nothing from one person is left in memory. Saved settings, caches, offline files, local databases and notification tokens are stored under the id of the account they belong to.
+
+**R15b. The whole browser switches, and no save can land in the wrong place.** Other open tabs of the app follow at once, or show "You're in demo mode. Reload" over the page. Behind that, every page carries the id of the account it was opened as, and **the server refuses a save whose id does not match the session**, with a message that keeps what was typed. Without this, a person with two tabs open switches in one, then saves real work from the other into the demo. This check is the price of using one address, and it is not optional.
+
+**R15c. Links know where they belong.** Opening a link to a real item while in the demo, from an email or a bookmark, says "This is in your own account" with one button, **Leave demo and open it**.
 
 **R16. The server decides.** A signed-in person can open only their own world, and be only its cast. The check runs on every request, from the session, never from a value the page sends.
 
-**R17. One click in, one click out.** No form, no confirmation, no reason to give. The demo opens on the matching screen where there is one, otherwise on the first screen of the one path. Leaving returns to the exact page they left, with a short message: "You're back in your own account."
+**R17. One click in, one click out.** No form, no confirmation, no reason to give. The demo opens on the same kind of screen where there is one (their class list becomes the demo class list), otherwise on the first screen of the one path. A one-line message says "You're now Dana, a teacher. Nothing here is real. Click anything." Leaving returns to the exact page they left, with a short message: "You're back in your own account."
 
 **R18. Switching cast members keeps the world.** Pick another person from the label and see the same world from their side, at once.
 
 ## 7. Where people find it
 
-**R19. In everyone's menu.** An item named **Try the demo** in the account menu at the foot of the left rail, and under **More** on a phone. Not an admin feature, not a setting.
+**R19. In the left rail, for everyone.** An item named **Demo mode**, just above the account row at the foot of the rail, and under **More** on a phone. It is in the rail itself, not inside the account menu, so people find it. Not an admin feature, not a setting.
 
 **R20. On empty screens.** A new person's empty page offers "See this with sample data" beside the button that creates the first real item. This is where the demo helps a new customer most.
 
@@ -142,7 +148,7 @@ Visitors without an account are a later step: the same worlds, a public door, ti
 
 | Seam | What it does |
 |---|---|
-| The door | Makes, opens, resets and leaves worlds |
+| The door | Makes, opens, resets and leaves worlds, and tells the sign-in check which session is active |
 | The label | Shows the label and its controls |
 | The outbound fence | Section 9 |
 | Paid services | Section 10 |
@@ -166,7 +172,7 @@ A test searches the source and fails on any other use. Each `if (demo)` in a scr
 
 **R29. No crossing over, enforced by the database.** A cast member can read and write only their world. A row in a world cannot refer to a row outside it, except shared reference content. Check the places that span customers: search, directories, leaderboards, suggestions, exports, public pages, "people you may know", and what an AI feature is given to read.
 
-**R30. What people bring in.** They may type or upload something real. It stays in their world and is deleted with it. The upload screen's normal wording stands, and the demo's opening line says that nothing there is kept.
+**R30. What people bring in.** They may type or upload something real. It stays in their world and is deleted with it. Resetting deletes it at once.
 
 ## 10. AI and other paid services
 
@@ -182,15 +188,15 @@ A test searches the source and fails on any other use. Each `if (demo)` in a scr
 
 ## 12. The label
 
-**R35. Always visible, never in the way.** A small **Demo** label at the foot of the rail with the name of the cast member, for example "Demo: Dana, teacher". On a phone, a slim strip above the tabs. The tab title begins with "Demo". It takes no space from the page's content.
+**R35. Always visible, never in the way.** The **Demo mode** item in the rail becomes the label, in the same spot, filled in so it stands out: "Demo: Dana, teacher". The account row shows Dana too. What turned it on is what turns it off. On a phone, a slim strip above the tabs. The tab title begins with "Demo". It takes no space from the page's content.
 
-It opens a menu: switch person, starting points (R37), sent in this demo, start over, hide the label, leave the demo.
+It opens a menu: **Leave demo** first, then switch person, starting points (R37), sent in this demo, reset demo data, hide the label.
 
-**R36. Hide it to record.** One control hides the label for an hour, for clean video. The tab title keeps the word. Hiding is possible only in the demo, and a sign-in or a restart brings it back. The own-address option also keeps the word in the address.
+**R36. Hide it to record.** One control hides the label for an hour, for clean video. The tab title keeps the word. Hiding is possible only in the demo, and a sign-in or a restart brings it back.
 
 **R37. Starting points.** A short list of links to the best moments, from the one path: "A paper waiting for review", "An order the insurer refused". Each opens the right screen as the right person. They are also the scenes for a video and the stops for a meeting.
 
-**R38. Start over** replaces the world with a fresh copy. It asks once, in one line, if there are changes to lose, and lands where the demo opened.
+**R38. Reset demo data** replaces the world with a fresh copy, however broken the old one is. It asks once, in one line, if there are changes to lose, and lands where the demo opened. It is always the person's choice: leaving never resets, and coming back never does.
 
 ## 13. What demo mode is not
 
@@ -201,7 +207,7 @@ It opens a menu: switch person, starting points (R37), sent in this demo, start 
 | **Staging** ([spec](./STAGING-TWIN-SPEC.md)) | A fenced copy of production | Yes | The team | Testing a release |
 | **Test database** ([doc](./DISPOSABLE-ENVIRONMENT.md)) | Seeded | Yes | Developers and agents | Building |
 
-Only one is active at a time. View-as is refused inside a demo, and Try the demo is hidden during view-as.
+Only one is active at a time. View-as is refused inside a demo, and Demo mode is hidden during view-as.
 
 The local test database should be seeded from the **same template**. Then agents build and test against the data the demo will show, and there is one set of data to maintain.
 
@@ -221,7 +227,7 @@ When the template changes, new worlds use it. Worlds in use stay as they are, an
 
 - **Tours, release videos, help pictures, store screenshots and web pages** are all taken in the demo, so no picture ever needs checking for private data.
 - **Agent user tests** ([`/user-test`](../skills/user-test/SKILL.md)) give each persona its own world, and solo walks ([`/listen solo`](../skills/listen/SKILL.md)) need no setup.
-- **Sales, training and support** can say "press Try the demo" and be looking at the same thing as the other person.
+- **Sales, training and support** can say "click Demo mode" and be looking at the same thing as the other person.
 
 ## 16. Build order
 
@@ -260,8 +266,10 @@ Then, after approval: "Build steps 2 to 6, one commit each. Show me the checks i
 
 **Yours**
 - Two people in the demo change the same item. Neither sees the other's change.
-- One tab in the demo, one in the real account: save in both. Each lands in the right place, or the wrong one is refused with a clear message.
-- Start over, leave and return, and sign out from inside the demo each do what they say. Signing out ends both sessions.
+- Open the real account in two tabs and start typing in the second. Enter the demo in the first, then save in the second. The save is refused, what was typed is still there, and nothing landed in the demo.
+- Leave the demo. The real account is as it was, on the page they left, still signed in, with none of the demo's settings, drafts or notifications.
+- Break the demo badly: delete everything that can be deleted. Reset works.
+- Leave and come back the next day. The demo is as it was left. Signing out from inside the demo ends both sessions.
 
 **Full**
 - The coverage walk passes for every route and cast member, on a computer and on a phone.
@@ -281,6 +289,7 @@ Then, after approval: "Build steps 2 to 6, one commit each. Show me the checks i
 | One shared demo account | Everyone sees everyone's changes, and someone empties it before your meeting. It must be locked down to survive, and then it is not the full app |
 | The presenter's own account | It holds real people. This is the problem being solved |
 | A separate demo site | It is behind on versions and settings, and it needs its own upkeep |
+| The same app at a second address (`demo.example.com`) | It separates tabs and saved settings for free, but the person feels they left the app, and phone apps cannot do it. Switching in place is familiar, and R15b covers what the address would have |
 | Fake answers in the browser | It never runs the server, the permissions or the database, so it shows a different product |
 | Real data with the names changed | People can be recognized from the rest of it, and one missed field is a leak |
 | Read-only demo | People learn an app by doing something in it |
