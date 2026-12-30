@@ -41,7 +41,7 @@ straight to `main`, this section wins.
   the `receipts` skill and cite its number. Mark anything else as a guess.
 - Synthetic data only, on your own computer and in every test. Never real client data.
 - No password, key or token in the code, the chat, a screenshot or a commit. They live in `.env.local`, which git
-  ignores. When the code needs a new one, add its name, with no value, to `.env.example` in the same pull request, and
+  ignores. When the code needs a new one, add its name, with no value, to `.env.example` in the same pull request (or take the `#` off, if it is already listed there), and
   say so in the pull request, so teammates know to get it. Hand keys over in person with `node scripts/keys.mjs share`.
 - **Which database: the local one, always,** for building, testing, seeding and looking things up. `npm run dev` uses it. Start any
   other command that touches data with `node .claude/skills/database/db.mjs run`, which stops if the address is not on

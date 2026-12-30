@@ -27,7 +27,12 @@ test("the pack installs in a project whose folder has a space", () => {
   const { skills, packSkills } = JSON.parse(readFileSync(join(kit, "student-build", "pack.json"), "utf8"));
   for (const dir of [".claude/skills", ".agents/skills"]) assert.deepEqual(readdirSync(join(app, dir)).sort(), [...skills, ...packSkills].sort());
   for (const f of ["AGENTS.md", "HANDOFF.md", "scripts/doctor.mjs", "scripts/keys.mjs", ".githooks/pre-push"]) assert.ok(existsSync(join(app, f)), f);
-  git("add", "-A"); git("commit", "-qm", "pack", "--no-verify");
+  // The starter list of keys is there, asks nobody for anything yet, and reaches git without a value in it.
+  const list = readFileSync(join(app, ".env.example"), "utf8"); assert.match(list, /^# OPENAI_API_KEY=$/m); assert.doesNotMatch(list, /^[^#\n]*\w+=/m); assert.doesNotMatch(list, /^# \w+=.+/m);
+  put("ai.ts", "process.env.OPENAI_API_KEY"); git("add", "-A");
+  assert.ok(git("ls-files").split("\n").includes(".env.example"));
+  assert.match(node(join(kit, "student-build", "install.mjs"), app, "--check").out, /reads OPENAI_API_KEY\. Take the # off/);
+  git("rm", "-qf", "ai.ts"); git("commit", "-qm", "pack", "--no-verify");
 });
 
 const guard = (command, tool = "Bash") => run(process.execPath, [join(app, "scripts/hooks/student-guard.mjs")], { input: JSON.stringify({ tool_name: tool, cwd: app, tool_input: { command } }) }).code;
