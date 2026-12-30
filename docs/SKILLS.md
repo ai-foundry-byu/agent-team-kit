@@ -18,10 +18,14 @@ Below, each example, what it does, why the pattern is valuable, and what is proj
 
 ## The skills in order
 
-Each one leaves something the next one reads. That is how they know about each other.
+Each one leaves something the next one reads. That is how they know about each other. The first time runs across
+the top. After that, the work goes around the loop.
 
-**P** is the professor, mentor or owner. **L** is the team lead. **S** is a student or developer. Bold means they
-usually run it; plain means they can. Leads and students get the same skills, because the lead builds too.
+![The skills as a loop: talk, shape, submit, review, release, show, and back to talk. The first time only, talk leads to build it, hand it over and join.](skills-loop.svg)
+
+**P** is the professor, mentor or owner. **L** is the team lead (Senior PM). **S** is a student or developer (PM, or
+FDE, a forward deployed engineer, on client work). Bold means they usually run it; plain means they can. **L** and
+**S** get the same skills, because the lead builds too.
 
 | | Skill | Who | When | Leaves | Read by |
 |---|---|---|---|---|---|
