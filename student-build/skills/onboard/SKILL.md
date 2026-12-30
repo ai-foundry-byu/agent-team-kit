@@ -15,9 +15,17 @@ If they have done this before on this computer, do steps 1 and 2 and stop.
 Run `node scripts/doctor.mjs`. If `node` is not found, help them install the current LTS from nodejs.org,
 have them restart their tool, and run it again.
 
-Fix each `FIX` line you can. Leave these to the student, because they involve signing in or a secret:
-`gh auth login`, and filling in `.env`. Tell them which file to open and who to ask (`HANDOFF.md`). Run it
-again until it says Ready.
+**`FIX` lines** come first: the app cannot be built without them. **`note` lines** are for some skills only. Show the student one
+list of what is missing and what each thing is for, and ask once before installing. Then install what you can, one at a time.
+
+Leave these to the student, because they involve signing in, a password or a secret: Docker Desktop's installer, `gh auth
+login`, and getting the keys.
+
+**Keys:** the team shares one set. A teammate or the mentor runs `node scripts/keys.mjs share` and AirDrops the file, or hands it over
+on a USB stick for Windows. Then run `node scripts/keys.mjs take` here: it puts the keys in `.env.local` and deletes the file. Never by
+chat, Slack, email or GitHub. Run the doctor again until it says Ready.
+
+**After pulling new work,** run it again if the app stops working: a teammate may have added a key.
 
 ## 2. Check the tool
 

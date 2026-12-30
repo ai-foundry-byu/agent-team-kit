@@ -32,9 +32,10 @@ const config = () => {
   return JSON.parse(read("database.json"));
 };
 
-/** Every database or Supabase address in this shell or in a local .env file, by name. */
-function addresses() {
+/** Every database or Supabase address in this shell or in a local .env file, by name. LIVE_ names are kept apart: the app never reads them. */
+function addresses(live = false) {
   const found = [], add = (name, value, from) => {
+    if (/^LIVE_/.test(name) !== live) return;
     if (!/DATABASE|SUPABASE|POSTGRES|MYSQL|MONGO|REDIS|(^|_)(DB|PG)(_|$|HOST)/i.test(name)) return;
     const url = /^[a-z][\w+.-]*:\/\/(?:[^@/\s]*@)?(\[[^\]]+\]|[^:/?\s,]+)/i.exec(value)?.[1] ?? (/HOST$/i.test(name) ? value.trim() : "");
     if (url) found.push({ name, host: url.replace(/^\[|\]$/g, "").toLowerCase(), from });
@@ -56,6 +57,7 @@ if (cmd === "init") {
   const a = addresses();
   if (!a.length) console.log("No database address found in this shell or the .env files.");
   for (const x of a) console.log(`${local(x.host) ? "LOCAL " : "REMOTE"} ${x.name} -> ${x.host}  (${x.from})`);
+  for (const x of addresses(true)) console.log(`LIVE   ${x.name} -> ${x.host}  (${x.from}), for commands only`);
   process.exit(a.some((x) => !local(x.host)) ? 2 : 0);
 } else if (cmd === "rebuild") {
   const c = config(), far = addresses().filter((x) => !local(x.host));

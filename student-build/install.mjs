@@ -139,7 +139,7 @@ for (const dir of skills)
     }
   }
 for (const d of pack.docs) { const src = read(path.join(KIT, "docs", d)); put(`docs/${d}`, relink(src, `docs/${d}`, `docs/${d}`, willExist), { ours: [src] }); }
-for (const f of ["scripts/hooks/student-guard.mjs", "scripts/checks.mjs", "scripts/doctor.mjs"]) put(f, read(path.join(PACK, "files", f)));
+for (const f of ["scripts/hooks/student-guard.mjs", "scripts/checks.mjs", "scripts/doctor.mjs", "scripts/keys.mjs"]) put(f, read(path.join(PACK, "files", f)));
 put(".github/workflows/checks.yml", read(path.join(PACK, "files/github/checks.yml")).replace("NODE_VERSION", nodeVersion()));
 if (![".github/PULL_REQUEST_TEMPLATE.md", "PULL_REQUEST_TEMPLATE.md", "docs/pull_request_template.md"].some((f) => has(at(f)) && !old.files[".github/pull_request_template.md"]))
   put(".github/pull_request_template.md", read(path.join(PACK, "files/github/pull_request_template.md")));

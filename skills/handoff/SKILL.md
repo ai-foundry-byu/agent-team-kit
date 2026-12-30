@@ -97,8 +97,10 @@ nothing enforces it. Teachers can apply for GitHub Team at no cost through GitHu
 `enforce_admins: false` lets the mentor act in an emergency, so do not make students admins. Give them write
 access.
 
-Also check that nobody on the team needs a secret that opens real data or the live system. They get their own
-keys for development.
+**Keys.** The team uses the same service keys as the mentor (AI, email, maps). `node scripts/keys.mjs share` writes them to one file
+to AirDrop, and leaves out `LIVE_` keys, which can change real data. The mentor can add those with `--live` for a person who needs
+them. Three things keep a shared key from hurting: set a monthly spending limit at each service that has one, use one key per app so
+replacing it breaks nothing else, and replace them when the team ends.
 
 **Prove the team can release without one.** Pushing a version tag, or merging, must put the app live by itself, with the
 keys held by GitHub or the host. If a release needs the mentor's laptop today, fix that, or write "mentor only"
