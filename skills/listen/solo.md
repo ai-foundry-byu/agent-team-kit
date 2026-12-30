@@ -55,7 +55,7 @@ sending, deleting, live data, and anything about access or security need their t
 When they say they are done:
 
 1. `python3 $CALL stop`, and stop the Monitor task.
-2. Go through `timeline.md` once from the top, and add any remark you missed. Check the wording against the
+2. Go through `timeline.md` once from the top, and add any remark you missed. With Wispr, check the wording against the
    cleaned-up transcript when it is ready.
 3. Write `notes.md`: the findings, grouped by screen in the order walked. Each has its kind, their words, the
    picture, and where it stands (fixed on a branch, needs you, not started).

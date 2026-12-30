@@ -208,7 +208,7 @@ requests, run `changes` where the table says `submit`.
 
 **Why the pattern matters.** Feedback decays quickly: by the time notes become tickets, the detail and the person who gave it are gone. Working it live means the answer, the mockup or the fix can be checked with that person before the call ends. The general lesson: **separate what a conversation can approve from what needs a deliberate act.** Talk is a fine trigger for work that is easy to throw away and a bad one for anything that is not, so the line is drawn by how reversible the work is, not by how sure anyone sounded.
 
-**Project-specific to swap.** Nothing in the skill. It needs macOS and Wispr Flow, or another transcriber that can write the format at the top of `call.py`. Install it in `~/.claude/skills/`, since calls are not tied to one repo.
+**Project-specific to swap.** Nothing in the skill. It needs a Mac with Yogurt or Wispr Flow, or another transcriber that can write the format at the top of `call.py`. Install it in `~/.claude/skills/`, since calls are not tied to one repo.
 
 ---
 
