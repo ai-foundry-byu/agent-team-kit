@@ -116,7 +116,7 @@ Every nav row keeps its icon at the exact same vertical pixel position whether e
 - **Version chip**, a small rounded pill immediately right of the wordmark showing `v{version}`, linking to the release-notes surface (section 8). Hidden when the wordmark is hidden.
 - **Collapse toggle**, a split-pane glyph. Right-aligned in the panel header; fills the header in the rail. Bound to a keyboard shortcut (e.g. `Cmd/Ctrl + \`).
 
-**The impersonation bar sits above the rail**, not in it. While an admin is impersonating someone, a bar spans the full width of the app ([`IMPERSONATION-SPEC.md`](./IMPERSONATION-SPEC.md), R34), and the rail starts below it: offset the fixed rail by the shell's `--impersonation-bar` height. The rail itself shows only what the impersonated person would see.
+**The "Viewing as" bar sits above the rail**, not in it. While an admin is viewing as someone, a bar spans the full width of the app ([`IMPERSONATION-SPEC.md`](./IMPERSONATION-SPEC.md), R34), and the rail starts below it: offset the fixed rail by the shell's `--impersonation-bar` height. The rail itself shows only what the impersonated person would see.
 
 ### Body (scrollable)
 
