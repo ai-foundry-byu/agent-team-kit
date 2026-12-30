@@ -286,7 +286,7 @@ Each step is useful alone. Do not start step 3 before step 2 passes its checks.
 
 **To hand it to an agent**, in the app's folder:
 
-> Read DEMO-MODE-SPEC.md in the Agent Team Kit. Study this app, then draft demo/DEMO.md from its section 3: the story, the cast, the data's shape, everything that leaves the app, and the costs. List which requirements do not apply here and why. Stop there and show me.
+> Read DEMO-MODE-SPEC.md in the Builder-Consultant Harness. Study this app, then draft demo/DEMO.md from its section 3: the story, the cast, the data's shape, everything that leaves the app, and the costs. List which requirements do not apply here and why. Stop there and show me.
 
 Then, after approval: "Build steps 2 to 6, one commit each. Show me the checks in section 17 with their results."
 

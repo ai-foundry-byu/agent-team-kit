@@ -1,4 +1,4 @@
-# Agent Team Kit
+# Builder-Consultant Harness
 
 **A working setup for building real software with Claude Code agents: one person or a small team directing many agents, from the first mockup to a release and the bug reports that come back.**
 
