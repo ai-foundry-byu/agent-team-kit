@@ -12,6 +12,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { execFileSync } from "node:child_process";
+import { existsSync } from "node:fs";
 
 let p = {};
 try {
@@ -49,6 +50,34 @@ const bare = text.replace(/<<-?\s*(['"]?)(\w+)\1[\s\S]*?\n\s*\2\b/g, " ").replac
 const parts = bare.split(/&&|\|\||[;|\n]/).map((s) => s.trim());
 const mentor = git("config", "--get", "student-build.role") === "mentor";
 const isMain = (b) => /^(refs\/heads\/)?(main|master)$/.test(b);
+
+// Databases: anything goes on this computer. The live one changes only in a release, by the mentor.
+const LOCAL = /^(localhost|127(\.\d+){3}|\[?::1\]?|0\.0\.0\.0|host\.docker\.internal)$/i;
+const setting = (name) => {
+  if (process.env[name]) return process.env[name];
+  const top = git("rev-parse", "--show-toplevel") || ".";
+  for (const f of [".env.local", ".env"]) {
+    const p2 = join(top, f), m = existsSync(p2) && new RegExp(`^\\s*(?:export\\s+)?${name}\\s*=\\s*["']?([^"'\\n]+)`, "m").exec(readFileSync(p2, "utf8"));
+    if (m) return m[1];
+  }
+  return "";
+};
+const farHost = (s) => [...s.matchAll(/\b(?:postgres(?:ql)?|mysql|mongodb(?:\+srv)?):\/\/(?:[^@/\s]*@)?(\[[^\]]+\]|[^:/?\s"',]+)/gi)].map((m) => m[1]).find((h) => !LOCAL.test(h));
+for (const c of parts) {
+  if (/\bsupabase\s+stop\b/.test(c) && /--all\b/.test(c) && /--no-backup\b/.test(c)) stop("This erases the local database of every project on this computer. Run npx supabase stop in this project instead.");
+  if (/\bdocker\s+(volume\s+(prune|rm)|system\s+prune\b.*--volumes)\b/.test(c)) stop("This can erase the local databases of other projects. Use the database skill to rebuild this one.");
+  if (mentor) continue;
+  const why = "The live database changes only in a release, which the mentor runs. Try it on the local one: see the database skill.";
+  const full = c.replace(/\$\{?([A-Za-z_]\w*)\}?/g, (all, n) => setting(n) || all);
+  const sb = full.match(/\bsupabase\s+(db\s+(?:push|reset|query|dump)|migration\s+(?:up|down|repair|squash)|seed|test\s+db)\b(.*)$/);
+  if (sb) {
+    const far = /--(linked|project-ref|remote)\b/.test(sb[2]) || (/--db-url\b/.test(sb[2]) && !!farHost(sb[2]));
+    const pushes = /^db\s+(push|dump)$/.test(sb[1]) && !/--(local|db-url)\b/.test(sb[2]);
+    if ((far || pushes) && !/--(dry-run|help)\b/.test(sb[2])) stop(why);
+  }
+  if (/\b(psql|pg_dump|pg_restore|mysql|mongosh)\b/.test(full) && farHost(full)) stop(why);
+  if (/\bprisma\s+(migrate\s+(deploy|reset|dev|resolve)|db\s+(push|execute|seed))\b|\bdrizzle-kit\s+(push|migrate)\b/.test(full) && farHost(setting("DATABASE_URL"))) stop(why);
+}
 
 for (const c of parts) {
   const m = c.match(/(?:^|\s)git\s+(?:-C\s+\S+\s+|-c\s+\S+\s+)*([a-z-]+)(.*)$/);

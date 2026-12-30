@@ -87,10 +87,14 @@ find later.
    section is missing or says "decide later", stop and ask: the answer changes
    the code.
 
+**A call changed something?** If the `listen` notes hold a newer decision than the spec, change that line of the spec and get
+a yes on it before building it.
+
 ## The loop, per item
 
 1. **Implement it.** Match the surrounding code. Put new data access behind the
-   module that owns it, not inline in a route or component.
+   module that owns it, not inline in a route or component. A new table, column or
+   permission goes through the [`database`](../database/SKILL.md) skill.
 2. **Write the tests the item makes necessary.** Close its `unit` criteria with
    tests and its `structure` criteria with a guard or a grep assertion. These
    never appear in a browser, so they are the easiest to skip. Include the tests

@@ -211,26 +211,26 @@ Two corollaries specific to prod:
   pass omits its image unless the surface holds no real people. Prefer a
   dedicated prod QA account whose classes are your own.
 
-## Migrations: authored once, against prod; the disposable replays
+## Migrations: written once, tried locally, then applied everywhere
 
 A migration is just a **tracked SQL script** (a ledger table records which a
 database has run, so each runs it once, in order). The disciplined model:
 
-- **Author once, against prod (canonical). Never author a disposable-only
-  migration.** "Port it over" means run the same files against the disposable
-  project. Push to prod (`supabase db push` or your tool's equivalent), then port
-  with a one-line `db:push:demo` wrapper that runs the same push against the
-  disposable DB's connection string.
+- **Write it once, on the local database** (the [`database`](../skills/database/SKILL.md)
+  skill). The same file then runs on the disposable project, staging and, in a
+  release, prod. Never write one for a single environment. A one-line
+  `db:push:demo` wrapper runs the push against the disposable DB's connection
+  string.
 - **DDL** (schema: `ALTER TABLE`...) replays everywhere, always port it.
 - **A data migration** (DML: `UPDATE`...) is environment-specific: prod's real
   rows are not the disposable project's seeded rows. An *idempotent* backfill
   packaged as a migration file does port; a one-off prod data correction is
   prod-only, and the disposable project gets correctness from its **seed + reset**,
   not by replaying prod's data change.
-- **Port before the next run.** A migration shipped to prod but not ported leaves
+- **Port before the next run.** A migration merged but not ported leaves
   the disposable project on a stale schema, so the next crawler/critic run walks
   the wrong schema and the findings are garbage (or a crash that masks real ones).
-  Porting right after the prod push is load-bearing, not housekeeping.
+  Porting right after the merge is load-bearing, not housekeeping.
 
 ## Where findings, fixes, and closes live
 

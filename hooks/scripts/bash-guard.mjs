@@ -69,6 +69,14 @@ const GIT_BLOCKS = [
     re: /\bgit\s+push\b[^|&;]*(--force\b|--force-with-lease\b|\s-f\b)/,
     msg: "Force-push rewrites history shared with your collaborator. Never force-push `main`. (Normal pushes go through the `/release` skill, run by the human.)",
   },
+  {
+    re: /\bsupabase\s+db\s+reset\b[^|&;]*--(linked|remote|project-ref)\b/,
+    msg: "This erases the hosted database. `supabase db reset --local` rebuilds the one on this computer. If the hosted one really must go, the human types it.",
+  },
+  {
+    re: /\bsupabase\s+stop\b(?=[^|&;]*--all\b)(?=[^|&;]*--no-backup\b)/,
+    msg: "This erases the local database of every project on this computer. Run `supabase stop` in this project instead.",
+  },
 ];
 
 // --- B. schema/DB/deps matcher (serialize) ---

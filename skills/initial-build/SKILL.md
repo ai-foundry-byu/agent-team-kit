@@ -94,6 +94,8 @@ put in what touches every record: owners on every record and every query, roles 
 changed what, one switch for anything sent outside, and synthetic data from a script. Add the sidebar, version
 number and release notes as the frame around it, and one automatic test of the path.
 
+**The database.** Run `/database setup` before the first table, so every change from the first one is a file, tried locally.
+
 **Synthetic data.** One command rebuilds it, with the same result each time. Give it enough to look like an
 ordinary week, the hard case from the field, a second organization to prove nothing leaks, and names, phones
 and addresses that cannot belong to anyone (`example.com`, 555-01xx). It must refuse to run against a database
