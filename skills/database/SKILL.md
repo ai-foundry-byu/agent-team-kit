@@ -44,10 +44,17 @@ local one replaces it, stop and say so.** An app on `localhost` can still be usi
    uses the ports, give this one its own numbers and `project_id` in `supabase/config.toml`.
 3. **Point the app at it.** Leave `.env.local` as it is: every key, with the hosted database. Put the database settings that
    `start` prints in a second file, `.env.localdb.local`, **under the same names** (`DATABASE_URL`, the Supabase address and its two
-   keys). Nothing in the code is renamed. Add a script to `package.json`:
-   `"dev:local": "node .claude/skills/database/db.mjs run npm run dev"`. `run` lays the second file over the first for one command.
-   `npm run dev:local` uses the local database, and plain `npm run dev` uses the hosted one. If the project already
-   picks its database another way, keep that way.
+   keys). Nothing in the code is renamed. Then make local the default in `package.json`, keeping the
+   app's own start command (`next dev` here):
+
+   ```json
+   "dev": "node .claude/skills/database/db.mjs run next dev",
+   "dev:live": "next dev"
+   ```
+
+   `run` lays the second file over the first for one command, and stops if there is no second file. So `npm run dev` can only
+   be local, and the hosted database has to be asked for by name. Start seeds, tests and one-off scripts through `run` too. If the
+   project already picks its database another way, keep that way, as long as local is the default.
 4. **`node $DB init`** writes `database.json`. Read each command. For a database it does not know, fill in the same
    commands for that tool.
 5. **Synthetic data.** An ordinary week, the odd cases, and **two organizations**, so a leak between them can be seen.

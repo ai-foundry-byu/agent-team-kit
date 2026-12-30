@@ -3,9 +3,9 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, existsSync, readdirSync, realpathSync } from "node:fs";
+import { mkdtempSync, mkdirSync, writeFileSync, chmodSync, readFileSync, existsSync, readdirSync, realpathSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { join, delimiter } from "node:path";
 
 const kit = join(import.meta.dirname, ".."), base = realpathSync(mkdtempSync(join(tmpdir(), "harness ")));
 const home = join(base, "home"), app = join(base, "my app");
@@ -90,4 +90,35 @@ test("the changes script sorts a change and knows when its page is out of date",
   r = node(c, "--still", "changes/x"); assert.match(r.out, /SAME/);
   put("web/page.tsx", "export default () => <button>Send</button>\n");
   r = node(c, "--still", "changes/x"); assert.match(r.out, /DIFFERENT/);
+});
+
+test("foundry sets itself up, opens only on a Team account, and each account stays in its own folders", () => {
+  const win = process.platform === "win32", bin = join(base, "bin"), me = join(home, ".claude-foundry", "foundry.mjs"), hub = join(home, "foundry");
+  mkdirSync(bin, { recursive: true });
+  // A stand-in for Claude Code: says which account it is on, and prints how it was started.
+  writeFileSync(join(bin, "fake.mjs"), 'if (process.argv[2] === "auth") console.log(JSON.stringify({ loggedIn: process.env.FAKE !== "out", subscriptionType: process.env.FAKE || "team", email: "s@example.com", orgName: "Org" })); else console.log("OPENED", process.cwd(), process.env.CLAUDE_CONFIG_DIR, "key=" + (process.env.ANTHROPIC_API_KEY || "none"), JSON.stringify(process.argv.slice(2)));');
+  if (win) writeFileSync(join(bin, "claude.cmd"), `@"${process.execPath}" "${join(bin, "fake.mjs")}" %*\r\n`);
+  else { writeFileSync(join(bin, "claude"), `#!/bin/sh\nexec "${process.execPath}" "${join(bin, "fake.mjs")}" "$@"\n`); chmodSync(join(bin, "claude"), 0o755); }
+  const PATHS = [bin, join(home, ".local", "bin"), env.PATH || env.Path].join(delimiter), e = { ...env, PATH: PATHS, ANTHROPIC_API_KEY: "mine" };
+  delete e.Path; delete e.CLAUDE_CONFIG_DIR; delete e.CLAUDE_PROJECT_DIR; delete e.GITHUB_ACTIONS;
+  const f = (args, more = {}) => run(process.execPath, [me, ...args], { env: { ...e, ...more.env }, cwd: more.cwd || app, input: more.input ?? "" });
+  for (let i = 0; i < 2; i++) { const r = run(process.execPath, [join(app, "scripts/foundry.mjs"), "setup"], { env: e }); assert.equal(r.code, 0, r.out); }
+  assert.equal(JSON.parse(readFileSync(join(home, ".claude-foundry", "settings.json"), "utf8")).hooks.UserPromptSubmit.length, 1);
+  assert.match(f([]).out, /No projects yet/);
+  const from = join(base, "shop.git"); run("git", ["clone", "-q", "--bare", app, from]);
+  let r = f(["add", from]); assert.equal(r.code, 0, r.out);
+  const mine = join(hub, "shop");
+  r = f(["add", "../evil/.."]); assert.notEqual(r.code, 0);
+  // Typed the way a student types it, from somewhere else.
+  r = win ? spawnSync("foundry", { env: e, cwd: base, shell: true, encoding: "utf8" }) : spawnSync("foundry", [], { env: e, cwd: base, encoding: "utf8" });
+  assert.match(r.stdout || "", /OPENED .*shop .*\.claude-foundry key=none \["--chrome"\]/, (r.stdout || "") + (r.stderr || ""));
+  assert.match(f(["shop", "two words"]).out, /\["--chrome","two words"\]/);
+  assert.match(f(["shop"], { env: { FAKE: "max" } }).out, /not a Team account/); assert.match(f(["shop"], { env: { FAKE: "out" } }).out, /Not signed in/);
+  assert.match(f(["other"]).out, /No project named other/);
+  const cwd = (d) => JSON.stringify({ cwd: d, prompt: "hi" });
+  assert.equal(f(["guard"], { input: cwd(mine) }).code, 0); assert.equal(f(["guard"], { input: cwd(base) }).code, 2); assert.equal(f(["guard"], { input: cwd(hub + "-other") }).code, 2);
+  const p = (more) => f(["guard-project"], { cwd: mine, env: { CLAUDE_PROJECT_DIR: mine, ...more } }).code;
+  assert.equal(p({}), 2); assert.equal(p({ CLAUDE_CONFIG_DIR: join(home, ".claude") }), 2); assert.equal(p({ CLAUDE_CONFIG_DIR: join(home, ".claude-foundry") }), 0);
+  assert.ok(readFileSync(join(mine, ".claude", "settings.json"), "utf8").includes("guard-project"));
+  run("git", ["-C", mine, "config", "student-build.role", "mentor"]); assert.equal(p({}), 0);
 });

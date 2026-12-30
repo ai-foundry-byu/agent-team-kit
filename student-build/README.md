@@ -5,7 +5,34 @@ build on it well. It is the second of two packs. The first, [`initial-build/`](.
 the mentor makes the app they start from.
 
 **Students do not install it.** The mentor puts it in the project before the handoff, so it arrives with the
-code. Each student clones the project, opens it in their tool, and types `/onboard` (`$onboard` in Codex).
+code. Each student sets up the `foundry` command once, on Mac or Windows:
+
+```
+npx github:ai-foundry-byu/agent-team-kit setup
+foundry login
+foundry add <owner/repo>
+```
+
+Then they type `/onboard`.
+
+## The `foundry` command
+
+It opens client projects in Claude Code on the Foundry's Team account, which the mentor manages, and leaves the student's own
+account alone.
+
+| | Personal | Foundry |
+|---|---|---|
+| Command | `claude` | `foundry` |
+| Settings and conversations | `~/.claude` | `~/.claude-foundry` |
+| Projects | Anywhere | `~/foundry` |
+| Chrome profile | Their own | "Foundry", with its own Claude extension |
+
+Two checks run before each prompt. A client project refuses any account but the Foundry's, and the Foundry's account refuses any folder
+outside `~/foundry`. `foundry` also refuses to start on an account that is not on a Team plan. These catch mistakes. They do not
+stop someone determined, because students control their own computers.
+
+A project outside the AI Foundry can delete `foundry.json`, which turns the project's check off. The mentor is exempt in
+their own copy, with `git config student-build.role mentor`.
 
 ## What is in it
 
@@ -28,7 +55,7 @@ records goes to the mentor. To keep releases with the mentor, write "mentor only
 
 | | Instructions | Skills | Guard | Push checks | GitHub |
 |---|---|---|---|---|---|
-| Claude Code: terminal, VS Code, desktop | Yes | Yes | Yes | Yes | Yes |
+| Claude Code (client work: terminal only, through `foundry`) | Yes | Yes | Yes | Yes | Yes |
 | Codex | Yes | Yes | After the student approves it once with `/hooks` | Yes | Yes |
 | Another agent that reads `AGENTS.md` | Yes | By asking it to read the file | No | Yes | Yes |
 | No agent | | | No | Yes | Yes |

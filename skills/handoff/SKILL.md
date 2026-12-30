@@ -114,8 +114,16 @@ merge; do not merge it or invite anyone yourself.
 Then give the user:
 
 1. What the team gets, in three lines, and what is still "not yet".
-2. The message to send them, ready to paste: the repository, "clone it, open it in your tool, type `/onboard`
-   (or `$onboard` in Codex)", who to ask, and the first task.
+2. The message to send them, ready to paste: the four things to type, who to ask, and the first task.
+
+   ```
+   npx github:ai-foundry-byu/agent-team-kit setup
+   foundry login
+   foundry add <owner/repo>
+   /onboard
+   ```
+
+   The mentor first invites each student to the Claude Team plan, and to the repository. Client work happens only on that account.
 3. An agenda for a half-hour walkthrough. The students drive.
 
 A handoff is finished when each student's practice change is merged, not when the message is sent. Offer to
