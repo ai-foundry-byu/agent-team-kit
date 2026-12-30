@@ -1,6 +1,6 @@
 # Skills reference
 
-The kit bundles twenty-two skills (under `skills/`) as worked examples: `build-spec`, `changes`, `database`, `initial-build`, `fix-bug`, `handoff`, `learn-field`, `listen`, `merge-worktree`, `mockup`, `promote`, `release`, `receipts`, `regression-check`, `remove-flag`, `share-memory`, `spec`, `stage`, `tour`, `user-test`, `userflow-map` and `ux-critique`. Most come from the real project they were built in, so their *specifics* are project-bound (table names, file paths, the deploy host) while the *patterns* generalize; `merge-worktree` is kit-native (worktree-mode integration), and `spec`, `build-spec`, `mockup` and `share-memory` have been generalized to drop in as-is, taking project commands from your CLAUDE.md. They are here to show the kinds of skill an AI-native team should write for itself. Treat the project-specific paths inside them as placeholders to adapt.
+The kit bundles twenty-one skills (under `skills/`) as worked examples: `build-spec`, `changes`, `database`, `initial-build`, `fix-bug`, `handoff`, `learn-field`, `listen`, `merge-worktree`, `mockup`, `promote`, `release`, `receipts`, `regression-check`, `remove-flag`, `share-memory`, `spec`, `stage`, `tour`, `user-test` and `userflow-map`. Most come from the real project they were built in, so their *specifics* are project-bound (table names, file paths, the deploy host) while the *patterns* generalize; `merge-worktree` is kit-native (worktree-mode integration), and `spec`, `build-spec`, `mockup` and `share-memory` have been generalized to drop in as-is, taking project commands from your CLAUDE.md. They are here to show the kinds of skill an AI-native team should write for itself. Treat the project-specific paths inside them as placeholders to adapt.
 
 ## What a skill is, and why it matters for a team
 
@@ -48,7 +48,7 @@ The first column is the usual order. **6,N** is sixth the first time, then again
 
 While building: `database`, for anything that touches a table, a permission or stored records.
 
-At any point: `changes`, to see what changed so far, and `receipts`, `user-test`, `ux-critique`, `share-memory`, `userflow-map`, `merge-worktree`, `remove-flag`. In a project without pull
+At any point: `changes`, to see what changed so far, and `receipts`, `user-test`, `share-memory`, `userflow-map`, `merge-worktree`, `remove-flag`. In a project without pull
 requests, run `changes` where the table says `open-pr`.
 
 ---
@@ -116,16 +116,6 @@ one door, the release, lets everyone move fast behind it.
 
 ---
 
-## `ux-critique`, judge whether a flow makes sense, not only whether it works
-
-**What it does.** Drives the app in a real browser through one key flow, against the [disposable environment](./DISPOSABLE-ENVIRONMENT.md) and never prod. At each step it reads the code behind the route, writes down what should happen, takes one action, observes the result, and records a finding only where reality differs from the prediction. Each finding is filed on the screen where it was found, through the same [feedback pipeline](./FEEDBACK-LOOP-SPEC.md) as real user reports (tagged `source: ux-critic`), so it lands in the same inbox and hands off to `fix-bug`. A run ends with one self-contained annotated HTML report of its findings.
-
-**Why the pattern matters.** Crawlers and tests answer "did it break". They cannot answer "is the next step obvious" or "is this what a user expected". A written prediction next to an observation turns that judgment into a concrete, triageable report instead of an opinion. The skill also keeps a `taste.md` file of the owner's verdicts on past findings (real or intended), which is what stops later runs from repeating known noise. The output is a list to triage, never a pass/fail gate, because model judgment varies run to run.
-
-**Project-specific to swap.** The disposable-environment launch and sign-in, the dev-only feedback-submit hook (`window.__uxCritic.submit`), the report script and its path, and `taste.md`.
-
----
-
 ## `initial-build` and `handoff`, a first version a team can take over
 
 **What they do.** `initial-build` runs the method from a first call to a prototype, and brings in the standard features (sign-in, synthetic data, release notes, feedback, demo mode) when each is cheapest to add. It tracks them in `FOUNDATION.md`. `handoff` gives every unanswered feature an answer, puts in the [student build pack](../student-build/README.md), writes the handoff page, and has a newcomer try to start from a fresh copy.
@@ -168,7 +158,7 @@ one door, the release, lets everyone move fast behind it.
 
 ## `user-test`, send agents to use the app as specific people
 
-**What it does.** On its first run in a project, reads the project to work out who its users are, questions its own list, and saves the answer to `personas/USERS.md`. Then it proposes three to five people who differ in what they know and what they fear, waits for approval, then sends one agent as each. Every persona gets a real job to finish, its own browser and its own copy of the data, and is told not to read the code. The main session reproduces the findings, fixes the clear problems without asking, and sends the same person back plus one new one. It ends with a report page built as a table. Each decision is a row with a suggestion, its size, and buttons to approve or decline, and opens to a drawer with screenshots and a note. **Copy all** puts every answer on the clipboard to paste into Claude Code, which builds what was approved. A second tab lists what was fixed, with before and after pictures.
+**What it does.** On its first run in a project, reads the project to work out who its users are, questions its own list, and saves the answer to `personas/USERS.md`. Then it proposes three to five people who differ in what they know and what they fear, waits for approval, then sends one agent as each. Every persona gets a real job to finish, its own browser and its own copy of the data, and is told not to read the code. The main session reproduces the findings, fixes the clear problems without asking, and sends the same person back plus one new one. It ends with a report page built as a table. Each decision is a row with a suggestion, its size, and buttons to approve or decline, and opens to a drawer with screenshots and a note. **Copy all** puts every answer on the clipboard to paste into Claude Code, which builds what was approved. A second tab lists what was fixed, with before and after pictures. It can also send one critic, who reads the code first and walks a single flow step by step, comparing a written prediction with what happens.
 
 **Why the pattern matters.** A persona has usually been a description on a slide that the team tries to keep in mind. An agent can act on that description: open the app, attempt the job, and report where it stopped. The descriptions then become something you rerun at every release. Personas do not replace real users: they find what is broken or unclear, not whether anyone wants the product.
 

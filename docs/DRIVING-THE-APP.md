@@ -78,7 +78,7 @@ The two-layer sketch above is the *shape*. These are the patterns that make a re
 
 ## 4. Reliability gotchas when an agent drives the browser
 
-Hard-won, from running the [crawlers](./CRAWLERS-SPEC.md) and the [ux-critique](../skills/ux-critique/SKILL.md) critic. Browser automation is flaky in specific, predictable ways; design around them instead of fighting them.
+Hard-won, from running the [crawlers](./CRAWLERS-SPEC.md) and the [user-test](../skills/user-test/SKILL.md) critic. Browser automation is flaky in specific, predictable ways; design around them instead of fighting them.
 
 - **The first synthetic click often does not register.** A coordinate click can land before the element is interactive, so it highlights but does nothing; the second works. This silently eats sign-ins and nav clicks. The fix: do not click hopeful coordinates for load-bearing actions. Fill inputs by **element-reference**, then **submit the form via JS** (`form.requestSubmit()`), or click by a stable ref with a verify-and-retry. A real form-POST then redirect is solid once submitted; it is the coordinate click that is unreliable.
 - **Distinguish a tool flake from a real app bug.** "First click did nothing, second worked" can be the automation flake above *or* a genuine app race (e.g. a realtime subscription firing an `invalidate()` that cancels an in-flight client-side navigation). Same symptom, different cause. Before filing it as a bug, check whether the failing target is on a page that even has the suspected mechanism, and reproduce by hand; do not let your own synthetic-click flakiness masquerade as a product bug.

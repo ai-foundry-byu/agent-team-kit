@@ -71,8 +71,8 @@ The loop above is drawn with a human reporter, but the same pipeline is the
 landing zone for **agent-generated** findings too. Add a `source` column to
 `bug_reports` (`'user'` by default) and let your QA agents file through the
 identical intake, tagged: the [crawlers](./CRAWLERS-SPEC.md) file
-`source: route-crawl` (and friends), the [ux-critique](../skills/ux-critique/SKILL.md)
-critic files `source: ux-critic`. They ride the same capture bundle, land in the
+`source: route-crawl` (and friends), the [user-test](../skills/user-test/SKILL.md)
+agents file `source: persona`. They ride the same capture bundle, land in the
 same inbox, and hand off to `fix-bug` the same way, so you have **one inbox, one
 triage, one close path** whether the reporter was a person, a fuzzer, or the
 critic, and the inbox can filter "real reports only" vs "self-audit" by `source`.

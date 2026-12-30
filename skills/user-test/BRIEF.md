@@ -22,6 +22,7 @@ finish. Then report as a careful tester.
 ## How to work
 
 - Look at your screenshots. Do not judge from page text alone.
+- **Before each action, say what you expect to happen.** Then act, look, and compare. The difference is the finding.
 - Use real clicks and typing. Do not call the app's internal functions to get past a step.
 - Do not read the source code, docs or project notes before you finish. If the screen does not tell you
   what to do, that is a finding. Afterward you may read code to find a cause.
@@ -39,7 +40,7 @@ finish. Then report as a careful tester.
 ## Report, 600 words at most
 
 1. **Did you get the job done?** One line per task: yes, partly or no, and where it stopped.
-2. **Problems, worst first.** For each: what you did, what happened, what you expected, how bad (stops the
+2. **Problems, worst first.** For each: what you did, what you expected, what happened, how bad (stops the
    job / wrong / costs time / polish), the screenshot, and the cause if you found it. For a wrong number,
    show your sum.
    Say whether it is **clearly broken** or **your opinion**. Take a picture of every problem, at the moment
