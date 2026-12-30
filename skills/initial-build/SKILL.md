@@ -1,27 +1,27 @@
 ---
-name: first-build
-description: Build the first version of an app in a day or two, with the standard features included, so a team can take it over. Works out whether the app is new or existing, runs learn-field, builds one complete path, puts it live, tests the hard part, and brings in sign-in, synthetic data, release notes, the feedback loop, demo mode and View as when each is cheapest to add. Tracks all of it in FOUNDATION.md. Use when the user says "/first-build", "start a new app", "spin up the prototype", "first version", "set up this app the right way", "what's due next", or "what have we not built yet".
+name: initial-build
+description: Build the first version of an app in a day or two, with the standard features included, so a team can take it over. Works out whether the app is new or existing, runs learn-field, builds one complete path, puts it live, tests the hard part, and brings in sign-in, synthetic data, release notes, the feedback loop, demo mode and View as when each is cheapest to add. Tracks all of it in FOUNDATION.md. Use when the user says "/initial-build", "start a new app", "spin up the prototype", "first version", "set up this app the right way", "what's due next", or "what have we not built yet".
 ---
 
-# first-build, a first version a team can build on
+# initial-build, a first version a team can build on
 
 You run the method in `docs/CALL-TO-PROTOTYPE.md` and make sure the standard features are not forgotten. The
 user decides what matters and what is good enough. You keep the order, do the work, and say what is due.
 
 **The kit** is the folder two levels above this skill's real location (follow the link if the skill is
-linked). If `first-build/FOUNDATION.md` is not there, clone
+linked). If `initial-build/FOUNDATION.md` is not there, clone
 `https://github.com/ai-foundry-byu/agent-team-kit` to a temporary folder and use that.
 
 | Typed | What to do |
 |---|---|
-| `/first-build` | Start, or carry on from wherever `FOUNDATION.md` says |
-| `/first-build bike shop repairs` | Start a new one, for this |
-| `/first-build status` | The count, what is due next, and what you would skip. Build nothing |
-| `/first-build skip staging, no real users until March` | Record "not needed" or "not yet", with the reason |
+| `/initial-build` | Start, or carry on from wherever `FOUNDATION.md` says |
+| `/initial-build bike shop repairs` | Start a new one, for this |
+| `/initial-build status` | The count, what is due next, and what you would skip. Build nothing |
+| `/initial-build skip staging, no real users until March` | Record "not needed" or "not yet", with the reason |
 
 ## Every session
 
-If the project has a `FOUNDATION.md`, run `node <kit>/first-build/check.mjs .` first. Tell the user in two or
+If the project has a `FOUNDATION.md`, run `node <kit>/initial-build/check.mjs .` first. Tell the user in two or
 three lines where things stand and what you suggest next. Then go on; do not wait for a yes.
 
 **Keep the page true.** Mark a feature done only after you have used it on the running app, and write where or
@@ -43,7 +43,7 @@ real data are involved, because that decides what is safe.
   `FOUNDATION.md` as an inspection: what is there already, in some form? Theirs counts as done if it does the
   job. Do not replace it to match a spec.
 
-Copy `first-build/FOUNDATION.md` into the project and fill in the first two lines. For a new app, install the
+Copy `initial-build/FOUNDATION.md` into the project and fill in the first two lines. For a new app, install the
 kit (`install.sh`), then fit it to this stack: the commands in `checks.json`, the port and start command in
 `dev-port.mjs`, and the database patterns in `bash-guard.mjs`. Do not edit `.githooks/pre-push`; it reads
 `checks.json`. For an existing app, add the kit in the layers that page lists.

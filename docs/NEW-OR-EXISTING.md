@@ -31,7 +31,7 @@ Two things people miss:
 | **First thing to build** | One complete path, on synthetic data | The same, plus one real export from the old system, to learn its shape | Nothing. First a test for each main job people do today |
 | **Data** | Synthetic from the start | Synthetic, shaped like the real export. Plan the move early | A synthetic copy of the same shape. Never build against the live data |
 | **Look and code style** | You choose, once | You choose. Keep the client's words | Theirs. Match what is there, even if you would do it differently |
-| **Standard features** | Built in from the start ([`FOUNDATION.md`](../first-build/FOUNDATION.md)) | The same | Find which exist in some form. Add the missing ones one at a time |
+| **Standard features** | Built in from the start ([`FOUNDATION.md`](../initial-build/FOUNDATION.md)) | The same | Find which exist in some form. Add the missing ones one at a time |
 | **How a change reaches people** | Straight to the live address while nobody depends on it | The same, until the first real user | Staging first for risky changes, and a [release flag](./RELEASE-FLAGS-SPEC.md) for new features |
 | **Undoing a mistake** | Reset the synthetic data | Keep the old system running until the new one has been used for real | A tested backup, before the first database change |
 | **Setting up the kit** | All of it on day one | All of it on day one | In layers (below) |

@@ -8,7 +8,7 @@ description: Hand an app over to a student team or another developer. Checks tha
 The test of a handoff: someone who has never seen this app opens it, understands it, and has a first change
 approved, without asking the person who built it.
 
-The kit's location is worked out as in the `first-build` skill. `/handoff check` does steps 1 and 5 only and
+The kit's location is worked out as in the `initial-build` skill. `/handoff check` does steps 1 and 5 only and
 changes nothing in the project.
 
 **Before you start:** the project needs a repository on GitHub, private unless the user says otherwise. If there
@@ -20,7 +20,7 @@ made for them at the end.
 
 ## 1. What is missing?
 
-Run `node <kit>/first-build/check.mjs . --handoff`. If there is no `FOUNDATION.md`, copy it in and fill it by
+Run `node <kit>/initial-build/check.mjs . --handoff`. If there is no `FOUNDATION.md`, copy it in and fill it by
 inspecting the app. **Test three or four of the "done" rows yourself** on the running app, starting with
 roles: sign in as the least powerful kind of user and try to open what they should not see, by address and
 not only by menu.
