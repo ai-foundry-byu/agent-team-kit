@@ -5,7 +5,7 @@ It is the first of two packs. The second, [`student-build/`](../student-build/RE
 receives. They meet at the handoff: **what this one produces is what the other one starts from.**
 
 ```
-/learn-field     /initial-build                                  /handoff            /start        /submit
+/learn-field     /initial-build                                  /handoff            /onboard      /submit
 understand  >    one path, live, the hard part, the rest  >    fill the gaps  >    learn it  >   build on it
 -------------------- the builder -------------------------------------- | ------- the team ---------
 ```
