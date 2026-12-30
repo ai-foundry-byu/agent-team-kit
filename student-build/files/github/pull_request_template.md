@@ -1,4 +1,4 @@
-<!-- The submit skill fills this in from the "What changed" page. By hand, answer each part in a line or two. -->
+<!-- The open-pr skill fills this in from the "What changed" page. By hand, answer each part in a line or two. -->
 
 **For:**
 **Try it:** <!-- the address, which demo person, and the steps -->

@@ -10,7 +10,7 @@ while read -r _local local_sha remote _remote_sha; do
   case "$remote" in
     refs/heads/main | refs/heads/master)
       if [ "$role" != "mentor" ]; then
-        echo "Stopped: main only changes through a pull request. Push your branch and use the submit skill." >&2
+        echo "Stopped: main only changes through a pull request. Push your branch and use the open-pr skill." >&2
         exit 1
       fi ;;
   esac

@@ -103,7 +103,7 @@ for (const c of parts) {
       const refs = words.filter((w) => !w.startsWith("-")).slice(1);
       const targets = refs.length ? refs.map((r) => (r.includes(":") ? r.split(":").pop() : r)) : [git("branch", "--show-current")];
       if (targets.some((t) => isMain(t === "HEAD" ? git("branch", "--show-current") : t)))
-        stop("main only changes through a pull request. Make a branch (git switch -c <short-name>), push that, and use the submit skill.");
+        stop("main only changes through a pull request. Make a branch (git switch -c <short-name>), push that, and use the open-pr skill.");
       if (words.includes("--tags") || words.includes("--follow-tags")) stop("Push one version tag by name: git push origin v1.2.3.");
       // A version tag can release the app, so it must point at work that was approved and merged.
       for (const r of refs.filter((x) => /^(refs\/tags\/)?v\d/.test(x.split(":").pop()))) {

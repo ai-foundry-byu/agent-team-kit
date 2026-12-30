@@ -118,4 +118,4 @@ change file. Restoring a backup loses everything entered since, so that is last,
 It reads SQL files by their words. It does not know whether a rule is right, how large a table is, or what a function does
 inside. The tests and a person decide that.
 
-**What comes next:** [`changes`](../changes/SKILL.md) draws the Schema or Data diff, and `/submit` sends it for review.
+**What comes next:** [`changes`](../changes/SKILL.md) draws the Schema or Data diff, and `/open-pr` sends it for review.

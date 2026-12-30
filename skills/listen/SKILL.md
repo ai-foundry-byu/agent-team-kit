@@ -68,7 +68,7 @@ What is said becomes the next tasks. When the project has a `HANDOFF.md`, these 
 - **A student can agree to look into something, or to show a draft.** A new promise, a date, a price, a change
   to what the project covers, or anything about real records goes to the mentor. Say so in one line, and give the
   student words to use: "Let me check with the team and get back to you tomorrow."
-- **Work started during the call** goes on a branch, and out through `/submit` like any other.
+- **Work started during the call** goes on a branch, and out through `/open-pr` like any other.
 - **After the call,** write `field/calls/<date>.md` for the teammates who were not there: decisions, promises with
   owner and date, open questions, and new tasks. Use roles, not names, and leave out anything personal. The recording, transcript
   and pictures stay in `~/calls` on that computer.
@@ -144,7 +144,7 @@ picture, and the line in the notes.
 | A go-ahead, or a change, on a spec that is already approved | Update the spec, get a yes on that line, then `build-spec` |
 | Something broken | `fix-bug` |
 | A new table, field, or who may see what | `database`, inside whichever of these builds it |
-| A small, clear change | Build it on a branch, then `submit` |
+| A small, clear change | Build it on a branch, then `open-pr` |
 | A decision or fact the project will rely on | `receipts` |
 
 **What a spoken yes covers.** Only the user's own, and only work that is easy to throw away: a branch in its

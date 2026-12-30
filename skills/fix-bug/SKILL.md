@@ -83,4 +83,4 @@ waiting for the release.
 
 Tell the user the cause, what changed, and the sentence for the reporter.
 
-**What comes next:** `/submit`, in a project that works by pull request. It uses the page you just made.
+**What comes next:** `/open-pr`, in a project that works by pull request. It uses the page you just made.

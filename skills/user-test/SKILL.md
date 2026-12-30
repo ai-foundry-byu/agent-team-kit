@@ -176,7 +176,7 @@ While fixing:
 If the project has the [feedback loop](../../docs/FEEDBACK-LOOP-SPEC.md), file the findings there with
 `source: persona`.
 
-**In a project that works by pull request,** make these fixes on a branch, and send them with `/submit` when the user has seen
+**In a project that works by pull request,** make these fixes on a branch, and send them with `/open-pr` when the user has seen
 the report. If a fix touches a table or a permission, use the [`database`](../database/SKILL.md) skill.
 
 ## 6. Send them back
