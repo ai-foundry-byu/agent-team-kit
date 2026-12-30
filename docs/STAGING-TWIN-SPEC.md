@@ -2,6 +2,8 @@
 
 A stack-agnostic specification for a **staging environment that is a faithful twin of production**: the same build, the same configuration, the same infrastructure, and a copy of the team's own corner of the production data, with exactly one deliberate difference in behavior. Nothing that happens on the twin reaches a real person. The team signs in as themselves, sees what they see on production, and rehearses a release (a migration, an LMS write, an email, a sign-in change) before a single customer gets it.
 
+**Adding this to an existing app?** First list everything the app sends to other systems. See [`NEW-OR-EXISTING.md`](./NEW-OR-EXISTING.md).
+
 This is a spec, not code. A coding agent can build it in any stack. It assumes **Postgres + Supabase** as the reference (a second Supabase project for staging, Supabase Auth, Supabase Storage) and a container host with per-environment variables (the reference is Railway), and gives the generic equivalent wherever that matters. It is grounded in one shipped build in a grading platform with an LMS integration (Canvas), an email sender, an in-app bug loop and several background sweeps. The lessons are at the end.
 
 It pairs with:

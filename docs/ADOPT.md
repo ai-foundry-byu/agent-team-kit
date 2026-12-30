@@ -9,6 +9,10 @@ How to bring this into your work, by situation. All three paths share one idea:
 
 ---
 
+> **An app people already use?** Read [`NEW-OR-EXISTING.md`](./NEW-OR-EXISTING.md) first, and add the kit in the
+> layers it lists. **Handing the app to a student team?** Use `/handoff`, which installs the
+> [student build pack](../student-build/README.md) in place of the full kit.
+
 ## Before you start (environment)
 
 Have these in place first:
@@ -48,11 +52,11 @@ Either way, the kit's own `.git` never enters your repo. The installer **copies 
 | `.githooks/post-merge` | migration-awareness git hook | overwritten |
 | `.githooks/pre-commit`, `.githooks/pre-push` | the git gates (architecture guard before a commit, check and tests before a push) | copied only if absent; an existing one is flagged for a hand merge |
 | `.claude/settings.json` | Claude Code hook wiring | copied only if absent; an existing one is flagged for a hand merge |
-| `.claude/skills/*` | all thirteen skills (see [`SKILLS.md`](./SKILLS.md)) | overwritten |
+| `.claude/skills/*` | every skill in the kit (see [`SKILLS.md`](./SKILLS.md)) | overwritten |
 | `.claude/team-memory/` | team memory, seeded from the kit's `memory-pack/` (its `README.md` is the pack's `TEAM-MEMORY-README.md`) | seeded once; left alone if the folder exists |
 | `bootstrap.sh` | collaborator setup | overwritten |
 | `worktree-commands.sh` | the `wt` / `cockpit` / `cs` / `wtls` launchers | overwritten |
-| `docs/FEEDBACK-LOOP-SPEC.md`, `docs/SIDEBAR-SPEC.md`, `docs/DEMO-MODE-SPEC.md`, `docs/DRIVING-THE-APP.md`, `docs/MOCKUP-SHELLS-SPEC.md` | build specs and the app-driving guide | overwritten |
+| `docs/FEEDBACK-LOOP-SPEC.md`, `docs/SIDEBAR-SPEC.md`, `docs/DEMO-MODE-SPEC.md`, `docs/IMPERSONATION-SPEC.md`, `docs/NEW-OR-EXISTING.md`, `docs/DRIVING-THE-APP.md`, `docs/MOCKUP-SHELLS-SPEC.md` | build specs and the app-driving guide | overwritten |
 | `docs/RELEASE-PIPELINE.md`, `docs/STAGING-TWIN-SPEC.md`, `docs/RELEASE-FLAGS-SPEC.md` | the release pipeline docs the `push`, `stage`, `promote` and `remove-flag` skills point at | overwritten |
 
 It also **appends**, guarded so a re-run never duplicates:
@@ -68,7 +72,7 @@ It **never touches your source** and is **idempotent** (safe to re-run). Review 
 
 ## The three paths
 
-### A. Solo dev, existing project (brownfield)
+### A. Solo dev, existing app (brownfield)
 
 The common case: a built-out repo where you want to harden how you work with agents.
 
@@ -80,7 +84,7 @@ The common case: a built-out repo where you want to harden how you work with age
 
 The collaborator-only pieces lie dormant until you add someone, so there is nothing to turn off.
 
-### B. New two-person team, new project (greenfield)
+### B. New two-person team, new app (greenfield)
 
 1. Create and `git init` the project (or clone your starter), make a first commit.
 2. One person runs the pull-it-in block, customizes for the stack, commits, and **pushes**.

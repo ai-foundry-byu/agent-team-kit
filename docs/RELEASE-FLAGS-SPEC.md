@@ -2,6 +2,8 @@
 
 A stack-agnostic specification for **shipping every commit to production switched off, then releasing it one audience at a time from an admin page, with no deploy.** The team sees a feature first, then named users, then a pilot tenant, then everyone. Turning it off again is a click, and a server setting turns it off for everyone whatever the page says.
 
+**Adding this to an existing app?** A flag on something already live takes it away from people. See [`NEW-OR-EXISTING.md`](./NEW-OR-EXISTING.md).
+
 This is a spec, not code. A coding agent can build it in any stack. It assumes **Postgres + Supabase** and a **server-rendered web framework** (SvelteKit in the reference build; Next, Rails, Django or Laravel work the same way) and gives the generic equivalent wherever that matters. It is grounded in one shipped build on a grading platform: a flag registry, an audience table behind row-level security, an admin page, owner-decided flags for background work, and the debt controls that keep flags from piling up. The lessons are at the end.
 
 It pairs with [`RELEASE-PIPELINE.md`](./RELEASE-PIPELINE.md) (how a commit reaches staging and production), [`STAGING-TWIN-SPEC.md`](./STAGING-TWIN-SPEC.md) (what a flag cannot make safe, and where that gets rehearsed instead), [`IMPERSONATION-SPEC.md`](./IMPERSONATION-SPEC.md) (whose flags an admin sees while impersonating) and [`FEEDBACK-LOOP-SPEC.md`](./FEEDBACK-LOOP-SPEC.md) (the bug queue the cleanup task lands in).

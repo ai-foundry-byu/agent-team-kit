@@ -1,6 +1,6 @@
 # Skills reference
 
-The kit bundles seventeen skills (under `skills/`) as worked examples: `build-spec`, `fix-bug`, `learn-field`, `listen`, `merge-worktree`, `mockup`, `promote`, `push`, `regression-check`, `remove-flag`, `share-memory`, `spec`, `stage`, `tour`, `user-test`, `userflow-map` and `ux-critique`. Most come from the real project they were built in, so their *specifics* are project-bound (table names, file paths, the deploy host) while the *patterns* generalize; `merge-worktree` is kit-native (worktree-mode integration), and `spec`, `build-spec`, `mockup` and `share-memory` have been generalized to drop in as-is, taking project commands from your CLAUDE.md. They are here to show the kinds of skill an AI-native team should write for itself. Treat the project-specific paths inside them as placeholders to adapt.
+The kit bundles nineteen skills (under `skills/`) as worked examples: `build-spec`, `first-build`, `fix-bug`, `handoff`, `learn-field`, `listen`, `merge-worktree`, `mockup`, `promote`, `push`, `regression-check`, `remove-flag`, `share-memory`, `spec`, `stage`, `tour`, `user-test`, `userflow-map` and `ux-critique`. Most come from the real project they were built in, so their *specifics* are project-bound (table names, file paths, the deploy host) while the *patterns* generalize; `merge-worktree` is kit-native (worktree-mode integration), and `spec`, `build-spec`, `mockup` and `share-memory` have been generalized to drop in as-is, taking project commands from your CLAUDE.md. They are here to show the kinds of skill an AI-native team should write for itself. Treat the project-specific paths inside them as placeholders to adapt.
 
 ## What a skill is, and why it matters for a team
 
@@ -63,6 +63,16 @@ Below, each example, what it does, why the pattern is valuable, and what is proj
 **Why the pattern matters.** Crawlers and tests answer "did it break". They cannot answer "is the next step obvious" or "is this what a user expected". A written prediction next to an observation turns that judgment into a concrete, triageable report instead of an opinion. The skill also keeps a `taste.md` file of the owner's verdicts on past findings (real or intended), which is what stops later runs from repeating known noise. The output is a list to triage, never a pass/fail gate, because model judgment varies run to run.
 
 **Project-specific to swap.** The disposable-environment launch and sign-in, the dev-only feedback-submit hook (`window.__uxCritic.submit`), the report script and its path, and `taste.md`.
+
+---
+
+## `first-build` and `handoff`, a first version a team can take over
+
+**What they do.** `first-build` runs the method from a first call to a prototype, and brings in the standard features (sign-in, synthetic data, release notes, feedback, demo mode) when each is cheapest to add. It tracks them in `FOUNDATION.md`. `handoff` gives every unanswered feature an answer, puts in the [student build pack](../student-build/README.md), writes the handoff page, and has a newcomer try to start from a fresh copy.
+
+**Why the pattern matters.** Everyone means to add the feedback loop and never decides not to. A page where each feature is done, not yet with a task, or not needed with a reason makes leaving something out a decision.
+
+**Project-specific to swap.** The rows of `FOUNDATION.md`, and `student-build/pack.json`. The student pack has two more skills, `start` and `submit`, which `install.sh` does not install.
 
 ---
 
