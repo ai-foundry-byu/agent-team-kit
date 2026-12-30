@@ -43,7 +43,7 @@ node student-build/install.mjs /path/to/project --only
 node student-build/install.mjs /path/to/project --check
 ```
 
-The first adds the pack. `--only` also removes the kit's other skills, such as `push`, which releases to
+The first adds the pack. `--only` also removes the kit's other skills, such as `release`, which releases to
 production, and the parts made for one person running many agents. The second lists what is still blank. It never commits and never touches the app's code. Running
 it again updates what nobody has edited, and lists what it kept.
 

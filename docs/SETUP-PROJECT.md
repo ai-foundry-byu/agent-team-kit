@@ -25,7 +25,7 @@ The kit is run *against* your repo, not nested inside it. `install.sh` is idempo
 | `bootstrap.sh` | collaborator setup | overwritten |
 | `worktree-commands.sh` | the `wt` / `cockpit` / `cs` / `wtls` launchers | overwritten |
 | `docs/FEEDBACK-LOOP-SPEC.md`, `docs/SIDEBAR-SPEC.md`, `docs/DRIVING-THE-APP.md`, `docs/MOCKUP-SHELLS-SPEC.md` | build specs and the app-driving guide | overwritten |
-| `docs/RELEASE-PIPELINE.md`, `docs/STAGING-TWIN-SPEC.md`, `docs/RELEASE-FLAGS-SPEC.md` | the release pipeline docs the `push`, `stage`, `promote` and `remove-flag` skills point at | overwritten |
+| `docs/RELEASE-PIPELINE.md`, `docs/STAGING-TWIN-SPEC.md`, `docs/RELEASE-FLAGS-SPEC.md` | the release pipeline docs the `release`, `stage`, `promote` and `remove-flag` skills point at | overwritten |
 
 It also **appends**, guarded so a re-run never duplicates:
 

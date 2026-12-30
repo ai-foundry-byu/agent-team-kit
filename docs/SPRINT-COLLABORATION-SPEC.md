@@ -2,7 +2,7 @@
 
 A stack-agnostic specification for **how a small team of developers and their coding agents plan a sprint and then review what actually got done**, card by card, inside the app they are building. One page with two modes: **Plan**, where the backlog becomes each developer's ranked list, and **Review**, where every card becomes a demo of what shipped: the live page, a video, before and after screenshots, the release it went out in, and the diff.
 
-It is built on the [feedback loop](./FEEDBACK-LOOP-SPEC.md): a card is a `bug_reports` row, the inbox is the same inbox, and a commit closes a card the same way it closes a report. It pairs with the bundled [`fix-bug`](../skills/fix-bug/SKILL.md) and [`push`](../skills/push/SKILL.md) skills. Like the other specs here it is a spec, not code, and assumes **Postgres + Supabase**, naming the generic equivalent where that matters.
+It is built on the [feedback loop](./FEEDBACK-LOOP-SPEC.md): a card is a `bug_reports` row, the inbox is the same inbox, and a commit closes a card the same way it closes a report. It pairs with the bundled [`fix-bug`](../skills/fix-bug/SKILL.md) and [`release`](../skills/release/SKILL.md) skills. Like the other specs here it is a spec, not code, and assumes **Postgres + Supabase**, naming the generic equivalent where that matters.
 
 It was designed in two passes. A first version was built and used in a production app (LawGrader), and the team found it too busy to read. This version was redesigned from first principles against that experience, and the lessons from both are in section 17.
 
@@ -261,7 +261,7 @@ Entries are not cards. They cannot be planned, assigned, ranked or linked to a r
 
 **R23.** **No card at session start.** A Claude Code session that starts work on no card does **not** create a card. Sessions are often exploratory and abandoned, and creating a card for each one clutters the plan. The first evidence that work happened is a commit, and the commit is what lands in Unplanned work. This supersedes the "create and tell" rule of the first version (lesson L4).
 
-**R24.** **Releases.** The ship step (the kit's [`push`](../skills/push/SKILL.md) skill, or your `/ship`) writes the `releases` row from the same source as the release-notes page and stamps `repo_commits.release` on every commit it carried, once the deploy is verified live. Each release-notes line that comes from a card records the card id, so the Demo can highlight it.
+**R24.** **Releases.** The ship step (the kit's [`release`](../skills/release/SKILL.md) skill, or your `/ship`) writes the `releases` row from the same source as the release-notes page and stamps `repo_commits.release` on every commit it carried, once the deploy is verified live. Each release-notes line that comes from a card records the card id, so the Demo can highlight it.
 
 ## 11. Agents plan and file cards too
 
@@ -352,7 +352,7 @@ For the recorder, see [`DRIVING-THE-APP.md`](./DRIVING-THE-APP.md); LawGrader's 
 | Skill | Status in the kit | Role |
 |---|---|---|
 | [`fix-bug`](../skills/fix-bug/SKILL.md) | ships | Takes a widget report, fixes it, closes it with the commit |
-| [`push`](../skills/push/SKILL.md) | ships; extend | Writes `releases`, stamps commits, joins clips into the release video (R24, R33) |
+| [`release`](../skills/release/SKILL.md) | ships; extend | Writes `releases`, stamps commits, joins clips into the release video (R24, R33) |
 | `show-it` | to write | Films the clip and takes the after screenshots before the closing commit (R30) |
 | `take` | to write | Marks a card in progress for the running developer and loads its context |
 | `file-card` | to write | Adds a card to the inbox through Claude Code |

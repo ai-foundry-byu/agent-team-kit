@@ -125,7 +125,7 @@ agent-team-kit/
 │       └── pre-push              # typecheck + tests before a push (@critical E2E)
 │
 ├── skills/                       # Claude Code skills, real worked examples to adapt
-│   ├── push/                     # cut a release + push, guarded, with customer release notes
+│   ├── release/                  # cut a release + push, guarded, with customer release notes
 │   ├── stage/                    # put an rc build on the staging twin: migrate, parity check, tag, watch, smoke
 │   ├── promote/                  # ship exactly the commit staging serves, not HEAD
 │   ├── remove-flag/              # take a release flag out of the code once it is on for everyone
@@ -221,7 +221,7 @@ Once installed, everything you actually *do* depends only on the lane you chose:
 | **Start a session** | `cs <name>` in each terminal (named session in the shared tree) | one pinned `cockpit`; each worker is `wt <name>` |
 | **Per worker** | nothing | each new worktree: install deps + copy `.env.local` |
 | **Integrate** | nothing, commits interleave on `main` | from the cockpit, say "integrate `<name>`" (the `merge-worktree` skill) |
-| **Ship** | `/push` for small, safe work; `/stage` then `/promote` for anything riskier | the same skills, run from the cockpit |
+| **Ship** | `/release` for small, safe work; `/stage` then `/promote` for anything riskier | the same skills, run from the cockpit |
 | **The rule to remember** | partition by area; stage explicit paths only | workers never merge or push; integrate only from the cockpit |
 
 Full worktree workflow and the feature-by-feature comparison: [`docs/WORKTREE-MODE.md`](./docs/WORKTREE-MODE.md). The human agreements that apply in **both** lanes are the [Collaboration model](#collaboration-model-end-to-end) below. Going deep on the tooling: [`docs/HOOKS.md`](./docs/HOOKS.md) and [`docs/SKILLS.md`](./docs/SKILLS.md).
@@ -269,7 +269,7 @@ It's a spec rather than code because the right implementation depends on your st
 
 [`docs/SIDEBAR-SPEC.md`](./docs/SIDEBAR-SPEC.md) is a high-fidelity, stack-agnostic spec for a Claude-model collapsible left nav rail: an expanded panel that collapses to an icon-only rail where **every icon holds its exact vertical position** across the toggle (the detail most implementations get subtly wrong). It specifies the pinning technique (a frozen icon column + fixed row heights + section-headers-become-hairline-dividers), the full anatomy (header, scrollable body, an optional progress stepper, footer account row), drag-to-resize, persistence, collapsed tooltips, what the rail turns into on a phone (the first four places as bottom tabs, the rest under More, from one list), and a build checklist.
 
-It also specifies the header's **version chip + release-notes** plumbing, which couples to the bundled `push` skill: a single version source, a typed `releases` data model, and a `/releases` surface the chip opens. Build those three pieces and `push` keeps them current on every ship. For admins, the same page has a second tab, **Tours**, which keeps every guided tour the [`tour`](./skills/tour/SKILL.md) skill makes; other users never see it. So the sidebar spec and the push skill interlock.
+It also specifies the header's **version chip + release-notes** plumbing, which couples to the bundled `release` skill: a single version source, a typed `releases` data model, and a `/releases` surface the chip opens. Build those three pieces and `release` keeps them current on every ship. For admins, the same page has a second tab, **Tours**, which keeps every guided tour the [`tour`](./skills/tour/SKILL.md) skill makes; other users never see it. So the sidebar spec and the release skill interlock.
 
 ## Included: spec, build-spec, and mockup (the feature loop)
 
@@ -325,7 +325,7 @@ The kit's hooks, skills, and specs are the *mechanisms*; [`memory-pack/`](./memo
 
 ## Included: the release pipeline, the staging twin, and release flags
 
-The kit's original deploy model was "a push to main deploys", which is exactly wrong once several agents and a collaborator share `main`: half-finished work goes live, so the owner hoards the push and finished work sits on one laptop. [`docs/RELEASE-PIPELINE.md`](./docs/RELEASE-PIPELINE.md) separates the three moments. **A push saves and runs CI, and deploys nothing. A tag deploys** (`-rc` to staging, a final tag to production). **A flag releases** a feature to an audience. It lays out the two roads from a change to users (straight to prod for small, safe, urgent work; stage then promote for migrations, outward writes and anything a pilot user should try) and the one rule that makes the second road honest: promote the exact commit staging served, not whatever `main` holds now. The [`stage`](./skills/stage/SKILL.md), [`promote`](./skills/promote/SKILL.md) and [`push`](./skills/push/SKILL.md) skills encode it.
+The kit's original deploy model was "a push to main deploys", which is exactly wrong once several agents and a collaborator share `main`: half-finished work goes live, so the owner hoards the push and finished work sits on one laptop. [`docs/RELEASE-PIPELINE.md`](./docs/RELEASE-PIPELINE.md) separates the three moments. **A push saves and runs CI, and deploys nothing. A tag deploys** (`-rc` to staging, a final tag to production). **A flag releases** a feature to an audience. It lays out the two roads from a change to users (straight to prod for small, safe, urgent work; stage then promote for migrations, outward writes and anything a pilot user should try) and the one rule that makes the second road honest: promote the exact commit staging served, not whatever `main` holds now. The [`stage`](./skills/stage/SKILL.md), [`promote`](./skills/promote/SKILL.md) and [`release`](./skills/release/SKILL.md) skills encode it.
 
 [`docs/STAGING-TWIN-SPEC.md`](./docs/STAGING-TWIN-SPEC.md) is what makes staging worth opening: the same build and configuration as production, every difference named on a short allowlist that a parity checker enforces, filled with a **slice** of production (the team's own accounts and what they own, everyone else reduced to locked shells), and an **egress fence** at one chokepoint so nothing on it can reach a real person. It complements the disposable environment rather than replacing it: agents fuzz the disposable copy with stubs on; humans rehearse on the twin with real-shaped data and real behavior.
 

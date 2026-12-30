@@ -104,7 +104,7 @@ Change the same page when they ask for something different, and write who approv
 | Before | This skill | After |
 |---|---|---|
 | `fix-bug`, `mockup` and `spec` settle what the change should be | shows it | `submit` puts it in the pull request |
-| | | `push` and `promote` write release notes from it |
+| | | `release` and `promote` write release notes from it |
 | | | `tour` takes its stops from it |
 
 Each of those runs `changes.mjs --still <folder> <commit>` first. **SAME** means the page can be reused.

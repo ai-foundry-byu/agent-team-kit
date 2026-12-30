@@ -67,7 +67,7 @@ const GIT_BLOCKS = [
   },
   {
     re: /\bgit\s+push\b[^|&;]*(--force\b|--force-with-lease\b|\s-f\b)/,
-    msg: "Force-push rewrites history shared with your collaborator. Never force-push `main`. (Normal pushes go through the `/push` skill, run by the human.)",
+    msg: "Force-push rewrites history shared with your collaborator. Never force-push `main`. (Normal pushes go through the `/release` skill, run by the human.)",
   },
 ];
 

@@ -74,7 +74,7 @@ This matters in **both** modes, even on stay-on-main, name every agent with `cs 
 2. **Fire workers.** New terminal per task: `wt fix-citations`, `wt rubric-copy`, … each gets an isolated worktree + session and goes to work. Name them for the task; the branch you'll merge is `worktree-<name>`.
 3. **Workers commit to their branches.** They blanket-stage and commit freely (their tree is their own; the guard relaxes). They do **not** merge or push.
 4. **Integrate from the cockpit** as each finishes: tell the cockpit Claude "integrate fix-citations" (the `merge-worktree` skill). It verifies a clean tree, merges into `main`, surfaces any conflict instead of guessing, and prunes the worktree. Disjoint work merges trivially; overlapping work becomes a conflict you resolve there.
-5. **Ship.** When the merged work is ready, `/push` from the cockpit (the one deliberate, paid act).
+5. **Ship.** When the merged work is ready, `/release` from the cockpit (the one deliberate, paid act).
 
 ## Setup deltas vs stay-on-main
 

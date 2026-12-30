@@ -25,7 +25,7 @@ A worker's name (e.g. `grading-fix`, as passed to `wt`) or its branch name, or "
 
 3. **Clean up** (after a clean merge): `git worktree prune` (clears the worktree entry once the worker's session auto-removed its directory) and `git branch -d <branch>` (safe delete, it's merged). If `-d` refuses, the branch isn't fully merged; investigate, don't `-D` force it.
 
-4. **Report, don't push.** Summarize what merged, any conflict you resolved (and how), and that it's on `main` **locally**. Do NOT push, remind the user that shipping is the separate `/push` step (the deliberate, often paid, act), run when they're ready. If you integrated several workers, note they're now batched for a single push.
+4. **Report, don't push.** Summarize what merged, any conflict you resolved (and how), and that it's on `main` **locally**. Do NOT push, remind the user that shipping is the separate `/release` step (the deliberate, often paid, act), run when they're ready. If you integrated several workers, note they're now batched for a single push.
 
 ## Guardrails
 
