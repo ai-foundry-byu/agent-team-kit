@@ -37,10 +37,10 @@ FDE, a forward deployed engineer, on client work). Bold means they usually run i
 | | or `mockup`, `spec`, `build-spec`, for a feature | P **L S** | Each task | The approved mockup and spec | `changes` |
 | 6 | `changes plan` | P **L S** | Before coding | The approved plan | `submit` |
 | 7 | `submit`, which runs `regression-check` and `changes` | P **L S** | The task is finished | The "What changed" page | the reviewer, `release`, `tour` |
-| 8 | `submit review` | P **L S** | A teammate asks. Risky parts also need P | A merged change | `stage`, `release` |
-| 9 | `stage`, then `promote` | **P** | See it privately first | Release notes, a version | `tour` |
-| | or `release` | **P** | Straight to everyone | Release notes, a version | `tour` |
-| 10 | `tour` | **P L** S | Once it is live | What each person has been shown | the next `tour` |
+| 8 | `submit review` | P **L S** | A teammate asks. Nobody approves their own. Risky parts also need P | A merged change | `release` |
+| 9 | `release` | P **L S** | Merged work is ready. A teammate approves the release too | Release notes, a version | `tour` |
+| | or `stage`, then `promote` | **P** | It changes the live database, or needs a private trial first | Release notes, a version | `tour` |
+| 10 | `tour` | P **L S** | Once it is live. Whoever released it makes it | What each person has been shown | the next `tour` |
 | 11 | The feedback button | Anyone using the app | Someone hits a problem | A bug report | `fix-bug` |
 
 At any point: `receipts`, `user-test`, `ux-critique`, `share-memory`, `userflow-map`, `merge-worktree`, `remove-flag`. In a project without pull

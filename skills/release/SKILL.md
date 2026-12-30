@@ -20,8 +20,9 @@ dependencies) or a change whose first audience could do irreversible harm
 outside the team, use road B: `/stage`, let people try it, then `/promote`,
 which releases the exact commit staging served instead of HEAD.
 
-**Who runs it:** the owner or mentor, or someone they name. Anyone else who asks to release is asking for a
-review: offer `/submit` instead.
+**Who runs it:** the owner, or on a student team anyone `HANDOFF.md` lets release, usually the whole team. **On a
+student team, follow [the team release](#on-a-student-team) below instead of the procedure.** If the work has not been
+reviewed and merged yet, offer `/submit` first.
 
 Invoking this skill counts as the explicit "push now" authorization required
 by CLAUDE.md; it does NOT carry over to later turns. It does not ask "are you
@@ -121,7 +122,30 @@ sure"; it stops only on genuine blockers (below).
    commits went out, what skipped staging (step 2), and that staging is now
    behind prod and should be re-staged before anyone uses it. If the release
    changed screens people use, end by offering [`/tour`](../tour/SKILL.md) for
-   whoever should see it. Offer only; do not make one.
+   whoever should see it. Whoever releases makes the tour, so do not leave it for someone else.
+
+## On a student team
+
+A project with a `HANDOFF.md` and pull requests releases this way. `main` is protected, so the release is itself a
+pull request, and the person releasing never approves it.
+
+1. **May they?** Read "Who releases" and "How a release goes live" in `HANDOFF.md`. If either is blank, ask the mentor.
+2. **What is going out.** Bring `main` up to date and list everything merged since the last version tag. For each pull
+   request, check that someone other than its author approved it:
+   `gh pr view <n> --json number,title,author,reviews`. If one was not approved, stop: a teammate reviews it now.
+3. **Does the mentor need to run this one?** Yes if it changes the live database or real records, or touches
+   "Do not change without asking" without their approval. Tell the student what to send them. The team holds no
+   keys to the live system.
+4. **The release pull request.** On a branch named `release-v<version>`, do steps 4 to 6 above: the notes, the version, the
+   checks. Open it as "Release v<version>", with the notes and the list from step 2 as its description. A teammate tries
+   the app as it is on `main` and approves. If nobody is around, ask the mentor.
+5. **Release it.** After it merges: `git switch main`, `git pull --ff-only`, confirm the version is the new one, then
+   `git tag v<version>`, then on its own `git push origin v<version>`. Push only that tag. Where every merge
+   already goes live, the tag is a record.
+6. **Watch and smoke,** as in step 8 above. If it fails, say so at once and tell the mentor: rolling back is theirs unless
+   `HANDOFF.md` says otherwise.
+7. **Make the tour.** Whoever released it runs [`/tour`](../tour/SKILL.md) next, while they know what changed. The release is not
+   finished until it is made. Skip it only when nobody using the app could notice a difference, and say so.
 
 ## Stop conditions
 

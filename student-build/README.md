@@ -12,7 +12,7 @@ code. Each student clones the project, opens it in their tool, and types `/start
 | Part | What it does | Can it be skipped? |
 |---|---|---|
 | **Instructions** in `AGENTS.md`; `CLAUDE.md` points to it | How this team builds | Yes. It is guidance |
-| **Skills**: `start`, `submit`, `changes`, `spec`, `build-spec`, `mockup`, `fix-bug`, `regression-check`, `user-test`, `tour`, `learn-field`, `receipts`, `share-memory`, `listen` | The way to do each common job | Yes |
+| **Skills**: `start`, `submit`, `changes`, `spec`, `build-spec`, `mockup`, `fix-bug`, `regression-check`, `release`, `user-test`, `tour`, `learn-field`, `receipts`, `share-memory`, `listen` | The way to do each common job | Yes |
 | **Lessons** in `.claude/team-memory/` | Fourteen short ones, and the team adds its own | Yes |
 | **The guard**, before an agent runs a command | Stops commits and pushes to `main`, force pushes, skipped checks, and lost work | Yes, in a tool with no hooks |
 | **Checks before a push** | The project's tests, and a search for keys | Yes, on purpose |
@@ -20,7 +20,9 @@ code. Each student clones the project, opens it in their tool, and types `/start
 
 The last line is the one to rely on. The others make it rare that anything gets that far.
 
-There is no skill here that releases to real users. The mentor does that, or names someone.
+**The team releases its own work.** Nobody approves their own change, the team lead included, and a release is a pull request a
+teammate approves too. Whoever releases makes the tour. A release that changes the live database or real
+records goes to the mentor. To keep releases with the mentor, write "mentor only" beside "Who releases" in `HANDOFF.md`.
 
 ## Which tools it works in
 
@@ -46,8 +48,8 @@ node student-build/install.mjs /path/to/project --only
 node student-build/install.mjs /path/to/project --check
 ```
 
-The first adds the pack. `--only` also removes the kit's other skills, such as `release`, which releases to
-production, and the parts made for one person running many agents. The second lists what is still blank. It never commits and never touches the app's code. Running
+The first adds the pack. `--only` also removes the kit's other skills, such as `stage` and `promote`, which
+need keys to the live system, and the parts made for one person running many agents. The second lists what is still blank. It never commits and never touches the app's code. Running
 it again updates what nobody has edited, and lists what it kept.
 
 On the mentor's own computer, `git config student-build.role mentor` lets them push to `main`.
