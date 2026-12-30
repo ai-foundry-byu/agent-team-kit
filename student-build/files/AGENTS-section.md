@@ -40,8 +40,11 @@ straight to `main`, this section wins.
 - Proof goes in `receipts/`. When you research, test or decide something the project will rely on, save it with
   the `receipts` skill and cite its number. Mark anything else as a guess.
 - Synthetic data only, on your own computer and in every test. Never real client data.
-- No password, key or token in the code, the chat, a screenshot or a commit. They live in `.env`, which git
-  ignores.
+- No password, key or token in the code, the chat, a screenshot or a commit. They live in `.env.local`, which git
+  ignores. When the code needs a new one, add its name, with no value, to `.env.example` in the same pull request, and
+  say so in the pull request, so teammates know to get it. Hand keys over in person with `node scripts/keys.mjs share`. A name starting with `LIVE_` reaches the live system: never use one in the app.
+- Use a service's command line tool first (`gh`, `npx supabase`, `vercel`), signed in as the student. It works in every
+  coding tool, and a script can repeat it. Connectors (Gmail, Calendar, Drive) are optional, and no step may depend on one.
 - Follow the `database` skill for anything that touches a table, a permission or stored records. The database on your
   computer is yours to break and rebuild. Every change is a file in the same pull request. The live one changes only in
   a release.

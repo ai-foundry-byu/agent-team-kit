@@ -2,7 +2,11 @@
 /**
  * Is this computer ready to work on this app? Turns on the project's git
  * checks, reports the rest, and changes nothing else. Prints one line each:
- * ok, FIX (with what to do), or note.
+ * ok, FIX (needed to build on this app, with what to do), or note (needed only for some skills).
+ *
+ * Keys: one .env.local per computer. .env.example lists the names, and grows with the app. A name that
+ * starts with LIVE_ reaches the live system: the app never reads it, and only people the mentor
+ * gave one to have a value. keys.mjs hands the file to a teammate.
  */
 import { readFileSync, existsSync, readdirSync } from "node:fs";
 import { execFileSync, spawnSync } from "node:child_process";
@@ -17,6 +21,7 @@ const out = (cmd, ...a) => {
     return "";
   }
 };
+const mentor = out("git", "config", "--get", "student-build.role") === "mentor";
 let fixes = 0;
 const ok = (m) => console.log("ok    " + m);
 const note = (m) => console.log("note  " + m);
@@ -45,13 +50,38 @@ const names = (f) => [...readFileSync(f, "utf8").matchAll(/^\s*(?:export\s+)?([A
 const example = [".env.example", ".env.sample"].find((f) => existsSync(f));
 if (example) {
   const mine = [".env", ".env.local"].filter((f) => existsSync(f)).flatMap(names);
-  const missing = names(example).filter((n) => !mine.includes(n));
-  missing.length ? fix(`Your .env is missing: ${missing.join(", ")}. HANDOFF.md says who to ask.`) : ok("every setting in " + example + " has a value here");
+  const missing = names(example).filter((n) => !mine.includes(n) && (mentor || !n.startsWith("LIVE_")));
+  missing.length ? fix(`Your .env.local is missing: ${missing.join(", ")}. Ask a teammate to run: node scripts/keys.mjs share`) : ok("every setting in " + example + " has a value here");
+}
+// A setting the code reads that nobody listed breaks the app for the next person.
+const listed = example ? names(example) : [];
+const used = new Set([...out("git", "grep", "-hoE", "(process\\.env\\.|import\\.meta\\.env\\.)[A-Z][A-Z0-9_]+", "--", "*.js", "*.jsx", "*.ts", "*.tsx", "*.mjs", "*.mts", "*.cjs", "*.vue", "*.svelte", ":!scripts/hooks", ":!.claude", ":!.agents").matchAll(/env\.([A-Z][A-Z0-9_]+)/g)].map((m) => m[1]));
+const unlisted = [...used].filter((n) => !listed.includes(n) && !/^(NODE_ENV|CI|PORT|HOME|PATH|TMPDIR|DEBUG|DEV|PROD|MODE|SSR|BASE_URL|VERCEL\w*|NEXT_RUNTIME|GITHUB_\w+)$/.test(n));
+if (unlisted.length) note(`the code reads ${unlisted.slice(0, 8).join(", ")}${unlisted.length > 8 ? ` and ${unlisted.length - 8} more` : ""}, but .env.example does not list ${unlisted.length > 1 ? "them" : "it"}. Add the name, with no value.`);
+for (const f of [".env", ".env.local"].filter((f) => existsSync(f))) {
+  for (const m of readFileSync(f, "utf8").matchAll(/^\s*(?:export\s+)?([A-Z][A-Z0-9_]*)\s*=\s*["']?[a-z][\w+.-]*:\/\/(?:[^@/\s]*@)?(\[[^\]]+\]|[^:/?\s"']+)/gim))
+    if (/DATABASE|SUPABASE|POSTGRES|MYSQL|MONGO|(^|_)DB(_|$)/.test(m[1]) && !m[1].startsWith("LIVE_") && !/^(localhost|127(\.\d+){3}|\[::1\]|0\.0\.0\.0|host\.docker\.internal)$/i.test(m[2]))
+      note(`${m[1]} in ${f} points at ${m[2]}, not at this computer, so the app here uses that database. If it is the live one, name it LIVE_${m[1]} and give ${m[1]} the local address.`);
+  if (spawnSync("git", ["check-ignore", "-q", f]).status !== 0) fix(`${f} is not ignored by git, so its keys could be committed. Add it to .gitignore.`);
 }
 if (Object.keys({ ...pkg.dependencies, ...pkg.devDependencies }).length && !existsSync("node_modules")) {
   const c = existsSync("checks.json") ? JSON.parse(readFileSync("checks.json", "utf8")) : {};
   fix(`Packages are not installed. Type: ${c.install || "npm install"}`);
 }
+// Tools that only some skills need.
+const all = { ...pkg.dependencies, ...pkg.devDependencies }, mac = process.platform === "darwin", win = process.platform === "win32";
+if (existsSync("database.json") && /supabase|docker/.test(readFileSync("database.json", "utf8"))) {
+  if (!out("docker", "--version")) fix("Docker is missing. The local database runs in it: https://www.docker.com/products/docker-desktop");
+  else spawnSync("docker", ["info"], { stdio: "ignore", timeout: 15000 }).status === 0 ? ok("Docker is running, for the local database") : fix("Docker is installed but not running. Open it, and wait until it says it is ready.");
+}
+if (all.playwright || all["@playwright/test"]) {
+  const where = existsSync("node_modules") && out("node", "-e", "for(const n of ['playwright','@playwright/test'])try{console.log(require(n).chromium.executablePath());break}catch{}");
+  if (where) existsSync(where) ? ok("Playwright has its browser") : note("Playwright has no browser yet. /user-test, /tour and /receipts need it: npx playwright install chromium");
+} else note("Playwright is not in this project. /user-test, /tour and /receipts need it: npm i -D playwright, then npx playwright install chromium");
+out("ffmpeg", "-version") ? ok("ffmpeg, for tour videos") : note(`ffmpeg is missing. The /tour video needs it: ${mac ? "brew install ffmpeg" : win ? "winget install Gyan.FFmpeg" : "sudo apt install ffmpeg"}`);
+if (mac && !out("python3", "--version")) note("Python is missing. /listen needs it: xcode-select --install");
+if (existsSync(".vercel") || existsSync("vercel.json")) out("vercel", "--version") ? ok("Vercel command line tool, for whoever releases") : note("The Vercel command line tool is missing. Only whoever releases needs it: npm i -g vercel");
+
 for (const s of existsSync(".agents/skills") ? readdirSync(".agents/skills") : []) {
   const [a, b] = [`.agents/skills/${s}/SKILL.md`, `.claude/skills/${s}/SKILL.md`];
   if (existsSync(a) && (!existsSync(b) || readFileSync(a, "utf8") !== readFileSync(b, "utf8")))

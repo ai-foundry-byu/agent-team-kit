@@ -31,6 +31,7 @@ both, explain what each side wanted and let the student decide.
   the difference from `main` and ask for mistakes: wrong results, lost data, missing cases, the wrong person seeing
   something. Confirm each one before fixing it. If the change touches sign-in, permissions, payments or anything
   from outside, run `/security-review` too, or ask the fresh agent that question.
+- If the code reads a new setting, its name is in `.env.example`. `node scripts/doctor.mjs` lists any that are not.
 - If the change touches a table, a permission or stored records, run the checks in the `database` skill.
 - If the change touches code other features use, follow the `regression-check` skill.
 - Open the app and use it as the person it is for, including once with something wrong: an empty form, a slow
