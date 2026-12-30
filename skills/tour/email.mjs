@@ -11,7 +11,7 @@
 //   "more": ["smaller things to look at"], "also": ["changes they will not see"], "ask": "The one question.",
 //   "signoff": "Thanks,\nScott"
 // }
-// For a sprint review, also: "goal", "missed": [], "decide": [] (in place of ask), and on each stop
+// For a sprint demo, also: "goal", "missed": [], "decide": [] (in place of ask), and on each stop
 // "minutes", "who" and "ask".
 // Leave shots out when the screen looks the same. width: about 560 for a laptop screen, 260 for a phone.
 import { readFileSync, statSync, writeFileSync } from 'node:fs'
@@ -23,7 +23,7 @@ const d = JSON.parse(readFileSync(from, 'utf8')), here = dirname(resolve(from)),
 const e = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`)
 const fail = m => { console.error(m); process.exit(1) }
 for (const k of ['subject', 'greeting', 'intro', 'minutes']) if (!d[k]) fail(`tour.json needs "${k}"`)
-if (!d.ask && !d.decide?.length) fail('tour.json needs "ask", or "decide" for a sprint review')
+if (!d.ask && !d.decide?.length) fail('tour.json needs "ask", or "decide" for a sprint demo')
 if (!stops.length) fail('A tour needs at least one stop')
 for (const s of stops) {
   if (!s.title || !s.do?.length || !s.expect) fail(`This stop needs title, do and expect: ${s.title}`)
