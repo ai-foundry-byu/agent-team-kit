@@ -20,3 +20,15 @@ jobs:
         with:
           node-version: 22
       - run: node --test tests/harness.test.mjs
+      # The line a student pastes, up to the sign-ins.
+      - if: runner.os == 'macOS'
+        run: HARNESS_RAW="file://$PWD" HARNESS_STOP=tools bash start.sh owner/repo
+      - if: runner.os == 'Windows'
+        shell: powershell
+        env:
+          HARNESS_STOP: tools
+        run: |
+          $env:HARNESS_RAW = "$PWD"
+          & ([scriptblock]::Create((Get-Content -Raw ./start.ps1))) owner/repo
+          $env:Path = "$env:USERPROFILE\.local\bin;$env:Path"
+          foundry ls

@@ -56,7 +56,7 @@ const LOCAL = /^(localhost|127(\.\d+){3}|\[?::1\]?|0\.0\.0\.0|host\.docker\.inte
 const setting = (name) => {
   if (process.env[name]) return process.env[name];
   const top = git("rev-parse", "--show-toplevel") || ".";
-  for (const f of [".env.local", ".env", ".env.localdb.local"]) {
+  for (const f of [".env.local", ".env"]) {
     const p2 = join(top, f), m = existsSync(p2) && new RegExp(`^\\s*(?:export\\s+)?${name}\\s*=\\s*["']?([^"'\\n]+)`, "m").exec(readFileSync(p2, "utf8"));
     if (m) return m[1];
   }

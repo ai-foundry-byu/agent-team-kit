@@ -7,7 +7,7 @@
 | You want to | Go to | Command |
 |---|---|---|
 | **Start an app,** and get to a first version in a day or two | [`initial-build/`](./initial-build/README.md) and [the method](./docs/CALL-TO-PROTOTYPE.md) | `/initial-build` |
-| **Hand an app to a team** of students or new developers | [`student-build/`](./student-build/README.md) | `/handoff`, then they type `/onboard` |
+| **Hand an app to a team** of students or new developers | [`student-build/`](./student-build/README.md) | `/handoff`, then they paste [one line](./student-build/README.md) |
 | **Add the kit to an app you already have** | [New app or existing app](./docs/NEW-OR-EXISTING.md), then [`ADOPT.md`](./docs/ADOPT.md) | `install.sh` |
 | **Add one feature** (feedback, demo mode, View as, release notes) | The build specs in [`docs/`](#whats-in-here-repository-map) | "Build this from the spec" |
 | **Run many agents at once** without collisions | [Two ways to run it](#two-ways-to-run-it-pick-one) | `cs`, `wt`, `cockpit` |

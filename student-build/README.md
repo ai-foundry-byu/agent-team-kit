@@ -5,15 +5,23 @@ build on it well. It is the second of two packs. The first, [`initial-build/`](.
 the mentor makes the app they start from.
 
 **Students do not install it.** The mentor puts it in the project before the handoff, so it arrives with the
-code. Each student sets up the `foundry` command once, on Mac or Windows:
+code. Each student accepts two invitations (the Claude Team and the GitHub
+repository) and pastes one line, once. It works from any folder, on a computer with nothing installed.
+
+On a Mac, in Terminal:
 
 ```
-npx github:ai-foundry-byu/agent-team-kit setup
-foundry login
-foundry add <owner/repo>
+bash -c "$(curl -fsSL https://raw.githubusercontent.com/ai-foundry-byu/agent-team-kit/main/start.sh)" -- <owner/repo>
 ```
 
-Then they type `/onboard`.
+On Windows, in PowerShell:
+
+```
+& ([scriptblock]::Create((irm https://raw.githubusercontent.com/ai-foundry-byu/agent-team-kit/main/start.ps1))) <owner/repo>
+```
+
+It installs what is missing, signs them in, downloads the project and opens it in Claude Code, where `/onboard` starts by itself. If it is
+interrupted, the same line, or `foundry`, goes on from there.
 
 ## The `foundry` command
 

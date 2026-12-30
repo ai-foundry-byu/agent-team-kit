@@ -8,40 +8,37 @@ description: Get a student ready to build on this app. Works out their computer 
 The student may be new to git, to this app, or to both. Do the work, explain each step in a sentence, and
 ask only what you cannot find out. Never ask them to paste a password or key into the chat.
 
-If they have done this before on this computer, do steps 1 and 2 and stop.
+**Do everything you can yourself.** Stop only for what needs their hands: a sign-in, a laptop password, an installer window, or the
+keys from their mentor. Each time, say exactly what to click, wait, and then check that it worked. Never say a step is done because they said so.
 
-## 1. Check the account, then the computer
+**It can be stopped at any point.** Every step below checks first and skips what is already done, so start from the top each time.
+If they have finished before on this computer, do steps 1 and 2 and stop.
 
-**Client work always uses the Foundry's Claude account,** which the mentor manages, and its own Chrome profile. Personal and
-school work stays on the student's own. Run `node scripts/foundry.mjs check`. If it does not say `ok`, or this session was not
-started by typing `foundry`, set that up first, in a terminal:
+## 1. Get the computer ready
 
-1. `node scripts/foundry.mjs setup`, then open a new terminal window.
-2. `foundry login`. It opens a separate Chrome profile and walks them through signing in there and adding the Claude extension.
-   They do the signing in. If they have no invitation to the Team, the mentor sends one.
-3. In the new Chrome window, name the profile "Foundry" and pick a color that looks different from their own.
-4. `foundry add <owner/repo>` for this project. From now on it lives in `~/foundry`, and typing `foundry` opens it. If they had already
-   cloned it somewhere else, check that copy for unsaved work, then stop using it.
-5. Close this session, and type `/onboard` in the one that opened.
+They should be here because they typed `foundry`. Run `node scripts/foundry.mjs check`. If it does not say `ok`, stop: have them close
+this and paste the line their mentor sent, which signs them in to the Foundry's Claude account. **Client work never happens on a personal
+one.** The rule in one line: everything in `~/foundry` uses the Foundry account, and nothing else does.
 
-Tell them the rule in one line: everything in `~/foundry` uses the Foundry account, and nothing else does. In that Chrome profile,
-also sign in to GitHub and the app's other services. `foundry chrome <address>` opens a page there.
+Then, in order:
 
-Run `node scripts/doctor.mjs`. If `node` is not found, help them install the current LTS from nodejs.org,
-have them restart their tool, and run it again.
+1. **`node scripts/doctor.mjs`.** `FIX` lines come first: the app cannot run without them. `note` lines are for some skills. Show one short list
+   of what is missing and what each is for, ask once, and install it all. Docker Desktop has its own installer: open its page, tell them which
+   file, and wait until `docker info` answers. On Windows it may ask to restart. Say that typing `foundry` afterward comes back here.
+2. **Keys.** The team shares one set. If the doctor says some are missing, tell them: "Ask your mentor or a teammate for the keys. They run
+   `node scripts/keys.mjs share` and AirDrop you the file, or hand it over on a USB stick. Put it in Downloads." Run
+   `node scripts/keys.mjs take --wait`, which picks it up when it arrives. Never by chat, Slack, email or GitHub. While waiting, do step 3 of the
+   next part, "Teach them what they inherited". If nobody can send them today, go on with whatever runs without them, and say what does not.
+3. **Install the packages,** with the command in `checks.json`.
+4. **Start the app** with `npm run dev` in the background. If it has a database, that starts the local one, fills it and writes its settings.
+   The first time takes a few minutes. Say so.
+5. **See it work.** Open it with `node scripts/foundry.mjs chrome <address>`, sign in as the demo person in `HANDOFF.md`, and finish the main job once.
+6. **`node scripts/foundry.mjs done --url <address>`.** It checks the computer again and that the app answers. Only its `ok` means ready. Until then,
+   typing `foundry` brings them back here.
 
-**`FIX` lines** come first: the app cannot be built without them. **`note` lines** are for some skills only. Show the student one
-list of what is missing and what each thing is for, and ask once before installing. Then install what you can, one at a time.
+**In the Foundry Chrome profile,** have them name it "Foundry", pick a color unlike their own, and sign in to GitHub there.
 
-Leave these to the student, because they involve signing in, a password or a secret: Docker Desktop's installer, `gh auth
-login`, and getting the keys.
-
-**Keys:** the team shares one set. A teammate or the mentor runs `node scripts/keys.mjs share` and AirDrops the file, or hands it over
-on a USB stick for Windows. Then run `node scripts/keys.mjs take` here: it puts the keys in `.env.local` and deletes the file. Never by
-chat, Slack, email or GitHub. If the app has a
-database, the `database` skill then makes a local one and writes `.env.localdb.local`. Run the doctor again until it says Ready.
-
-**After pulling new work,** run it again if the app stops working: a teammate may have added a key.
+**When something fails twice,** stop trying variations. Say what failed, in one line they can send their mentor, and do the next thing that does not need it.
 
 ## 2. Check the tool
 
@@ -68,7 +65,7 @@ then have them do the click-through below with `/listen solo` on, saying what th
 Their remarks make good first tasks. Anywhere else, show them how to save a transcript from the team's
 meeting tool. If setup takes more than ten minutes, make it a task and go on.
 
-Start the app and have **them** click through "See it in ten minutes". Then ask three questions, one at a
+With the app running, have **them** click through "See it in ten minutes". Then ask three questions, one at a
 time, and explain what they miss:
 
 1. Who is this for, and what were they doing before it existed?

@@ -36,31 +36,39 @@ at any moment without asking. The **live** one holds what people entered, and ch
 Run `node $DB where`. It prints the address behind each setting, and never a password. **If one says REMOTE and no
 local one replaces it, stop and say so.** An app on `localhost` can still be using the live database.
 
+## How local and live relate
+
+Both follow one list of change files, kept in git. The list run in order builds the structure from nothing. A change runs on
+the local database while it is being built, and on the live one at a release. **The structure ends up the same in both. The records
+never do:** local has synthetic data, live has real data, and nothing copies between them.
+
+**One `.env.local` holds everything.** The app's own names (`DATABASE_URL`) are the hosted database, for whoever has them. The same
+names with `LOCAL_` in front (`LOCAL_DATABASE_URL`) are this computer's. Nothing in the code is renamed.
+
 ## Setup
 
-1. **Docker.** Docker Desktop on Windows; Docker Desktop, OrbStack or Colima on a Mac. All of Supabase wants about 7 GB
-   of memory, so stop the apps you are not using (`npx supabase stop` in each one keeps its data).
-2. **Start it.** `npx supabase init` if there is no `supabase/` folder, then `npx supabase start`. If another app already
-   uses the ports, give this one its own numbers and `project_id` in `supabase/config.toml`.
-3. **Point the app at it.** Leave `.env.local` as it is: every key, with the hosted database. Put the database settings that
-   `start` prints in a second file, `.env.localdb.local`, **under the same names** (`DATABASE_URL`, the Supabase address and its two
-   keys). Nothing in the code is renamed. Then make local the default in `package.json`, keeping the
-   app's own start command (`next dev` here):
+1. **Docker.** Docker Desktop on Windows; Docker Desktop, OrbStack or Colima on a Mac.
+2. **`npx supabase init`** if there is no `supabase/` folder. If another app already uses the ports, give this one its own numbers
+   and `project_id` in `supabase/config.toml`. For another database, write its own start command in step 4.
+3. **`.env.example`** lists the database names the app reads, with no values.
+4. **`node $DB init`** writes `database.json`. Read each command. It leaves out the parts of Supabase the app does not seem to use,
+   because all of it wants about 7 GB of memory. If something is missing later, take its name out of `start`. For a database it does
+   not know, fill in the same commands for that tool.
+5. **Make local the default** in `package.json`, keeping the app's own start command (`next dev` here):
 
    ```json
    "dev": "node .claude/skills/database/db.mjs run next dev",
    "dev:live": "next dev"
    ```
 
-   `run` lays the second file over the first for one command, and stops if there is no second file. So `npm run dev` can only
-   be local, and the hosted database has to be asked for by name. Start seeds, tests and one-off scripts through `run` too. If the
-   project already picks its database another way, keep that way, as long as local is the default.
-4. **`node $DB init`** writes `database.json`. Read each command. For a database it does not know, fill in the same
-   commands for that tool.
-5. **Synthetic data.** An ordinary week, the odd cases, and **two organizations**, so a leak between them can be seen.
-   The same result every time.
-6. **`node $DB rebuild`** makes the database from nothing and runs its tests. When that works, the setup is done.
-7. **Checks.** Add `node .claude/skills/database/db.mjs check` to `run` in `checks.json`, and the same with `rebuild` to
+   `run` does everything a teammate would otherwise have to remember. It starts the database if it is off, writes the `LOCAL_` lines into
+   `.env.local`, and adds any change that arrived with new code. If the change files differ from what the database was built from, it builds
+   it again. Then it runs the command with the local settings in place, and stops if any address is not on this computer. Start tests, seeds
+   and one-off scripts through it too. If the project already picks its database another way, keep that way, as long as local is the default.
+6. **Synthetic data** in `supabase/seed.sql`. An ordinary week, the odd cases, and **two organizations**, so a leak between them can be
+   seen. The same result every time.
+7. **`node $DB rebuild`** makes the database from nothing and runs its tests. When that works, the setup is done.
+8. **Checks.** Add `node .claude/skills/database/db.mjs check` to `run` in `checks.json`, and the same with `rebuild` to
    `ci`, so GitHub rebuilds the database on every pull request. Leave off `rebuild` if the app has no local database.
 
 **An app that already has a live database and no change files:** its owner runs `npx supabase db pull` once, which
@@ -103,11 +111,13 @@ Adding a table, or a column that may be empty, is safe in one release. That cove
 
 **The person releasing** (never a student, unless `HANDOFF.md` says so):
 
-1. Runs `preview` from `database.json`, and compares the list with what was reviewed. A file nobody expected is a stop.
-2. Checks that there is a backup from today. Supabase's paid plans make one daily; on a free one, export it first
+1. Runs `node $DB live`. It compares the live structure with the change files the live database has run. If someone changed it by
+   hand, it names the difference and stops. Write that difference as a change file first.
+2. Runs `preview` from `database.json`, and compares the list with what was reviewed. A file nobody expected is a stop.
+3. Checks that there is a backup from today. Supabase's paid plans make one daily; on a free one, export it first
    (`npx supabase db dump`, once for the tables and once with `--data-only`), to somewhere private.
-3. Runs `apply`, **before** the new app goes live.
-4. Opens the live app and uses what changed.
+4. Runs `apply`, **before** the new app goes live.
+5. Opens the live app and uses what changed.
 
 A change file that touches real records also needs its Data diff approved first, however small. The
 [`changes`](../changes/SKILL.md) skill makes it.

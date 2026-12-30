@@ -114,16 +114,23 @@ merge; do not merge it or invite anyone yourself.
 Then give the user:
 
 1. What the team gets, in three lines, and what is still "not yet".
-2. The message to send them, ready to paste: the four things to type, who to ask, and the first task.
+2. The message to send them, ready to paste: which two invitations to accept (the Claude Team and the GitHub
+   repository), the line for their computer with this project's name in it, who to ask, and the first task.
+
+   On a Mac, in Terminal:
 
    ```
-   npx github:ai-foundry-byu/agent-team-kit setup
-   foundry login
-   foundry add <owner/repo>
-   /onboard
+   bash -c "$(curl -fsSL https://raw.githubusercontent.com/ai-foundry-byu/agent-team-kit/main/start.sh)" -- <owner/repo>
    ```
 
-   The mentor first invites each student to the Claude Team plan, and to the repository. Client work happens only on that account.
+   On Windows, in PowerShell:
+
+   ```
+   & ([scriptblock]::Create((irm https://raw.githubusercontent.com/ai-foundry-byu/agent-team-kit/main/start.ps1))) <owner/repo>
+   ```
+
+   It installs what is missing, signs them in, downloads the project and opens it, and `/onboard` starts by itself. After that they type
+   `foundry`. The mentor sends both invitations first, and brings the keys: `node scripts/keys.mjs share`.
 3. An agenda for a half-hour walkthrough. The students drive.
 
 A handoff is finished when each student's practice change is merged, not when the message is sent. Offer to
