@@ -122,7 +122,7 @@ sure"; it stops only on genuine blockers (below).
    commits went out, what skipped staging (step 2), and that staging is now
    behind prod and should be re-staged before anyone uses it. If the release
    changed screens people use, end by offering [`/tour`](../tour/SKILL.md) for
-   whoever should see it. Whoever releases makes the tour, so do not leave it for someone else.
+   whoever should see it. Offer only; one tour can cover several releases.
 
 ## On a student team
 
@@ -144,8 +144,9 @@ pull request, and the person releasing never approves it.
    already goes live, the tag is a record.
 6. **Watch and smoke,** as in step 8 above. If it fails, say so at once and tell the mentor: rolling back is theirs unless
    `HANDOFF.md` says otherwise.
-7. **Make the tour.** Whoever released it runs [`/tour`](../tour/SKILL.md) next, while they know what changed. The release is not
-   finished until it is made. Skip it only when nobody using the app could notice a difference, and say so.
+7. **Is the weekly tour due?** `HANDOFF.md` says which day. One [`/tour`](../tour/SKILL.md) a week covers every release since the last
+   one, and whoever made the week's last release makes it. If more releases are coming before then, say when it is due and
+   stop here. For something the client is waiting for, offer one now.
 
 ## Stop conditions
 

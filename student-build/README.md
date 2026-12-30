@@ -21,7 +21,7 @@ code. Each student clones the project, opens it in their tool, and types `/start
 The last line is the one to rely on. The others make it rare that anything gets that far.
 
 **The team releases its own work.** Nobody approves their own change, the team lead included, and a release is a pull request a
-teammate approves too. Whoever releases makes the tour. A release that changes the live database or real
+teammate approves too. Once a week, whoever made the last release makes a tour of everything new. A release that changes the live database or real
 records goes to the mentor. To keep releases with the mentor, write "mentor only" beside "Who releases" in `HANDOFF.md`.
 
 ## Which tools it works in

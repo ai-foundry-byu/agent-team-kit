@@ -59,7 +59,7 @@ what is in their head: what the client was promised, whether client calls may be
 anything the client's terms keep private from the team,** and tell the user what you left out.
 
 **Who releases:** the team, unless the user says otherwise. Each change and each release needs a teammate's approval, and
-whoever releases makes the tour. A release that changes the live database or real records stays with the mentor.
+whoever made the week's last release makes the weekly tour. Ask which day it goes out and who receives it. A release that changes the live database or real records stays with the mentor.
 
 "Yours now" holds one tiny practice change per student, for `/start`, and then three to five tasks, smallest
 first. The first can be finished in a day and seen on the screen. Give each one a line on what done looks like. If the project uses a task board, put them there and
