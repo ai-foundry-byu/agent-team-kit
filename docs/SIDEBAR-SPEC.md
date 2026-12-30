@@ -4,6 +4,8 @@ A stack-agnostic specification for a **collapsible left navigation rail** in the
 
 **Adding this to an existing app?** People have habits. Move things once, behind a flag, and keep old links working. See [`NEW-OR-EXISTING.md`](./NEW-OR-EXISTING.md).
 
+The rail is for computers. [On a phone](#on-a-phone-the-rail-becomes-tabs) the same list becomes bottom tabs and a More sheet.
+
 Like the [feedback-loop spec](./FEEDBACK-LOOP-SPEC.md), this is a spec, not code, so a coding agent can build it in any stack (SvelteKit, Next/React, Remix, anything). It is grounded in a real, shipped implementation. It also specifies the **version chip + release-notes** plumbing in the header, which couples directly to the bundled [`release`](../skills/release/SKILL.md) skill (covered in section 8).
 
 ---
@@ -116,6 +118,7 @@ Every nav row keeps its icon at the exact same vertical pixel position whether e
 
 - **Wordmark** (full brand text) when the panel is wide enough (≥ ~240px); a compact **lettermark** when narrower; nothing in the rail except the toggle.
 - **Version chip**, a small rounded pill immediately right of the wordmark showing `v{version}`, linking to the release-notes surface (section 8). Hidden when the wordmark is hidden.
+- **What's-new dot**, on the chip when a release has notes this person has not opened. A first visit starts with nothing marked new, because everything is.
 - **Collapse toggle**, a split-pane glyph. Right-aligned in the panel header; fills the header in the rail. Bound to a keyboard shortcut (e.g. `Cmd/Ctrl + \`).
 
 **The "Viewing as" bar sits above the rail**, not in it. While an admin is viewing as someone, a bar spans the full width of the app ([`IMPERSONATION-SPEC.md`](./IMPERSONATION-SPEC.md), R34), and the rail starts below it: offset the fixed rail by the shell's `--impersonation-bar` height. The rail itself shows only what the impersonated person would see.
@@ -127,7 +130,7 @@ The body scrolls independently between the fixed header and footer (hide the scr
 - **Item row:** icon (in the frozen column) + label + optional trailing affordance, with an active state (tinted background + medium-weight tinted text + `aria-current="page"`).
 - **Trailing affordances:**
   - **Switcher caret** (an up/down chevron) on items that represent a *selection* (the active class, assignment, rubric). Clicking opens a popover to switch or create. Shown only when expanded.
-  - **Count badge** (e.g. "1 of 2") on items with a position within a set. Shown only when expanded.
+  - **Count badge** (e.g. "1 of 2") on items with a position within a set. Shown only when expanded. When the count means work is waiting, leave a dot on the icon in the rail.
   - **Section collapse chevron** on optional groups (e.g. a "TOOLS" group that the user can fold).
 
 ### The optional stepper
@@ -170,7 +173,7 @@ type NavSection = {
   stepper?: boolean;          // render items as a progress stepper with status nodes
 };
 
-type SidebarModel = {
+type SidebarModel = {                 // sections[] in order of use: the first four items are the phone's tabs
   brand: { wordmark: IconRef; lettermark: IconRef; homeHref: string };
   sections: NavSection[];
   footer: { avatar: string | null; name: string; menu: NavItem[] };
@@ -192,13 +195,86 @@ Active state is best **derived from the current route** rather than stored, so n
 
 ---
 
-## Responsive / mobile
+## On a phone: the rail becomes tabs
 
-Below the `md` breakpoint (~768px), switch from *narrowing* to an **off-canvas drawer**:
+The rail is a computer pattern. A phone gets the same places in the same order, in a form a thumb can reach: **the first four places become a tab bar along the bottom, and everything else goes behind a fifth tab named More.**
 
-- The sidebar is a fixed-width panel (~240px) that slides in/out via `translate-x` (`-translate-x-full` when closed), rather than resizing.
-- A separate **hamburger button** (top-left, above content) opens it; a dark **backdrop** overlay closes it on tap. (The collapse toggle is a desktop control; the hamburger is the mobile one.)
-- The main content gets a left margin equal to the sidebar width on desktop, and **no** margin on mobile (the drawer floats over content). Add top padding on mobile to clear the hamburger.
+There is no hamburger and no slide-in drawer in the usual case. More is the hamburger, moved to the bottom, given a name, and left with only the places people open less often.
+
+```
+Computer                             Phone
++----------------------+             +----------------------+
+| Wordmark  v0.5.0 [▣] |             | Activities     Maren |   page name, who you are
++----------------------+             +----------------------+
+| (◇) Activities       |  tab 1      |                      |
+| (◇) Age groups     3 |  tab 2      |   the page           |
+| (◇) Requests      12 |  tab 3      |                      |
+| (◇) Alerts           |  tab 4      |                      |
+|                      |             +----------------------+
+| Camp life            |  heading    | (◇) (◇) (◇) (◇)  ☰•  |
+| (◇) Find a guest     |  in More    | Act Age Req Alrt More|
+| (◇) Tournaments      |  in More    +----------------------+
+| Office               |  heading
+| (◇) Report           |  in More    More opens a sheet with the same
++----------------------+             headings, then This app: Improve this
+| (◇) Improve this app |  in More    app, What's new. Then the account.
+| (av) Maren           |  in More
++----------------------+
+```
+
+### Where each part goes
+
+| On the rail | On a phone |
+|---|---|
+| First four places a person can open | Tabs 1 to 4, icon with its name under it |
+| Every other place, with its section heading | Rows in More, under the same heading |
+| Wordmark | Nothing on an inner page. The header shows the page name |
+| Version chip | A "What's new" row in More, with the version |
+| Improve this app (the [feedback loop](./FEEDBACK-LOOP-SPEC.md)) | A row in More |
+| Account row in the footer | The end of More, or an avatar at the top right that opens the same sheet |
+| Count on a row | The same count on the tab. If the row is inside More, a dot on More and the count on the row |
+| Unread dot on the version chip | A dot on More and on the row |
+| Fold button, drag edge, tooltips, `Cmd/Ctrl + \` | Nothing |
+| Switcher caret on a row | A select or a sheet at the top of that page |
+
+### The rules
+
+1. **One list.** The rail, the tabs and More read the same `NavSection[]`. The tabs are the first four items; More is the rest. Nobody keeps a second list, so a new page cannot be missing from one of them.
+2. **Order the list by use.** Put what people open every day first, because that order decides the tabs. A page someone needs in an emergency earns a tab or a button on the first screen.
+3. **Filter by role first, then count to four.** Someone who can open eleven pages gets four tabs and More. Someone who can open two gets both, and More. A tab never appears disabled.
+4. **With one place, drop the bar.** A person who has a single screen gets a menu button at the top right that opens the same More sheet.
+5. **Tabs are places.** An action (new, scan, improve this app) is a button on a page or a row in More, never a tab.
+6. **Names stay visible under the icons**, one or two short words. If a name does not fit at 320px, shorten it in the list so both forms change.
+7. **One breakpoint, in one place.** The rail and the tabs switch at the same width, from the same constant, and only one of them is mounted. A shipped app hid its tabs at 640px and showed its sidebar at 768px, so in between there was no menu at all.
+8. **Publish the sizes.** Set `--rail-w` and `--tabs-h` on the root (0 when that form is absent). Page padding, toasts, docked panels and sticky footers read them instead of guessing.
+9. **Respect the phone's edges.** The bar adds `env(safe-area-inset-bottom)` under its row and the header adds `env(safe-area-inset-top)`. Targets are at least 44px. The bar stays put while the page scrolls, and a sheet covers it.
+
+### Between a phone and a computer
+
+- **900px and up gets the rail**, folded or open. Lower the number only if the page still works beside a 240px panel.
+- **Under about 1180px** the panel can crowd a page with a table and a details column. Start folded there, and remember that width separately, so a menu dragged wide on a big screen does not squeeze a small window.
+- **A touch screen wide enough for the rail** (a tablet on its side) keeps the rail with 44px rows: `@media (pointer: coarse)`. There is no hover, so there are no tooltips. If the people using it are new to the app, start with the panel open.
+- **A tablet held upright** gets the phone form.
+
+### When a drawer is right
+
+Use the off-canvas drawer (a 240px panel over a backdrop, opened from the top left) only when the menu is a long list of **equal** things that change, such as conversations, projects or documents, and no four of them stand out. A chat app is the usual case. Then the drawer holds the list, and closing it returns to the item on screen. If four places do stand out, use tabs, even with a drawer for the list.
+
+### Why
+
+- **Nielsen Norman Group** tested 179 people on six live sites. On phones, hidden menus were used in 57% of cases and a visible bar with the rest behind a menu in 86%. On desktop, hidden menus were used in 27% of cases and visible ones in 48%. Their advice for phones: show four or fewer top links; with more, hiding some is reasonable. ([Hamburger Menus and Hidden Navigation Hurt UX Metrics](https://www.nngroup.com/articles/hamburger-menus/))
+- **Apple** says to use a tab bar for navigation and not for actions, to keep tabs visible and never disable them, and warns that a More tab makes what is behind it harder to reach and notice. That is the reason for rule 2. On iPad the same tabs can turn into a sidebar, which is this pattern from the other direction. ([Tab bars](https://developer.apple.com/design/human-interface-guidelines/tab-bars))
+- **Android** gives a bottom bar three to five places and switches to a rail in larger windows. ([Layout and navigation patterns](https://developer.android.com/design/ui/mobile/guides/layout-and-content/layout-and-nav-patterns))
+
+### Check it is done
+
+Automate these; they are quick and they catch the usual breaks.
+
+- At 390px and at 1366px, read every name in the rail and confirm each one is a tab or a row in More, once per role.
+- At 320, 390, 768, 1024 and 1366px, and one pixel either side of the breakpoint: exactly one menu, and nothing runs off the side.
+- Fold the rail and compare every icon's position before and after. They are equal.
+- Open a page from More: the page name changes and More is the marked tab.
+- Put a count on a page inside More: More shows a dot.
 
 ---
 
@@ -331,6 +407,6 @@ The behavior and the **measurements** (frozen 40px icon column at x=0, fixed 32p
 7. **Transitions**, ~150ms ease-out on width/transform, suppressed during drag and route-snaps.
 8. **Collapsed tooltips**, rendered outside the sidebar, fixed, centered on the hovered row.
 9. **Footer**, the account row collapsing to just the avatar (same fixed row height).
-10. **Responsive**, off-canvas drawer + hamburger + backdrop below `md`; content margin = sidebar width on desktop only.
+10. **Phone**, the first four places as bottom tabs and the rest under More, from the same list and one breakpoint; publish `--rail-w` and `--tabs-h`; run the checks in "On a phone".
 11. **Version chip + release notes**, the three pieces above, wired to the bundled `release` skill.
 12. **Tours tab**, admins only: the toggle on `/releases`, the `tours` table and private bucket, the `tour:save` command, and the access checks in section 4, wired to the bundled `tour` skill.
