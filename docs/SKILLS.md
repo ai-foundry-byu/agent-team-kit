@@ -21,7 +21,7 @@ Below, each example, what it does, why the pattern is valuable, and what is proj
 Each one leaves something the next one reads. That is how they know about each other. The first time runs across
 the top. After that, the work goes around the loop.
 
-![The skills as a loop: talk, shape, submit, review, release, show, and back to talk. The first time only, talk leads to build it, hand it over and join.](skills-loop.svg)
+![The skills as a loop: discuss, shape, submit, review, release, show, and back to discuss. The first time only, discuss leads to build it, hand it over and join.](skills-loop.svg)
 
 **P** is the professor, mentor or owner. **L** is the team lead (Senior PM). **S** is a student or developer (PM, or
 FDE, a forward deployed engineer, on client work). Bold means they usually run it; plain means they can. **L** and
@@ -29,7 +29,7 @@ FDE, a forward deployed engineer, on client work). Bold means they usually run i
 
 | | Skill | Who | When | Leaves | Read by |
 |---|---|---|---|---|---|
-| 1 | `listen` on a call, `listen solo` alone | **P L S** | Before the first build, and any time you talk about or improve the app. Everyone on a call agrees first | Notes and findings | `initial-build`, `mockup`, `spec` |
+| 1 | `listen` on a call, `listen solo` alone | **P L S** | Before the first build, and any time you discuss or improve the app. Everyone on a call agrees first | Notes and findings | `initial-build`, `mockup`, `spec` |
 | 2 | `initial-build`, which runs `learn-field` | **P** | The first two days | `field/FIELD.md`, `FOUNDATION.md` | `mockup`, `user-test`, `handoff` |
 | 3 | `handoff` | **P** | Ready for a team | `HANDOFF.md` | `start` |
 | 4 | `start` | **L S** | Once per computer | Their first merged change | |

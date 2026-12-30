@@ -24,9 +24,9 @@ straight to `main`, this section wins.
    approval before it runs,** however small.
 6. Only the mentor, or someone they name, releases to real users.
 
-**Talking about the app**
+**Discussing the app**
 
-- Use the `listen` skill whenever people talk about the app: a client call, a team meeting, or one person walking it
+- Use the `listen` skill whenever people discuss the app: a client call, a team meeting, or one person walking it
   alone and thinking aloud (`listen solo`). Read its "On a student team" part first.
 - Everyone on a call agrees first. For a client, `HANDOFF.md` says whether they have.
 - New promises, dates, prices and scope go to the mentor before anyone says yes.
