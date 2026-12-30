@@ -1,6 +1,6 @@
 # Demo mode, a build spec
 
-A stack-agnostic specification for a **demo that is the app itself**. Any signed-in person can switch, in one click, into a private copy of a full, lived-in world of synthetic data, as any kind of user the app has. They can change anything, break things, show it to anyone, record it, keep it or reset it, and switch back.
+A stack-agnostic specification for a **demo that is the app itself**. Any signed-in person can switch, in one click, into a private copy of a full, lived-in world of synthetic data, as their own kind of user or any kind they serve (R21). They can change anything, break things, show it to anyone, record it, keep it or reset it, and switch back.
 
 **The experience, in full:** it is the account switcher people know from Gmail and Chrome. You click your name at the bottom left. Under your own account are the demo people. You pick one, and the same app, at the same address, is now being used by that person, and it is full of their work. Click anything. To go back, click the name in the same corner and pick yourself. Next time, the demo is as you left it, unless you reset it.
 
@@ -45,6 +45,10 @@ Before building, write `demo/DEMO.md` in the app and have the owner of the app a
 
 ## Cast
 | Who | Kind of user | What they came to do | What their first screen shows |
+
+## Who sees whom
+| Real account | Demo people offered |
+<one row for each kind of user, by R21>
 
 ## Data
 **Shape:** shared records | saved state | one person's history | projects   (section 5)
@@ -122,11 +126,11 @@ Find the app's shape. Many apps are a mix: use each row for the part it fits.
 
 **R15c. Links know where they belong.** Opening a link to a real item while in the demo, from an email or a bookmark, says "This is in your own account" with one button, **Switch to Alex Lane and open it**.
 
-**R16. The server decides.** A signed-in person can open only their own world, and be only its cast. The check runs on every request, from the session, never from a value the page sends.
+**R16. The server decides.** A signed-in person can open only their own world, and be only the cast members their real account allows (R21). The menu hides the others, and the server refuses them. The check runs on every request, from the session, never from a value the page sends.
 
 **R17. Pick a person, and you are them.** Open the menu, choose a name: two clicks in, two clicks out. No form, no confirmation, no reason to give. The demo opens on the same kind of screen where there is one (their class list becomes the demo class list), otherwise on the first screen of the one path. A one-line message says "You're now Dana, a teacher. Nothing here is real. Click anything." Leaving returns to the exact page they left, with a short message: "You're back in your own account."
 
-**R18. Switching cast members keeps the world.** Pick another demo person from the same menu and see the same world from their side, at once.
+**R18. Switching cast members keeps the world.** Pick another demo person from the same menu, if your account offers more than one, and see the same world from their side, at once.
 
 ## 7. Where people find it
 
@@ -150,7 +154,27 @@ Find the app's shape. Many apps are a mix: use each row for the part it fits.
 
 **R20. On empty screens.** A new person's empty page offers "See this with sample data" beside the button that creates the first real item. This is where the demo helps a new customer most.
 
-**R21. Who may be whom.** By default anyone may be any member of the cast: it is synthetic, and seeing the other side is the point. Limit it only for a reason written in `DEMO.md`, such as an exam whose questions are also used for real.
+**R21. Your real account decides which demo people you see.** You are offered your own kind of user, and every kind you serve or oversee. Never a kind above or beside yours.
+
+| App | Your real account | Demo people you see |
+|---|---|---|
+| A school app | Student | Student |
+| | Teacher | Student, teacher |
+| | School administrator | Student, teacher, school administrator |
+| A resort app | Guest | Guest |
+| | Front desk | Guest, front desk |
+| | Manager | Guest, every staff job |
+| An app with one kind of user | Anyone | All of them |
+
+The reason: a teacher needs to see what students see, but a student browsing the teacher's side learns how grading, notes and staff tools work, which the school may not want.
+
+- **Write it as one table** in `DEMO.md`: each kind of user, and the demo people it sees. Nothing is worked out from job titles or guessed in a screen.
+- **Two kinds that do not oversee each other** (housekeeping and the camp store) do not see each other, unless the table says so.
+- **More than one real role** gets everything any of them allows. In an app where one login switches between roles, use all the person's roles, not only the active one.
+- **The real account decides, always.** Being a demo teacher never widens the list, and the list is the same from inside the demo.
+- **When the real role changes,** the list changes on the next request. Someone who is currently a demo person they may no longer be is returned to their own account.
+- **The rest of the world is still there.** A student's world has its teacher in it, whose feedback and messages are part of the story. The student cannot become them.
+- **People who run the product** see the whole cast.
 
 **R22. The internal screens stay out.** Pages that span customers, for the people who run the product, are not in the demo. No cast member holds that role.
 
@@ -212,7 +236,7 @@ In the demo the account menu has the same layout, with the person's own account 
 
 **R36. Hide the tag to record.** One control hides the Demo tag for an hour. The account row then looks like any other person's, and the screen has nothing on it that a real one would not.
 
-**R37. Starting points.** A short list of links to the best moments, from the one path: "A paper waiting for review", "An order the insurer refused". Each opens the right screen as the right person. They are also the scenes for a video and the stops for a meeting.
+**R37. Starting points.** A short list of links to the best moments, from the one path: "A paper waiting for review", "An order the insurer refused". Each opens the right screen as the right person, and only those for people your account offers are listed. They are also the scenes for a video and the stops for a meeting.
 
 **R38. Reset demo data** replaces the world with a fresh copy, however broken the old one is. It asks once, in one line, if there are changes to lose, and lands where the demo opened. It is always the person's choice: leaving never resets, and coming back never does.
 
@@ -280,6 +304,8 @@ Then, after approval: "Build steps 2 to 6, one commit each. Show me the checks i
 - Trigger every line of "What leaves the app", including the scheduled and retried ones, and confirm at the provider that nothing arrived.
 - Search the template for real domains, phone numbers outside the reserved range, and names from the customer list. Nothing found.
 - Make a new table without adding it to the copy list. The test fails.
+- Sign in as each kind of real user. The menu lists exactly the demo people in the "Who sees whom" table. Ask the server directly for one that is not listed: refused, from the real account and from inside the demo.
+- Take a role away while that person is in the demo as someone it allowed. They are returned to their own account.
 - Admin counts, billing and exports are the same before and after making a world and working in it.
 
 **Yours**
