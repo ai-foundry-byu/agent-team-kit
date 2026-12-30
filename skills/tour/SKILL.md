@@ -1,6 +1,6 @@
 ---
 name: tour
-description: After shipping, write a short guided tour of what changed for one particular person, such as a manager, client or stakeholder. A numbered checklist with links and screenshots that has them open the app and try each new screen, feature and flow. Covers what went live since their last tour (the last 24 hours the first time), walks every step on the live app first, and opens as a formatted email in Chrome to paste into Outlook or Gmail. Use when the user says "/tour", "show my boss what's new", "what should they try", "walk them through the update", "checklist of what shipped", "email what changed", or "make the sprint demo agenda" (or sprint review). For customer release notes, use push. For testing the app, use user-test.
+description: After shipping, write a short guided tour of what changed for one particular person, such as a manager, client or stakeholder. A numbered checklist with links and screenshots that has them open the app and try each new screen, feature and flow. Covers what went live since their last tour (the last 24 hours the first time), walks every step on the live app first, and builds one polished HTML file, plus a PDF, to attach to an email. Use when the user says "/tour", "show my boss what's new", "what should they try", "walk them through the update", "checklist of what shipped", "email what changed", or "make the sprint demo agenda" (or sprint review). For customer release notes, use push. For testing the app, use user-test.
 ---
 
 # tour, have someone experience what shipped
@@ -67,9 +67,9 @@ doubt the rest.
 ## 3. Walk it first
 
 Follow your own tour on the live app, as this reader: same role, same kind of screen, starting from the
-email's first link. [`user-test`'s `browser.mjs`](../user-test/browser.mjs) can drive it. A stop stays only
+page's first link. [`user-test`'s `browser.mjs`](../user-test/browser.mjs) can drive it. A stop stays only
 if its link opens the right screen for that role and what you see matches what you wrote. If one is broken,
-leave it off and tell the user before anything is sent.
+leave it off and tell the user before they send anything.
 
 **Take care with steps that do something real.** On the live app, do not send, buy, delete or change real
 records. If a stop needs that, use a demo account, or have the reader stop before the last button. Tell the
@@ -101,22 +101,28 @@ project has a Sprint page
 ([`SPRINT-COLLABORATION-SPEC.md`](../../docs/SPRINT-COLLABORATION-SPEC.md)), take the goal, the unfinished
 cards and the builders from it, and link to it.
 
-## 4. Build the email
+## 4. Build the page
 
 Write `tour.json` in `.tours/<date>-<reader>/`, with the pictures beside it, and build the page with
-[`email.mjs`](./email.mjs) (the format is in the comment at its top):
+[`page.mjs`](./page.mjs) (the format is in the comment at its top):
 
-    node <path>/email.mjs .tours/<date>-<reader>/tour.json
+    node <path>/page.mjs .tours/<date>-<reader>/tour.json --pdf <the project>
 
-Keep `.tours/` out of git. Look at the page once, then open it in Chrome (`open -a "Google Chrome" <file>` on
-a Mac). It has a Copy button; To and Subject sit above the part that is copied.
+It makes one HTML file with everything inside it, and a PDF of the same page. The reader opens the file, works
+down the steps, and ticks each one, which folds it away. They can type notes beside a step; **Copy my notes**
+puts those in a reply. Ticks and notes stay in their own browser, and nothing is sent anywhere. The PDF has the
+links and pictures but no notes. Use the app's own main color for `accent`.
+
+Keep `.tours/` out of git. Look at the page and the PDF once, then open the page in the browser.
 
 Write as the user, to one person: plain and short, with no commit numbers and no developer words. Never put a
-password in the email; say which account to use. End with **one question** the user wants answered, because
-"let me know what you think" gets little back. The stops are numbered so the reader can answer "3 did not
-work."
+password in it; say which account to use. End with **one question** the user wants answered, because "let me
+know what you think" gets little back.
 
-**Do not send it.** The user pastes, checks and sends.
+**The user sends it.** Give them a cover note of two or three sentences in whatever form they usually get
+emails: what is new, how long it takes, and to download the file and open it in a browser. Name both files.
+Some mail systems block or warn about HTML attachments, and many phones show only a preview of one, so attach
+the PDF too.
 
 ## 5. Record it
 
