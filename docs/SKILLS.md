@@ -1,6 +1,6 @@
 # Skills reference
 
-The kit bundles twenty-one skills (under `skills/`) as worked examples: `build-spec`, `changes`, `initial-build`, `fix-bug`, `handoff`, `learn-field`, `listen`, `merge-worktree`, `mockup`, `promote`, `push`, `receipts`, `regression-check`, `remove-flag`, `share-memory`, `spec`, `stage`, `tour`, `user-test`, `userflow-map` and `ux-critique`. Most come from the real project they were built in, so their *specifics* are project-bound (table names, file paths, the deploy host) while the *patterns* generalize; `merge-worktree` is kit-native (worktree-mode integration), and `spec`, `build-spec`, `mockup` and `share-memory` have been generalized to drop in as-is, taking project commands from your CLAUDE.md. They are here to show the kinds of skill an AI-native team should write for itself. Treat the project-specific paths inside them as placeholders to adapt.
+The kit bundles twenty-one skills (under `skills/`) as worked examples: `build-spec`, `changes`, `initial-build`, `fix-bug`, `handoff`, `learn-field`, `listen`, `merge-worktree`, `mockup`, `promote`, `release`, `receipts`, `regression-check`, `remove-flag`, `share-memory`, `spec`, `stage`, `tour`, `user-test`, `userflow-map` and `ux-critique`. Most come from the real project they were built in, so their *specifics* are project-bound (table names, file paths, the deploy host) while the *patterns* generalize; `merge-worktree` is kit-native (worktree-mode integration), and `spec`, `build-spec`, `mockup` and `share-memory` have been generalized to drop in as-is, taking project commands from your CLAUDE.md. They are here to show the kinds of skill an AI-native team should write for itself. Treat the project-specific paths inside them as placeholders to adapt.
 
 ## What a skill is, and why it matters for a team
 
@@ -20,28 +20,31 @@ Below, each example, what it does, why the pattern is valuable, and what is proj
 
 Each one leaves something the next one reads. That is how they know about each other.
 
-| | Skill | When | Leaves | Read by |
-|---|---|---|---|---|
-| 1 | `listen` (call mode) | On the client call | Call notes | `initial-build` |
-| 2 | `initial-build`, which runs `learn-field` | The first two days | `field/FIELD.md`, `FOUNDATION.md` | `mockup`, `user-test`, `handoff` |
-| 3 | `handoff` | Ready for a team | `HANDOFF.md` | `start` |
-| 4 | `start` | A student, once per computer | Their first merged change | |
-| 5 | `fix-bug`, for a report | Each task | The approved preview | `changes` |
-| | or `mockup`, `spec`, `build-spec`, for a feature | Each task | The approved mockup and spec | `changes` |
-| 6 | `changes plan` | Before coding | The approved plan | `submit` |
-| 7 | `submit`, which runs `regression-check` and `changes` | The task is finished | The "What changed" page | the reviewer, `push`, `tour` |
-| 8 | `submit review` | A teammate asks | A merged change | `stage`, `push` |
-| 9 | `stage`, then `promote` | See it privately first | Release notes, a version | `tour` |
-| | or `push` | Straight to everyone | Release notes, a version | `tour` |
-| 10 | `tour` | Once it is live | What each person has been shown | the next `tour` |
-| 11 | The feedback button | Someone hits a problem | A bug report | `fix-bug` |
+**P** is the professor, mentor or owner. **L** is the team lead. **S** is a student or developer. Bold means they
+usually run it; plain means they can. Leads and students get the same skills, because the lead builds too.
+
+| | Skill | Who | When | Leaves | Read by |
+|---|---|---|---|---|---|
+| 1 | `listen` (call mode) | **P** | On the client call | Call notes | `initial-build` |
+| 2 | `initial-build`, which runs `learn-field` | **P** | The first two days | `field/FIELD.md`, `FOUNDATION.md` | `mockup`, `user-test`, `handoff` |
+| 3 | `handoff` | **P** | Ready for a team | `HANDOFF.md` | `start` |
+| 4 | `start` | **L S** | Once per computer | Their first merged change | |
+| 5 | `fix-bug`, for a report | P **L S** | Each task | The approved preview | `changes` |
+| | or `mockup`, `spec`, `build-spec`, for a feature | P **L S** | Each task | The approved mockup and spec | `changes` |
+| 6 | `changes plan` | P **L S** | Before coding | The approved plan | `submit` |
+| 7 | `submit`, which runs `regression-check` and `changes` | P **L S** | The task is finished | The "What changed" page | the reviewer, `release`, `tour` |
+| 8 | `submit review` | P **L S** | A teammate asks. Risky parts also need P | A merged change | `stage`, `release` |
+| 9 | `stage`, then `promote` | **P** | See it privately first | Release notes, a version | `tour` |
+| | or `release` | **P** | Straight to everyone | Release notes, a version | `tour` |
+| 10 | `tour` | **P L** S | Once it is live | What each person has been shown | the next `tour` |
+| 11 | The feedback button | Anyone using the app | Someone hits a problem | A bug report | `fix-bug` |
 
 At any point: `receipts`, `user-test`, `ux-critique`, `listen solo` (you alone, walking the app and talking), `share-memory`. In a project without pull
 requests, run `changes` where the table says `submit`.
 
 ---
 
-## `push`, wrap a dangerous, irreversible action in a guarded procedure
+## `release`, wrap a dangerous, irreversible action in a guarded procedure
 
 **What it does.** Turns "ship it" into road A of the [release pipeline](./RELEASE-PIPELINE.md): release HEAD of `main` straight to production. It lands your own outstanding work, syncs, applies production migrations, figures out what has shipped since the last release, writes customer-facing release notes, bumps the version, commits just those files, tags `v<version>`, and pushes `main` and the tag together with `--atomic` (the final tag is what deploys production; a plain push to `main` runs CI only). Then it watches the deploy, smokes the deployed commit, and reports what skipped staging. It encodes hard-won guardrails: stage only release files, never sweep in unrelated work, and never chain commit-tag-push in one command (because a blocked commit would still let the tag and push fire, deploying the wrong commit). Use it for small, safe work; riskier work goes through `stage` and `promote`.
 
@@ -63,7 +66,7 @@ requests, run `changes` where the table says `submit`.
 
 ## `changes`, show a change to someone who does not read code
 
-**What it does.** Works out which of five diffs a piece of work needs (Screen, Flow, Schema, Data, Code), and makes one page with Today next to After and every change numbered. It runs before coding, to get approval, and after, to check that what was built is what was approved. It records the files it describes, so `submit`, `push` and `tour` can tell whether the page is still true.
+**What it does.** Works out which of five diffs a piece of work needs (Screen, Flow, Schema, Data, Code), and makes one page with Today next to After and every change numbered. It runs before coding, to get approval, and after, to check that what was built is what was approved. It records the files it describes, so `submit`, `release` and `tour` can tell whether the page is still true.
 
 **Why the pattern matters.** When agents write the code, the reviewer's job is to judge the effect. A code diff hides a permission change and says nothing about records in the live database. A Data diff gets its own approval, because undoing the code does not undo it.
 

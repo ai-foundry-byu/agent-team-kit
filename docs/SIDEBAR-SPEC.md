@@ -4,7 +4,7 @@ A stack-agnostic specification for a **collapsible left navigation rail** in the
 
 **Adding this to an existing app?** People have habits. Move things once, behind a flag, and keep old links working. See [`NEW-OR-EXISTING.md`](./NEW-OR-EXISTING.md).
 
-Like the [feedback-loop spec](./FEEDBACK-LOOP-SPEC.md), this is a spec, not code, so a coding agent can build it in any stack (SvelteKit, Next/React, Remix, anything). It is grounded in a real, shipped implementation. It also specifies the **version chip + release-notes** plumbing in the header, which couples directly to the bundled [`push`](../skills/push/SKILL.md) skill (covered in section 8).
+Like the [feedback-loop spec](./FEEDBACK-LOOP-SPEC.md), this is a spec, not code, so a coding agent can build it in any stack (SvelteKit, Next/React, Remix, anything). It is grounded in a real, shipped implementation. It also specifies the **version chip + release-notes** plumbing in the header, which couples directly to the bundled [`release`](../skills/release/SKILL.md) skill (covered in section 8).
 
 ---
 
@@ -202,9 +202,9 @@ Below the `md` breakpoint (~768px), switch from *narrowing* to an **off-canvas d
 
 ---
 
-## The version chip + release notes (and the `push` skill)
+## The version chip + release notes (and the `release` skill)
 
-This is the header's product surface, and it's the consumer side of your release process. Three small pieces of plumbing make it work, and the bundled `push` skill is what keeps them current.
+This is the header's product surface, and it's the consumer side of your release process. Three small pieces of plumbing make it work, and the bundled `release` skill is what keeps them current.
 
 ### 1. A single version source
 
@@ -290,16 +290,16 @@ type Tour = {
 
 **Check it is done.** Signed in as an ordinary user, as a customer's administrator, and signed out: `/releases` shows no toggle, `/releases?tab=tours` shows the release notes, a tour's address gives 404, a direct database read returns nothing, and a picture's storage path is refused. The page source holds no tour text in any of the three.
 
-### How `push` drives it
+### How `release` drives it
 
-The bundled [`push`](../skills/push/SKILL.md) skill is the producer for this consumer. On a release it:
+The bundled [`release`](../skills/release/SKILL.md) skill is the producer for this consumer. On a release it:
 
 1. reads the commits since the last release,
 2. writes a new `Release` (version, today's date, a customer-facing summary, themed sections) and **prepends** it to the `releases` array,
 3. bumps the version in `releases.ts` and `package.json` together,
 4. commits as a release and pushes.
 
-So the sidebar spec and the skill interlock: **build the three pieces above** (version source, `releases` data, `/releases` surface), and `push` keeps them current every time you ship. The Tours tab is filled by [`tour`](../skills/tour/SKILL.md), which you run after a release when someone in particular should see it. The skill as bundled references these by the source app's names (`src/lib/content/releases.ts`, `CURRENT_VERSION`, `/releases`), adapt those paths to where you put them. (See `docs/SKILLS.md` for why `push` is shaped the way it is.)
+So the sidebar spec and the skill interlock: **build the three pieces above** (version source, `releases` data, `/releases` surface), and `release` keeps them current every time you ship. The Tours tab is filled by [`tour`](../skills/tour/SKILL.md), which you run after a release when someone in particular should see it. The skill as bundled references these by the source app's names (`src/lib/content/releases.ts`, `CURRENT_VERSION`, `/releases`), adapt those paths to where you put them. (See `docs/SKILLS.md` for why `release` is shaped the way it is.)
 
 ---
 
@@ -330,5 +330,5 @@ The behavior and the **measurements** (frozen 40px icon column at x=0, fixed 32p
 8. **Collapsed tooltips**, rendered outside the sidebar, fixed, centered on the hovered row.
 9. **Footer**, the account row collapsing to just the avatar (same fixed row height).
 10. **Responsive**, off-canvas drawer + hamburger + backdrop below `md`; content margin = sidebar width on desktop only.
-11. **Version chip + release notes**, the three pieces above, wired to the bundled `push` skill.
+11. **Version chip + release notes**, the three pieces above, wired to the bundled `release` skill.
 12. **Tours tab**, admins only: the toggle on `/releases`, the `tours` table and private bucket, the `tour:save` command, and the access checks in section 4, wired to the bundled `tour` skill.

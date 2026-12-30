@@ -13,7 +13,7 @@ drive; this doc says how a build moves between environments. It pairs with
 by audience), and the skills [`stage`](../skills/stage/SKILL.md),
 [`promote`](../skills/promote/SKILL.md) and
 [`remove-flag`](../skills/remove-flag/SKILL.md), plus
-[`push`](../skills/push/SKILL.md), which releases HEAD to production under this
+[`release`](../skills/release/SKILL.md), which releases HEAD to production under this
 pipeline. It supersedes the older model, where a push to `main` was a paid
 production deploy.
 
@@ -90,7 +90,7 @@ release.
 | Command | Moves | What it does |
 |---|---|---|
 | `/stage` | a commit to **staging** | commits your own outstanding work, syncs, applies migrations to the STAGING database, checks parity with prod, tags the next rc, pushes atomically, watches the deploy, smokes the commit |
-| `/push` | **HEAD** to **production** | lands outstanding work, syncs, applies prod migrations, bumps the version, writes release notes, tags, pushes atomically, watches, smokes, notifies bug reporters, reports what skipped staging and the flag report |
+| `/release` | **HEAD** to **production** | lands outstanding work, syncs, applies prod migrations, bumps the version, writes release notes, tags, pushes atomically, watches, smokes, notifies bug reporters, reports what skipped staging and the flag report |
 | `/promote` | **the staged commit** to production | the same release, built on the exact commit staging is serving instead of HEAD |
 | rollback (manual, no skill bundled) | production back one | see below |
 
@@ -110,7 +110,7 @@ Two ways, depending on how fast you need it:
   release's COMMIT. Never move or re-push an existing tag. `main` still holds
   the bad code, so follow up with the second way before the next release.
 - **Revert and release.** `git revert` the bad commit on `main`, then release
-  it with `/push`. Slower (a full CI run), but `main`, the version and the
+  it with `/release`. Slower (a full CI run), but `main`, the version and the
   release notes all stay honest.
 
 A feature behind a release flag needs neither: turn the flag off. If you
@@ -120,7 +120,7 @@ against is the one that bites).
 
 ## 5. Two roads to production
 
-**Road A, straight to prod** (`/push`). Small, safe or urgent: a copy fix, a
+**Road A, straight to prod** (`/release`). Small, safe or urgent: a copy fix, a
 bug fix with a test, anything a flag keeps dark.
 
 **Road B, staging first** (`/stage`, people try it, `/promote`). Use it for
@@ -146,7 +146,7 @@ The spec template asks this at spec time, in its Access and release section
 ([`../skills/spec/TEMPLATE.md`](../skills/spec/TEMPLATE.md)), so the road is
 known before the code is written.
 
-`/push` carries an **advisory road check**. Before tagging, it reads the commit
+`/release` carries an **advisory road check**. Before tagging, it reads the commit
 prod is serving and the commit staging is serving (both from a status
 endpoint), lists the commits going out that were never on staging, and greps
 their changed paths for the road-B kinds (migrations, LMS and email code,
@@ -156,7 +156,7 @@ build alone was wanted.
 
 ## 6. The one rule: promote the exact commit you tested
 
-`/push` tags HEAD. If anything landed on `main` after you staged, HEAD is not
+`/release` tags HEAD. If anything landed on `main` after you staged, HEAD is not
 what was tested, and the untested commits ride along to production. On a
 shared `main` that moves dozens of times a day, that is the expected case.
 
@@ -239,9 +239,9 @@ commit prefix.
 
 ## 9. Staging behind prod is not a twin
 
-After a road-A `/push`, staging runs older code than prod. A test there now
+After a road-A `/release`, staging runs older code than prod. A test there now
 proves less than it seems. Re-stage before the next time anyone uses staging;
-`/push`'s report says staging is behind and offers it. `/promote` has the
+`/release`'s report says staging is behind and offers it. `/promote` has the
 opposite property: afterwards staging and prod run the same code (bar the
 version files), so no re-stage is needed.
 
@@ -275,6 +275,6 @@ costs another deploy: get them right in one pass.
 ## The loop, in one line
 
 Commit and push `main` freely (it deploys nothing), `/stage` when the build
-needs rehearsing, `/promote` the exact commit that was rehearsed, `/push` HEAD
+needs rehearsing, `/promote` the exact commit that was rehearsed, `/release` HEAD
 when nothing needed rehearsal, release features by flag, and roll back by hand
 (section 4) when the smoke says so.

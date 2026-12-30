@@ -170,5 +170,5 @@ what is stuck, with screenshots.
 **What comes next:** in a project that works by pull request, `/submit`. It makes the "What
 changed" page and checks it against the approved spec. Otherwise offer `/changes`.
 
-Then stop. Releasing is a separate, deliberate step (`/push` or the project's
+Then stop. Releasing is a separate, deliberate step (`/release` or the project's
 release skill), and only when asked.

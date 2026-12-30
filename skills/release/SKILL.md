@@ -1,9 +1,9 @@
 ---
-name: push
-description: Release the newest work on main straight to production (road A of the release pipeline). Lands your own outstanding work, syncs, applies production migrations, writes customer-facing release notes for everything since the last release, bumps the version (patch by default), commits, tags v<version>, and pushes main and the tag together with --atomic; the final tag is what deploys production. Then watches the deploy, smokes the deployed commit, and reports what skipped staging and the flags report. Use when the user says "push", "ship it", "cut a release", "release and push", or "deploy", for small, safe work. For a build that needs rehearsing first, use /stage then /promote. This is the ONLY sanctioned way to push a release; the standing rule is commit-don't-push, and invoking this skill is the user's explicit push authorization for this one run.
+name: release
+description: Release the newest work on main straight to production (road A of the release pipeline). Lands your own outstanding work, syncs, applies production migrations, writes customer-facing release notes for everything since the last release, bumps the version (patch by default), commits, tags v<version>, and pushes main and the tag together with --atomic; the final tag is what deploys production. Then watches the deploy, smokes the deployed commit, and reports what skipped staging and the flags report. Use when the user says "/release", "release", "ship it", "cut a release", "push to production", or "deploy", for small, safe work. For a build that needs rehearsing first, use /stage then /promote. This is the ONLY sanctioned way to push a release; the standing rule is commit-don't-push, and invoking this skill is the user's explicit push authorization for this one run.
 ---
 
-# push, release HEAD to production
+# release, put HEAD in front of everyone
 
 The kit's release pipeline (see [`docs/RELEASE-PIPELINE.md`](../../docs/RELEASE-PIPELINE.md))
 keeps three moments apart:
@@ -13,12 +13,15 @@ keeps three moments apart:
 - **A final `v<x.y.z>` tag deploys production.** This skill and `promote` are
   the only things that push one.
 
-`/push` is road A: release HEAD of `main` straight to production. Use it for
+`/release` is road A: release HEAD of `main` straight to production. Use it for
 small, safe or urgent work (a copy fix, a bug fix with a test, anything a
 release flag keeps dark). For a deploy-time change (a migration, infrastructure,
 dependencies) or a change whose first audience could do irreversible harm
 outside the team, use road B: `/stage`, let people try it, then `/promote`,
 which releases the exact commit staging served instead of HEAD.
+
+**Who runs it:** the owner or mentor, or someone they name. Anyone else who asks to release is asking for a
+review: offer `/submit` instead.
 
 Invoking this skill counts as the explicit "push now" authorization required
 by CLAUDE.md; it does NOT carry over to later turns. It does not ask "are you

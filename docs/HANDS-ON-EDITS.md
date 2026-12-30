@@ -36,7 +36,7 @@ So when you edit by hand and commit from the editor, the discipline is manual, b
 
 Belt and suspenders: turn off `git.enableSmartCommit` in Settings so the editor never offers to "commit all" when nothing is staged, removing the trap entirely. The equivalent CLI form, when you would rather stay in the shell, is `git commit -m "..." -- path/to/file` (flags before `--`, paths after), which commits only the named paths regardless of what else is staged.
 
-Then stop, do not push. Pushing stays a deliberate human act (see the kit's `push` skill and pre-push gate); the editor's "Sync Changes" button is not your cue.
+Then stop, do not push. Pushing stays a deliberate human act (see the kit's `release` skill and pre-push gate); the editor's "Sync Changes" button is not your cue.
 
 ---
 
