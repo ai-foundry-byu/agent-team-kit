@@ -39,7 +39,7 @@ Look for `personas/USERS.md` in the project.
 
 **If it is missing, this is the first run.** Work out the users before inventing any people:
 
-1. **Understand the app.** Read the README, CLAUDE.md, any brief or call notes, and project memory. Then
+1. **Understand the app.** Read `field/FIELD.md` if there is one, the README, CLAUDE.md, any brief or call notes, and project memory. Then
    look at what the app itself says about its users: sign-in roles and permissions, menus per role, who
    gets each message, and which records belong to whom. Open it and look, if it runs.
 2. **Say it back in three sentences**: what the app is for, who it serves, and what goes wrong for them
