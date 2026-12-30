@@ -117,6 +117,8 @@ leave them blank.>
 - **Where the logic lives:** <module / domain that owns it. Queries go behind
   it, not inline in a route or component.>
 - **Flag:** <see Release above; name the registry file it is added to.>
+- **Demo:** <who in the demo cast has this and what they see, plus the coverage
+  entry. Or: none, and why. Delete if the app has no demo mode.>
 - **Migration:** <number, what it adds, and its access policy. Or: none.>
 - **Access:** <which client or permission check. If it bypasses row-level
   security or the normal auth path, the reason the normal path genuinely cannot

@@ -14,6 +14,7 @@ It started as a fix for parallel agents colliding on ports, the database, and th
 | **Bug feedback loops** | A one-click in-app bug report that hands a coding agent everything it needs to fix the problem | [`FEEDBACK-LOOP-SPEC.md`](./docs/FEEDBACK-LOOP-SPEC.md); [`/fix-bug`](./skills/fix-bug/SKILL.md) |
 | **Sprint collaboration** | Developers and their agents plan a sprint from one inbox, then review card by card what shipped: the live page, a video, before and after screenshots, the release, and the diff | [`SPRINT-COLLABORATION-SPEC.md`](./docs/SPRINT-COLLABORATION-SPEC.md) |
 | **From a call to a prototype** | The whole method: learn a field you do not know, ride one case through it, find the hard part, and get to a working prototype in about a day | [`CALL-TO-PROTOTYPE.md`](./docs/CALL-TO-PROTOTYPE.md); [`/learn-field`](./skills/learn-field/SKILL.md) |
+| **A demo in every app** | Any user switches, in one click, to a private copy of the full app on synthetic data, as any kind of user. For demos, training and videos, with no private data on screen | [`DEMO-MODE-SPEC.md`](./docs/DEMO-MODE-SPEC.md) |
 | **Show people what shipped** | A guided tour for one stakeholder: a numbered checklist with links and screenshots that has them try each new thing, in one file you can attach to an email | [`/tour`](./skills/tour/SKILL.md) |
 | **Live call cockpit** | Claude follows your meeting as it happens, researches and builds what comes up with background agents, and brings you the decisions. Solo mode follows you walking your own app | [`/listen`](./skills/listen/SKILL.md) (macOS and Wispr Flow) |
 | **Agents that test your app** | Agents use your app as specific people with a job to finish, critique the experience, and report what stopped them | [`/user-test`](./skills/user-test/SKILL.md); [`/ux-critique`](./skills/ux-critique/SKILL.md); [`WALKS-AND-SWEEPS-SPEC.md`](./docs/WALKS-AND-SWEEPS-SPEC.md); [`CRAWLERS-SPEC.md`](./docs/CRAWLERS-SPEC.md); [`DRIVING-THE-APP.md`](./docs/DRIVING-THE-APP.md) |
@@ -143,6 +144,7 @@ agent-team-kit/
     ├── SPRINT-COLLABORATION-SPEC.md # stack-agnostic build spec: plan a sprint from the inbox, review it as demos
     ├── SIDEBAR-SPEC.md           # stack-agnostic build spec: the collapsible left nav rail
     ├── MOCKUP-SHELLS-SPEC.md     # stack-agnostic build spec: freeze a real page into an editable mockup shell
+    ├── DEMO-MODE-SPEC.md         # stack-agnostic build spec: a private, full, synthetic copy of the app for every user
     ├── IMPERSONATION-SPEC.md     # stack-agnostic build spec: view any page as any user (or role), exit from the rail
     ├── CRAWLERS-SPEC.md          # stack-agnostic build spec: the route/action/browser error crawlers
     ├── WALKS-AND-SWEEPS-SPEC.md  # stack-agnostic build spec: judged browser passes + report + ticket filing
@@ -253,6 +255,10 @@ Editing a spec by hand is the cheapest iteration available, and it only exists b
 [`listen`](./skills/listen/SKILL.md) turns a Claude Code session into the cockpit for a meeting you are in. It reads the live transcript [Wispr Flow](https://wisprflow.ai) writes on your Mac, takes a picture of the screen when it changes, and ties the two together. While you talk, background agents look up answers, find the cause of a bug someone is showing, draw a mockup, or build an agreed fix on a branch, and the session brings you one decision at a time. A spoken yes covers only throwaway work; releasing, sending, deleting and anything about access still need you to type it. It ends with notes: decisions, promises, open questions. **`/listen solo`** does the same when it is only you, clicking through your app and saying what works and what does not: it ties each remark to the screen, builds the clear fixes on a separate copy, and ends with findings by screen.
 
 It is personal rather than per project, so install it once: `cp -R skills/listen ~/.claude/skills/`, then `python3 ~/.claude/skills/listen/scripts/call.py check`. The stack is opinionated (macOS, Wispr Flow, Claude Code); another transcriber works if it can write the small file format described in the script. Tell the people on the call: recording rules differ by place, and some require everyone's consent.
+
+## Included: a demo in every app
+
+[`docs/DEMO-MODE-SPEC.md`](./docs/DEMO-MODE-SPEC.md) is a stack-agnostic spec for a demo that is the app itself. **Try the demo** sits in everyone's account menu. One click opens a private copy of a full world of synthetic data, as any kind of user the app has, where everything works and nothing reaches the outside: no email, charge or partner system. People can change anything, start over, and switch back. The rules are the same for every app; what differs (the story, the cast, the shape of the data, what leaves the app) goes in a one-page profile that an agent drafts from your code. A coverage check at each release keeps the demo from falling behind the product.
 
 ## Included: impersonation ("View as")
 
