@@ -1,6 +1,6 @@
 ---
 name: submit
-description: Take a finished piece of work to an open pull request that a teammate can review, or review a teammate's. Runs the checks, tries the change in the app, makes the "What changed" page with the changes skill, and asks the right person to approve. Use when the user says "/submit", "$submit", "submit this", "open a PR", "I'm done", "ready for review", or "/submit review 12", "review my teammate's change".
+description: Take a finished piece of work to an open pull request that a teammate can review, or review a teammate's. Runs the checks, looks for bugs in the code, tries the change in the app, makes the "What changed" page by itself, opens the pull request, and asks the right person to approve. Use when the user says "/submit", "$submit", "submit this", "open a PR", "I'm done", "ready for review", or "/submit review 12", "review my teammate's change".
 ---
 
 # submit, get finished work reviewed
@@ -26,6 +26,11 @@ both, explain what each side wanted and let the student decide.
 
 **3. Check it.**
 - Run `node scripts/checks.mjs --ci`. If something fails, fix the cause.
+- **Look for bugs in the code.** In Claude Code, run the built-in `/code-review medium`. In another tool, give a fresh agent only
+  the difference from `main` and ask for mistakes: wrong results, lost data, missing cases, the wrong person seeing
+  something. Confirm each one before fixing it. If the change touches sign-in, permissions, payments or anything
+  from outside, run `/security-review` too, or ask the fresh agent that question.
+- If the change touches a table, a permission or stored records, run the checks in the `database` skill.
 - If the change touches code other features use, follow the `regression-check` skill.
 - Open the app and use it as the person it is for, including once with something wrong: an empty form, a slow
   connection, a second click.
@@ -38,9 +43,9 @@ was approved.
 **A Data diff stops here until the mentor has approved it,** however small. The pull request can open, marked as a
 draft, but the change to real records does not run. Synthetic data does not count.
 
-**5. Show the student, and wait for "send it".** Show the page with two or three lines on what matters most.
-They are deciding whether this is what they meant and whether it is ready. If they want something different,
-change it, and check it again.
+**5. Go straight on, except in two cases.** Typing `/submit` means "I am done", so do not ask again. Stop and ask first only if:
+- the change touches real records (step 4), or
+- what was built differs from what was approved.
 
 **6. Open it.** Push the branch and open the pull request. Its description is the page. Pictures need full
 addresses there, using the commit so they last:
@@ -50,6 +55,12 @@ diff is GitHub's own.
 Ask the teammate to review. `CODEOWNERS` adds the mentor when the change touches a risky part; say so if it did.
 **A Schema or Data diff always needs the mentor,** so ask them yourself if it did not. Give the student the link
 and one line they can send to the teammate.
+
+**Then show them the "What changed" page,** with two or three lines on what matters most. It is for their information. If
+something in it is not what they meant, change it and push again: nobody has merged anything yet.
+
+**Stay until the checks finish:** `gh pr checks --watch`, in the background. If one fails, read why, fix the cause, and push
+again. If `main` moved and they clash, do step 2 again. A teammate's comments go through `/submit fix`, with the student.
 
 Do not merge it. Nobody approves their own work, the team lead included. After approval, the student merges with "Squash
 and merge" and deletes the branch. Then say it is merged and not released yet, and offer the `release` skill if

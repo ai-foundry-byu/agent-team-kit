@@ -17,8 +17,8 @@ straight to `main`, this section wins.
 2. For anything bigger than a small fix, agree on what "done" means first (the `spec` skill), and look at a
    mockup before building a new screen (the `mockup` skill).
 3. Keep it small enough to submit within three days. Push the branch every day.
-4. Submit with the `submit` skill: it runs the checks, shows what changed as Today next to After, and opens
-   the pull request when the student says to send it.
+4. Submit with the `submit` skill: it runs the checks, draws what changed as Today next to After, opens the pull
+   request, and shows the student that page.
 5. A teammate reviews by using the change, not only by reading it. Nobody approves their own work, the team lead
    included. Sign-in, permissions, the database,
    payments, and anything in `.github/` also need the mentor. **A change to real records needs the mentor's
@@ -42,8 +42,9 @@ straight to `main`, this section wins.
 - Synthetic data only, on your own computer and in every test. Never real client data.
 - No password, key or token in the code, the chat, a screenshot or a commit. They live in `.env`, which git
   ignores.
-- Every database change comes with the pull request as a migration file, or in the way `HANDOFF.md` says this
-  app does it. Never change a shared database by hand.
+- Follow the `database` skill for anything that touches a table, a permission or stored records. The database on your
+  computer is yours to break and rebuild. Every change is a file in the same pull request. The live one changes only in
+  a release.
 - A bug fix comes with a test that fails without it.
 - If a check fails, fix the cause. Never delete, skip or loosen a check to get past it, and never use
   `--no-verify`.
