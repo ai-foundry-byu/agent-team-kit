@@ -36,14 +36,14 @@ FDE, a forward deployed engineer, on client work). Bold means they usually run i
 | 5 | `mockup`, which also makes clickable prototypes | P **L S** | A new feature or screen | The approved mockup | `spec` |
 | 6 | `spec` | P **L S** | The look is agreed | The approved spec | `build-spec`, `changes` |
 | 7 | `build-spec` | P **L S** | The spec is approved | A finished feature | `submit` |
-| | or `fix-bug`, which runs `changes plan` | P **L S** | Someone reported a problem | A finished fix | `submit` |
-| | or `changes plan` | P **L S** | A small change that needs no spec | The approved plan | `submit` |
-| 8 | `submit`, which runs `regression-check` and `changes` | P **L S** | The task is finished | The "What changed" page | the reviewer, `release`, `tour` |
-| 9 | `submit review` | P **L S** | A teammate asks. Nobody approves their own. Risky parts also need P | A merged change | `release` |
-| 10 | `release` | P **L S** | Merged work is ready. A teammate approves the release too | Release notes, a version | `tour` |
+| | or `fix-bug`, which shows you the fix before coding it | P **L S** | Someone reported a problem | A finished fix | `submit` |
+| 8 | `changes`, which `submit` also runs | P **L S** | The work is done, or anyone asks what changed | The "What changed" page | `submit` |
+| 9 | `submit`, which runs `regression-check` | P **L S** | It is ready for a teammate | An open pull request | the reviewer, `release`, `tour` |
+| 10 | `submit review` | P **L S** | A teammate asks. Nobody approves their own. Risky parts also need P | A merged change | `release` |
+| 11 | `release` | P **L S** | Merged work is ready. A teammate approves the release too | Release notes, a version | `tour` |
 | | or `stage`, then `promote` | **P** | It changes the live database, or needs a private trial first | Release notes, a version | `tour` |
-| 11 | `tour` | P **L S** | Once a week, for everything that went live. Whoever released last makes it | What each person has been shown | the next `tour` |
-| 12 | The feedback button | Anyone using the app | Someone hits a problem | A bug report | `fix-bug` |
+| 12 | `tour` | P **L S** | Once a week, for everything that went live. Whoever released last makes it | What each person has been shown | the next `tour` |
+| 13 | The feedback button | Anyone using the app | Someone hits a problem | A bug report | `fix-bug` |
 
 At any point: `receipts`, `user-test`, `ux-critique`, `share-memory`, `userflow-map`, `merge-worktree`, `remove-flag`. In a project without pull
 requests, run `changes` where the table says `submit`.
@@ -72,7 +72,7 @@ requests, run `changes` where the table says `submit`.
 
 ## `changes`, show a change to someone who does not read code
 
-**What it does.** Works out which of five diffs a piece of work needs (Screen, Flow, Schema, Data, Code), and makes one page with Today next to After and every change numbered. It runs before coding, to get approval, and after, to check that what was built is what was approved. It records the files it describes, so `submit`, `release` and `tour` can tell whether the page is still true.
+**What it does.** Works out which of five diffs a piece of work needs (Screen, Flow, Schema, Data, Code), and makes one page with Today next to After and every change numbered. It runs when the work is done, and checks that what was built is what was approved. It records the files it describes, so `submit`, `release` and `tour` can tell whether the page is still true.
 
 **Why the pattern matters.** When agents write the code, the reviewer's job is to judge the effect. A code diff hides a permission change and says nothing about records in the live database. A Data diff gets its own approval, because undoing the code does not undo it.
 
