@@ -2,6 +2,8 @@
 
 A stack-agnostic specification for letting the builder of an app, or any admin, **open any page of the site as if they were a specific user**: the same navigation, the same screens, the same data, the same redirects, the same API answers. Nothing is mocked or redrawn. The server resolves a different identity for the request, the app renders for it, and one bar across the top of the app says so and offers the way out.
 
+**Adding this to an existing app?** Look for a homemade version first, make it look-only, then rebuild it. See [`NEW-OR-EXISTING.md`](./NEW-OR-EXISTING.md).
+
 It is a **support tool for the people who run the app**, and for anyone below them you choose to allow, such as a teacher for their own students (`R4`): see what this person sees, and find out why something is wrong for them. It shows real people's data. It is not the way to show the app to someone. That is [demo mode](./DEMO-MODE-SPEC.md), which is open to everyone, uses synthetic data, and needs no bar. The two are compared in [section 13 of that spec](./DEMO-MODE-SPEC.md#13-what-demo-mode-is-not).
 
 **Two words, one rule.** Anything a person can see says **View as**: the button, the bar, messages, help text, the log page. Code, tables, routes, logs and these docs say **impersonation**, the standard technical term. Never put "impersonate" on a screen: it sounds like pretending to be someone, which alarms the teacher who sees it beside a student's name and the customer who hears support did it. "View as" is also accurate, because by default a session can only look. Use no third word ("log in as", "masquerade", "assume"). **Acting as** appears only in an `acting` session, where changes are allowed (R28).

@@ -2,6 +2,8 @@
 
 A stack-agnostic specification for a **demo that is the app itself**. Any signed-in person can switch, in one click, into a private copy of a full, lived-in world of synthetic data, as their own kind of user or any kind they serve (R21). They can change anything, break things, show it to anyone, record it, keep it or reset it, and switch back.
 
+**Adding this to an existing app?** First check that every query is limited to one owner or organization. This is the hardest feature to add late. See [`NEW-OR-EXISTING.md`](./NEW-OR-EXISTING.md).
+
 **The experience, in full:** it is the account switcher people know from Gmail and Chrome. You click your name at the bottom left. Under your own account are the demo people. You pick one, and the same app, at the same address, is now being used by that person, and it is full of their work. Click anything. To go back, click the name in the same corner and pick yourself. Next time, the demo is as you left it, unless you reset it.
 
 It exists because the usual ways of showing an app are bad. Your own account exposes real people. A new account is empty. A slide or a separate demo site shows something other than the product, and drifts from it within weeks.

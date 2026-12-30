@@ -7,6 +7,10 @@ was written after three projects built this way, and it includes what went wrong
 that have really learned it, and enough understanding of your own to notice a bad answer. Agents do the
 research and the building. You decide what matters, who it is for, what is good enough, and when to stop.
 
+[`/first-build`](../skills/first-build/SKILL.md) runs this method, and adds the standard features (sign-in,
+synthetic data, feedback, release notes, demo mode) at the right moments. This page assumes a new app. For an
+app that already exists, start with [`NEW-OR-EXISTING.md`](./NEW-OR-EXISTING.md).
+
 ## Three ways of thinking
 
 **First principles: what is really happening here?** Break the work into its basic parts and ask why each
@@ -83,3 +87,5 @@ Name a person and an outcome. Let the agent propose the method, then react to wh
 - **Do not aim for a number of agents.** One of the three projects used nine and took one evening. Add agents
   when the work divides cleanly.
 - **A prototype shows that something can be built.** Whether anyone wants it takes real users.
+
+**When it goes to a team,** use [`/handoff`](../skills/handoff/SKILL.md).

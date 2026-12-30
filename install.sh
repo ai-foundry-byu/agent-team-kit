@@ -36,6 +36,9 @@ cp "$KIT/worktree-commands.sh" "$TARGET/worktree-commands.sh"
 mkdir -p "$TARGET/docs"
 cp "$KIT/docs/FEEDBACK-LOOP-SPEC.md" "$TARGET/docs/FEEDBACK-LOOP-SPEC.md"
 cp "$KIT/docs/SIDEBAR-SPEC.md" "$TARGET/docs/SIDEBAR-SPEC.md"
+cp "$KIT/docs/DEMO-MODE-SPEC.md" "$TARGET/docs/DEMO-MODE-SPEC.md"
+cp "$KIT/docs/IMPERSONATION-SPEC.md" "$TARGET/docs/IMPERSONATION-SPEC.md"
+cp "$KIT/docs/NEW-OR-EXISTING.md" "$TARGET/docs/NEW-OR-EXISTING.md"
 cp "$KIT/docs/DRIVING-THE-APP.md" "$TARGET/docs/DRIVING-THE-APP.md"
 cp "$KIT/docs/MOCKUP-SHELLS-SPEC.md" "$TARGET/docs/MOCKUP-SHELLS-SPEC.md"
 # The release pipeline: the stage / promote / remove-flag skills point at these.
@@ -43,6 +46,12 @@ cp "$KIT/docs/RELEASE-PIPELINE.md" "$TARGET/docs/RELEASE-PIPELINE.md"
 cp "$KIT/docs/STAGING-TWIN-SPEC.md" "$TARGET/docs/STAGING-TWIN-SPEC.md"
 cp "$KIT/docs/RELEASE-FLAGS-SPEC.md" "$TARGET/docs/RELEASE-FLAGS-SPEC.md"
 echo "[ok] hook scripts, skills, bootstrap.sh, and the build specs in place"
+
+# Links to kit files that were not copied go to GitHub instead.
+node "$KIT/student-build/relink.mjs" "$TARGET"
+
+# The checks: one script and one list of commands, for a push and for GitHub.
+node "$KIT/student-build/install.mjs" "$TARGET" --checks
 
 # 2. .claude/settings.json (the Claude Code hook wiring).
 if [ ! -f "$TARGET/.claude/settings.json" ]; then
@@ -136,9 +145,9 @@ Installed into $TARGET. Next:
        scripts/hooks/import-boundaries.mjs   RESTRICTED_RE / ALLOWLIST
        scripts/hooks/bash-guard.mjs          SCHEMA_RE / PSQL_DDL_RE (Supabase + pnpm default)
        scripts/hooks/dev-port.mjs            port pool + RESERVED_PORT + START_HINT
-       .githooks/pre-push                    CHECK_CMD / TEST_CMD (+ your @critical E2E)
+       checks.json                           the commands run before a push (+ your @critical E2E)
        .githooks/post-merge                  migrations dir
-     Then seed the guards: run `node scripts/hooks/arch-check.mjs` once and paste
+     Then seed the guards: run \`node scripts/hooks/arch-check.mjs\` once and paste
      any over-budget files into FROZEN and any restricted importers into ALLOWLIST.
   2. (optional) Build the feedback loop: hand docs/FEEDBACK-LOOP-SPEC.md to your
      coding agent: "build the feedback loop from this spec for our stack."

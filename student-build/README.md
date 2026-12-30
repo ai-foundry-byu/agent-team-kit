@@ -1,0 +1,64 @@
+# Student build pack
+
+What a student team gets when a mentor hands them an app: the rules, skills, lessons and checks they need to
+build on it well. It is the second of two packs. The first, [`first-build/`](../first-build/README.md), is how
+the mentor makes the app they start from.
+
+**Students do not install it.** The mentor puts it in the project before the handoff, so it arrives with the
+code. Each student clones the project, opens it in their tool, and types `/start` (`$start` in Codex).
+
+## What is in it
+
+| Part | What it does | Can it be skipped? |
+|---|---|---|
+| **Instructions** in `AGENTS.md`; `CLAUDE.md` points to it | How this team builds | Yes. It is guidance |
+| **Skills**: `start`, `submit`, `spec`, `mockup`, `fix-bug`, `regression-check`, `user-test`, `tour`, `learn-field`, `share-memory` | The way to do each common job | Yes |
+| **Lessons** in `.claude/team-memory/` | Fourteen short ones, and the team adds its own | Yes |
+| **The guard**, before an agent runs a command | Stops commits and pushes to `main`, force pushes, skipped checks, and lost work | Yes, in a tool with no hooks |
+| **Checks before a push** | The project's tests, and a search for keys | Yes, on purpose |
+| **Checks and review on GitHub** | The same tests, plus a teammate's approval, plus the mentor's for risky parts | **No, once branch protection is on** |
+
+The last line is the one to rely on. The others make it rare that anything gets that far.
+
+There is no skill here that releases to real users. The mentor does that, or names someone.
+
+## Which tools it works in
+
+| | Instructions | Skills | Guard | Push checks | GitHub |
+|---|---|---|---|---|---|
+| Claude Code: terminal, VS Code, desktop | Yes | Yes | Yes | Yes | Yes |
+| Codex | Yes | Yes | After the student approves it once with `/hooks` | Yes | Yes |
+| Another agent that reads `AGENTS.md` | Yes | By asking it to read the file | No | Yes | Yes |
+| No agent | | | No | Yes | Yes |
+
+The skills are copied to `.claude/skills` and `.agents/skills`, because each tool looks in its own place and
+linked folders are unreliable on Windows. `scripts/doctor.mjs` says so if the two drift apart.
+
+## For the mentor
+
+`/handoff` does all of this and more. By hand:
+
+```
+node student-build/install.mjs /path/to/project --only
+node student-build/install.mjs /path/to/project --check
+```
+
+The first adds the pack. `--only` also removes the kit's other skills, such as `push`, which releases to
+production, and the parts made for one person running many agents. The second lists what is still blank. It never commits and never touches the app's code. Running
+it again updates what nobody has edited, and lists what it kept.
+
+On the mentor's own computer, `git config student-build.role mentor` lets them push to `main`.
+
+**Turn on branch protection,** or the last row of the table is not true. GitHub does not enforce it on private
+repositories in a free organization, so check the plan before the first client project.
+([About protected branches](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches))
+
+## The files
+
+| File | What it is |
+|---|---|
+| `pack.json` | Which skills, lessons and documents go in. Change the pack here |
+| `install.mjs` | Puts it in a project, or updates it |
+| `files/` | The instructions, handoff page, guard, checks, and GitHub settings |
+| `skills/` | The two skills only students need |
+| `memories/` | The three lessons only students need |

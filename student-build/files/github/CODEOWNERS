@@ -1,0 +1,12 @@
+# Changes to these need the mentor's approval. Everything else needs any one teammate.
+# Replace REPLACE-WITH-MENTOR with a GitHub username, and add this app's risky folders:
+# sign-in, permissions, database migrations, payments.
+/.github/            @REPLACE-WITH-MENTOR
+/.githooks/          @REPLACE-WITH-MENTOR
+/scripts/hooks/      @REPLACE-WITH-MENTOR
+/scripts/checks.mjs  @REPLACE-WITH-MENTOR
+/.claude/settings.json @REPLACE-WITH-MENTOR
+/.codex/             @REPLACE-WITH-MENTOR
+/checks.json         @REPLACE-WITH-MENTOR
+/AGENTS.md           @REPLACE-WITH-MENTOR
+/CLAUDE.md           @REPLACE-WITH-MENTOR

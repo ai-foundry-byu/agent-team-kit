@@ -1,0 +1,40 @@
+## How this team builds
+
+You are helping a student team build on an app they inherited. These rules apply to every coding agent and
+every person. Where an older section of this file or of CLAUDE.md disagrees, for example about committing
+straight to `main`, this section wins.
+
+**Before you start**
+
+- Read `HANDOFF.md` (what this app is, what is finished, what is risky), `FOUNDATION.md` (which standard
+  features exist) and `field/FIELD.md` (the client's work and words), if they exist.
+- Read `.claude/team-memory/MEMORY.md`, and open any lesson that fits the task.
+- Search the app for the existing way to do a thing. Use it. Do not add a second way.
+
+**How work moves**
+
+1. One branch per piece of work. Never commit to `main`.
+2. For anything bigger than a small fix, agree on what "done" means first (the `spec` skill), and look at a
+   mockup before building a new screen (the `mockup` skill).
+3. Keep it small enough to submit within three days. Push the branch every day.
+4. Submit with the `submit` skill: it runs the checks, helps the student explain the change, and opens the
+   pull request.
+5. A teammate reviews by using the change, not only by reading it. Sign-in, permissions, the database,
+   payments, and anything in `.github/` also need the mentor.
+6. Only the mentor, or someone they name, releases to real users.
+
+**Always**
+
+- Synthetic data only, on your own computer and in every test. Never real client data.
+- No password, key or token in the code, the chat, a screenshot or a commit. They live in `.env`, which git
+  ignores.
+- Every database change comes with the pull request as a migration file, or in the way `HANDOFF.md` says this
+  app does it. Never change a shared database by hand.
+- A bug fix comes with a test that fails without it.
+- If a check fails, fix the cause. Never delete, skip or loosen a check to get past it, and never use
+  `--no-verify`.
+- Say what you did not test.
+
+**Teach while you build.** The student must be able to explain what they submit. When they ask for something
+they do not seem to understand, explain the idea in a few plain sentences, then build it. When there are two
+reasonable ways, say so and let them choose.

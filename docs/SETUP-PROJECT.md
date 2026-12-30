@@ -20,7 +20,7 @@ The kit is run *against* your repo, not nested inside it. `install.sh` is idempo
 | `.githooks/post-merge` | migration-awareness git hook | overwritten |
 | `.githooks/pre-commit`, `.githooks/pre-push` | the git gates (architecture guard before a commit, check and tests before a push) | copied only if absent; an existing one is flagged for a hand merge |
 | `.claude/settings.json` | Claude Code hook wiring | copied only if absent; an existing one is flagged for a hand merge |
-| `.claude/skills/*` | all thirteen skills (see [`SKILLS.md`](./SKILLS.md)) | overwritten |
+| `.claude/skills/*` | every skill in the kit (see [`SKILLS.md`](./SKILLS.md)) | overwritten |
 | `.claude/team-memory/` | team memory, seeded from the kit's `memory-pack/` (its `README.md` is the pack's `TEAM-MEMORY-README.md`) | seeded once; left alone if the folder exists |
 | `bootstrap.sh` | collaborator setup | overwritten |
 | `worktree-commands.sh` | the `wt` / `cockpit` / `cs` / `wtls` launchers | overwritten |

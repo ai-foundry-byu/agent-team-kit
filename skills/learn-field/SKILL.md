@@ -32,6 +32,10 @@ thin. Then keep going; this is reading, so it needs no approval.
 Follow the project's confidentiality rules. If the client is confidential, their name and facts stay out of
 web searches: search for the field, never for them.
 
+**If an app already exists,** the client's or yours, it is a source too. Use it as each kind of person before
+you read its code. Its fields and exceptions are answers somebody already worked out: ask why each odd one is
+there. Where the app and the client disagree about how the work goes, write down both, and ask.
+
 ## 2. Ride one case, start to finish
 
 In *The Magic School Bus*, a class learns how something works by going through it. Do that here. Choose one

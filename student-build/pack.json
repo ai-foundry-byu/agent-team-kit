@@ -1,0 +1,21 @@
+{
+  "version": "1.0.0",
+  "skills": ["spec", "mockup", "fix-bug", "regression-check", "user-test", "tour", "learn-field", "share-memory"],
+  "packSkills": ["start", "submit"],
+  "docs": [
+    "FEEDBACK-LOOP-SPEC.md", "SIDEBAR-SPEC.md", "DEMO-MODE-SPEC.md", "IMPERSONATION-SPEC.md",
+    "RELEASE-FLAGS-SPEC.md", "WALKS-AND-SWEEPS-SPEC.md", "MOCKUP-SHELLS-SPEC.md",
+    "DISPOSABLE-ENVIRONMENT.md", "DRIVING-THE-APP.md", "NEW-OR-EXISTING.md"
+  ],
+  "memories": [
+    "check-a-secrets-shape-never-print-it.md", "design-first-then-verify.md",
+    "develop-against-a-disposable-copy.md", "every-mutating-button-gives-feedback.md",
+    "fence-outward-writes-at-one-chokepoint.md", "format-only-touched-files.md",
+    "keep-a-small-green-critical-suite.md", "real-icons-not-emoji.md",
+    "subtraction-audit-on-redesign.md", "verify-proportional-to-risk.md",
+    "verify-with-the-real-build.md"
+  ],
+  "notForStudents": {
+    "memories": ["commit-freely-never-push.md"]
+  }
+}

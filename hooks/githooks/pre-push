@@ -30,6 +30,12 @@ if [ -t 0 ]; then : ; else
   esac
 fi
 
+# A project with checks.json lists its commands there, so this file needs no
+# editing and GitHub can run the same ones.
+if [ -f scripts/checks.mjs ] && [ -f checks.json ]; then
+  exec node scripts/checks.mjs
+fi
+
 echo "→ pre-push: $CHECK_CMD && $TEST_CMD (fast gate before a push)…"
 
 if ! $CHECK_CMD; then

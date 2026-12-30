@@ -2,6 +2,21 @@
 
 **A working setup for building real software with Claude Code agents: one person or a small team directing many agents, from the first mockup to a release and the bug reports that come back.**
 
+## Start here
+
+| You want to | Go to | Command |
+|---|---|---|
+| **Start an app,** and get to a first version in a day or two | [`first-build/`](./first-build/README.md) and [the method](./docs/CALL-TO-PROTOTYPE.md) | `/first-build` |
+| **Hand an app to a team** of students or new developers | [`student-build/`](./student-build/README.md) | `/handoff`, then they type `/start` |
+| **Add the kit to an app you already have** | [New app or existing app](./docs/NEW-OR-EXISTING.md), then [`ADOPT.md`](./docs/ADOPT.md) | `install.sh` |
+| **Add one feature** (feedback, demo mode, View as, release notes) | The build specs in [`docs/`](#whats-in-here-repository-map) | "Build this from the spec" |
+| **Run many agents at once** without collisions | [Two ways to run it](#two-ways-to-run-it-pick-one) | `cs`, `wt`, `cockpit` |
+
+**New app or existing one?** Most of this works for both, and [one page](./docs/NEW-OR-EXISTING.md) says what
+changes. A team taking over an app always has an existing one, even if it is two days old.
+
+## What is in it
+
 It started as a fix for parallel agents colliding on ports, the database, and the git tree. It now covers most of the loop around the code. The highlights:
 
 | Highlight | What it gives you | Where it lives |
@@ -69,6 +84,15 @@ agent-team-kit/
 ├── bootstrap.sh                  # a collaborator's one-time local setup (run after cloning)
 ├── worktree-commands.sh          # shell launchers: cs / wt / cockpit / wtls (named, remote-control)
 │
+├── first-build/                  # pack 1: build a first version in a day or two, with the standard features in it
+│   ├── FOUNDATION.md             # copied into the project: each standard feature is done, not yet, or not needed
+│   └── check.mjs                 # what is due next, and what is still unanswered
+├── student-build/                # pack 2: what a student team receives with the app
+│   ├── install.mjs               # puts the pack in a project, or updates it (Mac, Windows, Linux)
+│   ├── pack.json                 # which skills, lessons and documents go in
+│   ├── files/                    # instructions, HANDOFF.md, the guard, the checks, GitHub settings
+│   └── skills/                   # start (set up, learn the app, first change), submit (open or review a change)
+│
 ├── hub/                          # hub-and-spokes: one command center per project, content mounted via --add-dir
 │   ├── install-hub.sh            # one-time: create ~/hubs, install the dispatcher + template, add the `hub` alias
 │   ├── hub                       # dispatcher: hub ls / hub new <name> / hub <name>
@@ -106,6 +130,8 @@ agent-team-kit/
 │   ├── regression-check/         # impact analysis + behavior tests on shared-code changes
 │   ├── fix-bug/                  # load an in-app bug report from the DB and fix it
 │   ├── ux-critique/              # agentic UX critic: walk a flow, file findings as bugs
+│   ├── first-build/              # build a first version, bringing in each standard feature when it is cheapest
+│   ├── handoff/                  # get an app ready for a team, and prove a newcomer can start
 │   ├── learn-field/              # learn an unfamiliar field: ride one case, map seven areas, check it, name the hard part
 │   ├── tour/                     # after shipping: a checklist page that walks one person through what is new
 │   ├── user-test/            # agents use the app as specific people, then confirm, fix and retest
@@ -128,6 +154,7 @@ agent-team-kit/
 │
 └── docs/                         # the reading
     ├── ADOPT.md                  # START HERE to install: the 3 adoption paths + prerequisites
+    ├── NEW-OR-EXISTING.md        # what changes between a new app and an existing one
     ├── CALL-TO-PROTOTYPE.md      # the method: from a first client call to a live prototype in eight steps
     ├── SETUP-PROJECT.md          # owner install reference (customize knobs, what's tracked)
     ├── SETUP-COLLABORATOR.md     # a teammate joining a repo that already has the kit

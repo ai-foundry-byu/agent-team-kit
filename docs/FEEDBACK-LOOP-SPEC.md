@@ -2,6 +2,8 @@
 
 A stack-agnostic specification for an **AI-native in-app feedback and bug-reporting loop**: a widget that captures a report with rich machine context, an admin inbox to triage it, a handoff that loads that full context into a coding agent, and a close-the-loop step that resolves the report and notifies the reporter, bound to the fix commit itself.
 
+**Adding this to an existing app?** Find how people report problems today, and move or keep that path on purpose. See [`NEW-OR-EXISTING.md`](./NEW-OR-EXISTING.md).
+
 This is a spec, not code, so a coding agent can build it in whatever stack you use (SvelteKit, Next/React, Remix, Rails, anything). It assumes **Postgres + Supabase** as the default and calls out what is Supabase-specific with a generic equivalent each time. It pairs directly with the bundled [`fix-bug`](../skills/fix-bug/SKILL.md) skill, which is the agent side of the loop.
 
 ---

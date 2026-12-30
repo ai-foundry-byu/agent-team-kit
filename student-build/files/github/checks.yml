@@ -1,0 +1,23 @@
+# Runs on every pull request. Nothing merges until it passes.
+# The commands live in checks.json, so a laptop and GitHub run the same ones.
+name: checks
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: NODE_VERSION
+      # Not a JavaScript app? Add its setup step here (for example actions/setup-python).
+      - run: corepack enable
+      - run: node scripts/checks.mjs --ci

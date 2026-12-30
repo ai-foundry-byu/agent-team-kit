@@ -2,6 +2,8 @@
 
 A stack-agnostic specification for a **collapsible left navigation rail** in the Claude-web model: an expanded panel that collapses to an icon-only rail (and optionally a thin closed strip), where **every icon holds its exact vertical position across the collapse**. That pinning is the signature of the pattern and the thing most implementations get subtly wrong.
 
+**Adding this to an existing app?** People have habits. Move things once, behind a flag, and keep old links working. See [`NEW-OR-EXISTING.md`](./NEW-OR-EXISTING.md).
+
 The rail is for computers. [On a phone](#on-a-phone-the-rail-becomes-tabs) the same list becomes bottom tabs and a More sheet.
 
 Like the [feedback-loop spec](./FEEDBACK-LOOP-SPEC.md), this is a spec, not code, so a coding agent can build it in any stack (SvelteKit, Next/React, Remix, anything). It is grounded in a real, shipped implementation. It also specifies the **version chip + release-notes** plumbing in the header, which couples directly to the bundled [`push`](../skills/push/SKILL.md) skill (covered in section 8).

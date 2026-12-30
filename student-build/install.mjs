@@ -1,0 +1,228 @@
+#!/usr/bin/env node
+/**
+ * Put the student build pack into a project. Safe to run again: it updates
+ * what nobody has edited and leaves the rest alone.
+ *
+ *   node student-build/install.mjs <project>          install or update
+ *   node student-build/install.mjs <project> --only   also remove the kit's
+ *        other skills (release to production, live calls, ...), when unedited
+ *   node student-build/install.mjs <project> --check  say what is left to fill in
+ *   node student-build/install.mjs <project> --checks only the checks (install.sh uses this)
+ *
+ * Works on Mac, Windows and Linux. Never commits, never touches app code.
+ */
+import fs from "node:fs";
+import path from "node:path";
+import { createHash } from "node:crypto";
+import { execFileSync } from "node:child_process";
+import { fileURLToPath } from "node:url";
+import { relink } from "./relink.mjs";
+
+const PACK = path.dirname(fileURLToPath(import.meta.url));
+const KIT = path.join(PACK, "..");
+const args = process.argv.slice(2);
+const target = path.resolve(args.find((a) => !a.startsWith("--")) || ".");
+const at = (...p) => path.join(target, ...p);
+const read = (f) => fs.readFileSync(f, "utf8");
+const has = (f) => fs.existsSync(f);
+const say = (tag, m) => console.log(`${tag.padEnd(5)} ${m}`);
+if (!has(at(".git"))) { console.error(`${target} is not a git project.`); process.exit(1); }
+if (path.resolve(KIT) === target) { console.error("That is the kit itself."); process.exit(1); }
+
+const pack = JSON.parse(read(path.join(PACK, "pack.json")));
+const RECORD = at(".student-build.json");
+const old = has(RECORD) ? JSON.parse(read(RECORD)) : { files: {} };
+const files = {};
+const hash = (s) => createHash("sha256").update(s.replace(/\r\n/g, "\n")).digest("hex").slice(0, 16);
+/** The same file, whatever its links point to: relink.mjs changes only those. */
+const loose = (s) => hash(s.replace(/\]\([^)\s]*\)/g, "]()"));
+const kept = [], gone = [];
+
+/** The kit's parts for one person running many agents on one main. */
+const SOLO = ["bootstrap.sh", "worktree-commands.sh", ...["bash-guard.mjs", "bash-guard.sh", "dev-port.mjs", "session-release.mjs"].map((f) => "scripts/hooks/" + f)];
+const willExist = (r) => has(at(r)) || pack.docs.some((d) => r === `docs/${d}`) || [...pack.skills, ...pack.packSkills].some((s) => new RegExp(`^\\.(claude|agents)/skills/${s}/`).test(r));
+const pkgJson = () => (has(at("package.json")) ? JSON.parse(read(at("package.json"))) : {});
+const nodeVersion = () => String(Math.max(22, +(/\d+/.exec(pkgJson().engines?.node || "") || [0])[0]));
+const appName = () => pkgJson().name || path.basename(target);
+/** Drop settings entries whose script --only just removed. */
+function unhook() {
+  const f = at(".claude/settings.json");
+  if (!has(f)) return;
+  const j = JSON.parse(read(f)), dead = SOLO.filter((s) => s.startsWith("scripts/hooks/") && !has(at(s)));
+  for (const [ev, groups] of Object.entries(j.hooks || {})) {
+    for (const g of groups) g.hooks = (g.hooks || []).filter((h) => !dead.some((d) => `${h.command} ${(h.args || []).join(" ")}`.includes(d)));
+    j.hooks[ev] = groups.filter((g) => g.hooks.length);
+    if (!j.hooks[ev].length) delete j.hooks[ev];
+  }
+  fs.writeFileSync(f, JSON.stringify(j, null, 2) + "\n");
+}
+
+/** Write a file unless the team has edited it since we last wrote it. */
+function put(rel, text, { ours = [], once = false } = {}) {
+  const f = at(rel);
+  // Deleted here since we last wrote it: that was a decision, so leave it out.
+  if (!has(f) && old.files[rel]) { files[rel] = old.files[rel]; gone.push(rel); return; }
+  if (has(f)) {
+    const now = read(f);
+    if (hash(now) === hash(text)) { files[rel] = hash(text); return; }
+    const known = old.files[rel] === hash(now) || ours.some((o) => loose(o) === loose(now));
+    if (once || !known) { if (old.files[rel]) files[rel] = old.files[rel]; if (!once) kept.push(rel); return; }
+  }
+  fs.mkdirSync(path.dirname(f), { recursive: true });
+  fs.writeFileSync(f, text);
+  if (/\.githooks/.test(rel)) fs.chmodSync(f, 0o755);
+  files[rel] = hash(text);
+}
+const walk = (d) => fs.readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(path.join(d, e.name)) : [path.join(d, e.name)]));
+
+function check() {
+  const todo = [];
+  for (const f of ["HANDOFF.md", "FOUNDATION.md"]) if (!has(at(f))) todo.push(`${f} is missing`);
+  if (has(at("HANDOFF.md")) && /<[A-Za-z][^>\n]*>/.test(read(at("HANDOFF.md")).replace(/<!--[\s\S]*?-->|<https?:[^>]*>/g, ""))) todo.push("HANDOFF.md still has <blanks>");
+  if (has(at(".github/CODEOWNERS")) && read(at(".github/CODEOWNERS")).includes("REPLACE-WITH-MENTOR")) todo.push(".github/CODEOWNERS has no mentor");
+  if (!has(at("checks.json")) || !JSON.parse(read(at("checks.json"))).run?.length) todo.push("checks.json has no commands, so nothing is tested");
+  for (const f of ["CLAUDE.md", "AGENTS.md"])
+    if (has(at(f)) && read(at(f)).includes("## Concurrent agents on `main`")) todo.push(`${f} still tells agents to commit straight to main (the "Concurrent agents" section)`);
+  for (const m of pack.notForStudents.memories) if (has(at(".claude/team-memory", m))) todo.push(`.claude/team-memory/${m} is for the mentor, not a student team`);
+  if (has(at(".githooks/pre-push")) && !read(at(".githooks/pre-push")).includes("student-build:")) todo.push(".githooks/pre-push is an older one that lets anyone push to main. Replace it with the pack's (student-build/files/githooks/pre-push)");
+  const solo = SOLO.filter((f) => has(at(f)));
+  if (solo.length) todo.push(`made for one person running many agents, not a team: ${solo.join(", ")}`);
+  const extra = kitOnly();
+  if (extra.length) todo.push(`skills not meant for students: ${extra.join(", ")}`);
+  todo.forEach((t) => say("TODO", t));
+  if (!todo.length) say("ok", "ready to hand over");
+  return todo.length;
+}
+function kitOnly() {
+  const mine = new Set([...pack.skills, ...pack.packSkills]);
+  const d = at(".claude/skills");
+  return has(d) ? fs.readdirSync(d).filter((s) => !mine.has(s) && has(path.join(KIT, "skills", s))) : [];
+}
+if (args.includes("--check")) process.exit(check() ? 1 : 0);
+if (args.includes("--checks")) {
+  put("scripts/checks.mjs", read(path.join(PACK, "files/scripts/checks.mjs")));
+  detectChecks();
+  process.exit(0);
+}
+
+// First, so that nothing below links to what this removes.
+if (args.includes("--only")) {
+  for (const s of kitOnly()) {
+    const src = path.join(KIT, "skills", s), dst = at(".claude/skills", s);
+    const same = walk(dst).every((f) => { const k = path.join(src, path.relative(dst, f)); return has(k) && loose(read(k)) === loose(read(f)); });
+    if (same) { fs.rmSync(dst, { recursive: true }); say("ok", `removed the ${s} skill`); } else say("NOTE", `the ${s} skill differs from the kit's copy, so it stays. Delete it if nobody here changed it`);
+  }
+
+  for (const f of SOLO) {
+    const k = path.join(KIT, f.replace("scripts/hooks/", "hooks/scripts/"));
+    if (has(at(f)) && hash(read(at(f))) === hash(read(k))) fs.rmSync(at(f));
+    else if (has(at(f))) say("NOTE", `${f} was edited here, so it stays. It is made for one person running many agents`);
+  }
+  unhook();
+  // Links to what was just removed go to GitHub.
+  for (const f of has(at("docs")) ? walk(at("docs")).filter((f) => f.endsWith(".md")) : []) {
+    const now = read(f), next = now.replace(/\]\(\.\.\/\.claude\/(skills\/[^)\s]+)\)/g, (all, s) => (has(at(".claude", s.split("#")[0])) || !has(path.join(KIT, s.split("#")[0])) ? all : `](https://github.com/ai-foundry-byu/agent-team-kit/blob/main/${s})`));
+    if (next !== now) fs.writeFileSync(f, next);
+  }
+}
+
+// Skills: one copy where Claude Code looks, one where Codex looks.
+const skills = [...pack.skills.map((s) => path.join(KIT, "skills", s)), ...pack.packSkills.map((s) => path.join(PACK, "skills", s))];
+for (const dir of skills)
+  for (const f of walk(dir)) {
+    const src = read(f);
+    const from = path.relative(KIT, f).split(path.sep).join("/");
+    const rel = path.relative(dir, f).split(path.sep).join("/");
+    for (const home of [".claude/skills", ".agents/skills"]) {
+      const to = `${home}/${path.basename(dir)}/${rel}`;
+      put(to, relink(src, from, to, willExist), { ours: [src] });
+    }
+  }
+for (const d of pack.docs) { const src = read(path.join(KIT, "docs", d)); put(`docs/${d}`, relink(src, `docs/${d}`, `docs/${d}`, willExist), { ours: [src] }); }
+for (const f of ["scripts/hooks/student-guard.mjs", "scripts/checks.mjs", "scripts/doctor.mjs"]) put(f, read(path.join(PACK, "files", f)));
+put(".github/workflows/checks.yml", read(path.join(PACK, "files/github/checks.yml")).replace("NODE_VERSION", nodeVersion()));
+if (![".github/PULL_REQUEST_TEMPLATE.md", "PULL_REQUEST_TEMPLATE.md", "docs/pull_request_template.md"].some((f) => has(at(f)) && !old.files[".github/pull_request_template.md"]))
+  put(".github/pull_request_template.md", read(path.join(PACK, "files/github/pull_request_template.md")));
+if (["CODEOWNERS", "docs/CODEOWNERS"].some((f) => has(at(f)))) say("NOTE", "this project already has a CODEOWNERS file: add the mentor's folders to it by hand");
+else put(".github/CODEOWNERS", read(path.join(PACK, "files/github/CODEOWNERS")), { once: true });
+put("HANDOFF.md", read(path.join(PACK, "files/HANDOFF.md")), { once: true });
+
+// Lessons: add the missing ones, with their index lines.
+const TM = ".claude/team-memory";
+const lessons = [...pack.memories.map((m) => path.join(KIT, "memory-pack", m)), ...fs.readdirSync(path.join(PACK, "memories")).map((m) => path.join(PACK, "memories", m))];
+let index = has(at(TM, "MEMORY.md")) ? read(at(TM, "MEMORY.md")) : "# What this team has learned\n\n";
+for (const f of lessons) {
+  const name = path.basename(f), text = read(f);
+  put(`${TM}/${name}`, text);
+  if (has(at(TM, name)) && !index.includes(`(${name})`)) {
+    const hook = (text.match(/^description:\s*"?(.*?)"?\s*$/m) || [, ""])[1];
+    const title = name.replace(".md", "").replaceAll("-", " ");
+    index = index.replace(/\n*$/, "\n") + (index.trim().split("\n").length === 1 ? "\n" : "") + `- [${title[0].toUpperCase()}${title.slice(1)}](${name}): ${hook}\n`;
+  }
+}
+fs.writeFileSync(at(TM, "MEMORY.md"), index);
+
+// Instructions: AGENTS.md holds them, CLAUDE.md points to it.
+const A = "<!-- student-build:start -->", Z = "<!-- student-build:end -->";
+const block = `${A}\n${read(path.join(PACK, "files/AGENTS-section.md")).trim()}\n${Z}`;
+const hadClaude = has(at("CLAUDE.md")) && !/^@AGENTS\.md\s*$/m.test(read(at("CLAUDE.md")).trim().split("\n")[0]);
+let agents = has(at("AGENTS.md")) ? read(at("AGENTS.md")) : `# ${appName()}\n\n${hadClaude ? "This project's own instructions are in `CLAUDE.md`. Read that file too, before changing any code.\n\n" : ""}`;
+agents = agents.includes(A) ? agents.slice(0, agents.indexOf(A)) + block + agents.slice(agents.indexOf(Z) + Z.length) : `${agents.trimEnd()}\n\n${block}\n`;
+fs.writeFileSync(at("AGENTS.md"), agents);
+const claude = has(at("CLAUDE.md")) ? read(at("CLAUDE.md")) : "";
+if (!/^@AGENTS\.md\s*$/m.test(claude)) fs.writeFileSync(at("CLAUDE.md"), claude ? `${claude.trimEnd()}\n\n@AGENTS.md\n` : "@AGENTS.md\n");
+
+// Hooks: merged into what is there, once.
+function mergeHook(rel, entry) {
+  const f = at(rel);
+  let j = {};
+  if (has(f)) { try { j = JSON.parse(read(f)); } catch { say("NOTE", `${rel} could not be read, so the guard was not added to it`); return; } }
+  if (JSON.stringify(j).includes("student-guard.mjs")) return;
+  ((j.hooks ||= {}).PreToolUse ||= []).push(entry);
+  fs.mkdirSync(path.dirname(f), { recursive: true });
+  fs.writeFileSync(f, JSON.stringify(j, null, 2) + "\n");
+}
+mergeHook(".claude/settings.json", { matcher: "Bash|PowerShell", hooks: [{ type: "command", command: "node", args: ["${CLAUDE_PROJECT_DIR}/scripts/hooks/student-guard.mjs"] }] });
+mergeHook(".codex/hooks.json", { matcher: "^Bash$", hooks: [{ type: "command", command: 'node "$(git rev-parse --show-toplevel)/scripts/hooks/student-guard.mjs"', commandWindows: "node scripts/hooks/student-guard.mjs", statusMessage: "Checking the command" }] });
+
+// The checks: detected once, then the team's to edit.
+detectChecks();
+function detectChecks() {
+  if (has(at("checks.json"))) return;
+  const c = { install: "", run: [], ci: [] };
+  if (has(at("package.json"))) {
+    const s = JSON.parse(read(at("package.json"))).scripts || {};
+    const pm = has(at("pnpm-lock.yaml")) ? "pnpm" : has(at("yarn.lock")) ? "yarn" : has(at("bun.lock")) || has(at("bun.lockb")) ? "bun" : "npm";
+    c.install = { pnpm: "pnpm install --frozen-lockfile", yarn: "yarn install --frozen-lockfile", bun: "bun install --frozen-lockfile", npm: has(at("package-lock.json")) ? "npm ci" : "npm install" }[pm];
+    const real = (n) => s[n] && !/no test specified/.test(s[n]) && !/--watch/.test(s[n]);
+    for (const n of [["typecheck", "check", "type-check"], ["lint"], ["test:unit", "test"]]) { const k = n.find(real); if (k) c.run.push(`${pm} run ${k}`); }
+    if (real("build")) c.ci.push(`${pm} run build`);
+  }
+  fs.writeFileSync(at("checks.json"), JSON.stringify(c, null, 2) + "\n");
+  say(c.run.length ? "ok" : "NOTE", c.run.length ? `checks.json will run: ${[...c.run, ...c.ci].join(", ")}` : "found no tests to run: fill in checks.json");
+}
+
+// Git's own hook, for people and tools the agent hooks do not cover.
+const git = (...a) => { try { return execFileSync("git", ["-C", target, ...a], { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }).trim(); } catch { return ""; } };
+const hp = git("config", "--get", "core.hooksPath");
+if ((hp && hp !== ".githooks") || has(at(".husky"))) say("NOTE", `this project already runs git hooks from ${hp || ".husky"}: add "node scripts/checks.mjs" to its pre-push`);
+else {
+  put(".githooks/pre-push", read(path.join(PACK, "files/githooks/pre-push")), { ours: [read(path.join(KIT, "hooks/githooks/pre-push"))] });
+  git("config", "core.hooksPath", ".githooks");
+  git("add", "--chmod=+x", ".githooks/pre-push");
+}
+
+// Line endings and sharing rules.
+const add = (rel, lines) => { const now = has(at(rel)) ? read(at(rel)) : ""; const want = lines.filter((l) => !now.split(/\r?\n/).includes(l)); if (want.length) fs.writeFileSync(at(rel), (now ? now.trimEnd() + "\n" : "") + want.join("\n") + "\n"); };
+add(".gitattributes", [".githooks/* text eol=lf"]);
+add(".gitignore", [".env", ".env.*", "!.env.example", "!.env.sample", ".claude/settings.local.json", ".mockups/", ".specs/"]);
+const probe = [".claude/settings.json", ".claude/skills/start/SKILL.md", `${TM}/MEMORY.md`, ".student-build.json", ".agents/skills/start/SKILL.md", ".codex/hooks.json"].filter((f) => git("check-ignore", "--no-index", f));
+if (probe.length) say("NOTE", `.gitignore hides ${probe.join(", ")} from the team. Change the rule that covers it (for example ".claude/" to ".claude/*" with "!.claude/skills/")`);
+
+gone.length && say("NOTE", `left out, because they were deleted here: ${gone.join(", ")}`);
+for (const [rel, h] of Object.entries(old.files)) if (!files[rel] && has(at(rel)) && hash(read(at(rel))) === h) files[rel] = h;
+fs.writeFileSync(RECORD, JSON.stringify({ version: pack.version, files }, null, 2) + "\n");
+kept.forEach((k) => say("KEPT", `${k} differs from the pack's, so it was left alone. Compare the two`));
+say("ok", `student build pack ${pack.version} is in ${target}`);
+console.log("\nStill to do:");
+check();
