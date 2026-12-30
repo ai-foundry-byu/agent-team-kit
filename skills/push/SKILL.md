@@ -113,7 +113,9 @@ sure"; it stops only on genuine blockers (below).
    releases nothing behind a flag, so this is what tells the owner what users
    actually got. Then report the version, the themes in the notes, how many
    commits went out, what skipped staging (step 2), and that staging is now
-   behind prod and should be re-staged before anyone uses it.
+   behind prod and should be re-staged before anyone uses it. If the release
+   changed screens people use, end by offering [`/tour`](../tour/SKILL.md) for
+   whoever should see it. Offer only; do not make one.
 
 ## Stop conditions
 

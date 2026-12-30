@@ -240,6 +240,52 @@ A `/releases` page (or a "What's new" modal) that renders `releases` newest-firs
 href = "/releases?return=" + encodeURIComponent(currentPath)
 ```
 
+### 4. The Tours tab (admins only)
+
+A [tour](../skills/tour/SKILL.md) is a short list made for one person after shipping: what's new, try it, see it. The file goes out by email, and the app keeps a permanent copy here, so "what did we show them, and when" has an answer.
+
+**The page.** For an admin, `/releases` has a two-way toggle at the top: **Release notes** (the default) and **Tours**. Everyone else sees the page exactly as before, with no toggle and no hint that tours exist. The Tours tab has its own address, `/releases?tab=tours`, and keeps the `return` param.
+
+- **The list:** newest first, one row per tour: its title, who it was for, the date, the versions it covers, and the number of stops. Search by title and reader once there are more than about twenty.
+- **One tour**, at `/releases/tours/<id>`: the same three columns as the file, with thumbnails that open in place, and links to download the HTML and PDF that were sent. Show "Made for v1.4.2 on December 29" at the top, because its links open the app as it is **today**, and a screen may have moved since.
+- **Release notes link across:** an admin sees "Toured for Dana" on a release that a tour covers.
+
+**Who counts as an admin.** The people who run the product. In an app that customers use, a customer's own administrator is **not** one: tours name stakeholders and can mention unfinished work. Use the existing capability for your own staff, or add one (`can.seeTours`).
+
+**The data.** Release notes are bundled into the app because everyone may read them. **Tours must not be bundled**: anything in the client code can be read by any user, whether or not the page shows it. Keep them in the database, with files in private storage. This also means saving a tour needs no deploy.
+
+```ts
+type Tour = {
+  id: string;
+  title: string;
+  reader: string;             // "Dana", or "sprint demo"
+  line: string;               // the line under the title
+  from_commit: string;        // the period it covers
+  to_commit: string;
+  versions: string[];         // releases in that period, oldest first
+  stops: { new: string; do: string; url: string; who?: string; shots: { path: string; alt: string }[] }[];
+  extra: { also?: string[]; goal?: string; missed?: string[]; decide?: string[] };
+  html_path: string;          // the file as sent
+  pdf_path: string | null;
+  created_by: string;
+  created_at: string;
+  sent_at: string | null;     // null until someone marks it sent
+};
+```
+
+**Rules.**
+
+- **Check access on the server, twice.** The page's loader returns no tours to anyone else, and the database and the storage bucket each refuse them on their own (row-level security, a private bucket). `/releases/tours/<id>` returns 404 to everyone else. Hiding the toggle is not protection.
+- **Pictures load through signed links** that expire, made after the access check.
+- **The toggle follows the person being viewed.** When an admin is viewing as a customer, it disappears ([`IMPERSONATION-SPEC.md`](./IMPERSONATION-SPEC.md)).
+- **A sent tour does not change.** Before it is sent it can be saved again under the same id. Afterward a correction is a new tour, so the record matches what the person received.
+- **Keep them.** No expiry and no automatic cleanup. An admin can delete one made by mistake, after confirming.
+- **Pictures show synthetic data only**, as in the file.
+
+**The save command.** One script, `tour:save <folder>`, reads `tour.json`, uploads the pictures, HTML and PDF, and writes the row with the service key. It prints the tour's address. `tour:save --sent <id>` stamps `sent_at`, and `tour:last <reader>` prints that reader's last sent tour, which is where the next one starts. The page itself never writes tours, except for an admin's **Mark as sent** and **Delete**.
+
+**Check it is done.** Signed in as an ordinary user, as a customer's administrator, and signed out: `/releases` shows no toggle, `/releases?tab=tours` shows the release notes, a tour's address gives 404, a direct database read returns nothing, and a picture's storage path is refused. The page source holds no tour text in any of the three.
+
 ### How `push` drives it
 
 The bundled [`push`](../skills/push/SKILL.md) skill is the producer for this consumer. On a release it:
@@ -249,7 +295,7 @@ The bundled [`push`](../skills/push/SKILL.md) skill is the producer for this con
 3. bumps the version in `releases.ts` and `package.json` together,
 4. commits as a release and pushes.
 
-So the sidebar spec and the skill interlock: **build the three pieces above** (version source, `releases` data, `/releases` surface), and `push` keeps them current every time you ship. The skill as bundled references these by the source app's names (`src/lib/content/releases.ts`, `CURRENT_VERSION`, `/releases`), adapt those paths to where you put them. (See `docs/SKILLS.md` for why `push` is shaped the way it is.)
+So the sidebar spec and the skill interlock: **build the three pieces above** (version source, `releases` data, `/releases` surface), and `push` keeps them current every time you ship. The Tours tab is filled by [`tour`](../skills/tour/SKILL.md), which you run after a release when someone in particular should see it. The skill as bundled references these by the source app's names (`src/lib/content/releases.ts`, `CURRENT_VERSION`, `/releases`), adapt those paths to where you put them. (See `docs/SKILLS.md` for why `push` is shaped the way it is.)
 
 ---
 
@@ -281,3 +327,4 @@ The behavior and the **measurements** (frozen 40px icon column at x=0, fixed 32p
 9. **Footer**, the account row collapsing to just the avatar (same fixed row height).
 10. **Responsive**, off-canvas drawer + hamburger + backdrop below `md`; content margin = sidebar width on desktop only.
 11. **Version chip + release notes**, the three pieces above, wired to the bundled `push` skill.
+12. **Tours tab**, admins only: the toggle on `/releases`, the `tours` table and private bucket, the `tour:save` command, and the access checks in section 4, wired to the bundled `tour` skill.

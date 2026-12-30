@@ -28,7 +28,8 @@ The command alone is enough.
 manager", leave the name blank, and say so. Work out what they care about, which role they sign in with, and
 which device they use. If `personas/USERS.md` or `field/FIELD.md` exists, read it.
 
-**Period.** Read `.tours/log.json` in the project. Start from where this reader's last tour ended. With no
+**Period.** Find this reader's last sent tour: `tour:last <reader>` if the project has it, otherwise
+`.tours/log.json`. Start from where that one ended. With no
 earlier tour, use the last 24 hours; if nothing went live in that time, use the latest release. State the
 period in the chat, with the commits it runs between.
 
@@ -115,9 +116,15 @@ the PDF too.
 
 ## 5. Record it
 
-Add to `.tours/log.json`: reader, date, first and last commit, the live address, and the stop titles. The
-next tour for that reader starts at the last commit. If the user says this one was never sent, remove its
-entry so nothing is skipped.
+**Save it in the app** when the project has a Tours tab on its release notes page (admins only; section 4 of
+the version chip part of [`SIDEBAR-SPEC.md`](../../docs/SIDEBAR-SPEC.md)). Run `tour:save <folder>` and give
+the user the address it prints. Saving again before it is sent replaces the same tour. When the user says they
+sent it, run `tour:save --sent <id>`. The next tour for that reader starts where the last **sent** one ended,
+so an unsent tour skips nothing.
+
+**If the project has no Tours tab,** add an entry to `.tours/log.json` (reader, date, first and last commit,
+stop titles, sent or not), and offer once to build the tab from the spec. Do not put tours in the
+release-notes file: that ships to every user.
 
 In the chat, give the period, the number of stops and minutes, anything you left off and why, and the file's
 full path.
