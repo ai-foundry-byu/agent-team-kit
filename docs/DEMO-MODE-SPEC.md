@@ -221,7 +221,7 @@ In the demo the account menu has the same layout, with the person's own account 
 | | Whose data | May change things | Who may use it | For |
 |---|---|---|---|---|
 | **Demo mode** | Synthetic, your own copy | Yes, anything | Everyone | Showing, learning, recording. No bar |
-| **Impersonate** ([spec](./IMPERSONATION-SPEC.md)) | A real person's | No, by default | The people who run the app, by rank | Seeing what that person sees, to fix a problem. A bar across the whole app, always |
+| **View as**, or impersonation ([spec](./IMPERSONATION-SPEC.md)) | A real person's | No, by default | The people who run the app, by rank | Seeing what that person sees, to fix a problem. A bar across the whole app, always |
 | **Staging** ([spec](./STAGING-TWIN-SPEC.md)) | A fenced copy of production | Yes | The team | Testing a release |
 | **Test database** ([doc](./DISPOSABLE-ENVIRONMENT.md)) | Seeded | Yes | Developers and agents | Building |
 

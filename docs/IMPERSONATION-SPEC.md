@@ -1,10 +1,10 @@
-# Impersonation, a build spec
+# Impersonation ("View as" on screen), a build spec
 
 A stack-agnostic specification for letting the builder of an app, or any admin, **open any page of the site as if they were a specific user**: the same navigation, the same screens, the same data, the same redirects, the same API answers. Nothing is mocked or redrawn. The server resolves a different identity for the request, the app renders for it, and one bar across the top of the app says so and offers the way out.
 
 It is a **support tool for the people who run the app**, and for anyone below them you choose to allow, such as a teacher for their own students (`R4`): see what this person sees, and find out why something is wrong for them. It shows real people's data. It is not the way to show the app to someone. That is [demo mode](./DEMO-MODE-SPEC.md), which is open to everyone, uses synthetic data, and needs no bar. The two are compared in [section 13 of that spec](./DEMO-MODE-SPEC.md#13-what-demo-mode-is-not).
 
-**The word is "impersonate", everywhere**: the button, the bar, the code, the logs, the help text and these docs. Do not use "view as", "act as", "log in as" or "masquerade" for it. One word means one feature, and it is honest about what is happening.
+**Two words, one rule.** Anything a person can see says **View as**: the button, the bar, messages, help text, the log page. Code, tables, routes, logs and these docs say **impersonation**, the standard technical term. Never put "impersonate" on a screen: it sounds like pretending to be someone, which alarms the teacher who sees it beside a student's name and the customer who hears support did it. "View as" is also accurate, because by default a session can only look. Use no third word ("log in as", "masquerade", "assume"). **Acting as** appears only in an `acting` session, where changes are allowed (R28).
 
 This is a spec, not code. A coding agent can build it in any stack (SvelteKit, Next/React, Rails, Django, Laravel, anything). It assumes **Postgres + Supabase** as the reference and gives the generic equivalent wherever that matters. It is grounded in two shipped builds: a **person** impersonation in a grading platform (signed session, a token minted as the target, rank ladder, audit) and a **role** preview in an alumni portal (one resolver for pages and API, narrow-only, a bar that works collapsed and on a phone). Each did something the other did not, and each had gaps the other had already closed. This spec is the union, with the gaps closed. The lessons are at the end.
 
@@ -89,7 +89,7 @@ If any screen reads the actor's role or queries the account row itself, the impe
 
 The feature does **not** need to live behind an admin panel. The authority check lives on the server (section 4). The door is just a convenience, and it belongs wherever the actor is **already looking at the person**. Show a door only to an actor who would pass `mayImpersonate` for that subject, so a door never leads to a refusal.
 
-**R10. Door 1, contextual (primary).** An **Impersonate** action on the person, everywhere the person appears to someone allowed to impersonate them:
+**R10. Door 1, contextual (primary).** A **View as** action on the person, everywhere the person appears to someone allowed to impersonate them:
 
 - their profile or directory page;
 - their row in any list: user admin, class roster, member directory, org members;
@@ -98,7 +98,7 @@ The feature does **not** need to live behind an admin panel. The authority check
 
 This is the door that gets used. In the alumni portal the natural place was the dashboard and the member pages, not an admin screen; in the grading platform it was the user list *and* the class roster. Put a small, quiet icon-plus-label action there. It does not need to be prominent, because the people who use it know to look for it.
 
-**R11. Door 2, global picker.** One **Impersonate...** entry in the account menu (or a command palette) that opens a search over the people the actor may impersonate, scoped by `mayImpersonate` on the server. This is for "I know the name, I am somewhere else." In role mode the same menu lists the personas, minus the current one. Search by name and email, cap the result count, and never return people the actor could not impersonate.
+**R11. Door 2, global picker.** One **View as...** entry in the account menu (or a command palette) that opens a search over the people the actor may impersonate, scoped by `mayImpersonate` on the server. This is for "I know the name, I am somewhere else." In role mode the same menu lists the personas, minus the current one. Search by name and email, cap the result count, and never return people the actor could not impersonate.
 
 **R12. Door 3, deep link ("open this page as them").** The highest-value door for support: from a bug report, **"Open as reporter"** starts a session for the reporter and lands on the exact URL they reported from. Generalize it as `startImpersonation(subject, { landOn: url })`. If the subject cannot open that URL, land on the subject's home and say so.
 
@@ -178,7 +178,7 @@ impersonation_sessions (
 
 The rule people get wrong: impersonation is for **looking**. A write made while impersonating is recorded as the subject unless you do something about it, and "the data says the student did it" is the worst failure this feature has.
 
-**R26. `support` (default): read-only.** The server refuses every mutating request (non-GET HTTP methods, form actions, RPC mutations) with a clear message: "You are impersonating Jane. Exit to make changes." Enforce it in the same middleware that runs the resolver, not per handler, so a new handler is covered by default. Disable mutating controls in the UI too, but the server is the guard.
+**R26. `support` (default): read-only.** The server refuses every mutating request (non-GET HTTP methods, form actions, RPC mutations) with a clear message: "You are viewing as Jane. Exit to make changes." Enforce it in the same middleware that runs the resolver, not per handler, so a new handler is covered by default. Disable mutating controls in the UI too, but the server is the guard.
 
 **R27. Reads that write are writes.** Some GETs mutate: opening a notification marks it read, opening an assignment stamps "first viewed", visiting updates "last seen", a page view advances a tour. In support mode these must not fire for the subject. List them, and gate each on `viewer.session == null`. Otherwise the admin's look clears Jane's unread badge, and Jane's teacher sees that she opened the feedback when she did not.
 
@@ -203,7 +203,7 @@ In role mode the writes are the actor's own and land on the actor's account, so 
 
 **R31. Exit returns the actor to where they were.** Exit ends the row (`end_cause = exit`), clears the cookie, clears client caches (R23), and lands on `return_to` if the actor can open it, else the current page if the actor can open it, else the actor's home. Exit is a POST, works from every page, and works even if the session row is already gone.
 
-**R32. Expiry is never silent.** When a request arrives with a session that has expired, been revoked (R6 failed) or been ended in another tab, do **not** quietly continue as the actor. Render a short interstitial: "You stopped impersonating Jane at 3:42 (the hour ran out). You are back as yourself." with links to "Return to where I was" and "Impersonate Jane again". A page that silently switches from Jane's data to the admin's data mid-investigation is a convincing lie: in one build, an admin diagnosed a "missing rubric" bug that was really their own view after the hour ran out (Lesson L6). Mark the row `end_cause = expired`.
+**R32. Expiry is never silent.** When a request arrives with a session that has expired, been revoked (R6 failed) or been ended in another tab, do **not** quietly continue as the actor. Render a short interstitial: "You stopped viewing as Jane at 3:42 (the hour ran out). You are back as yourself." with links to "Return to where I was" and "View as Jane again". A page that silently switches from Jane's data to the admin's data mid-investigation is a convincing lie: in one build, an admin diagnosed a "missing rubric" bug that was really their own view after the hour ran out (Lesson L6). Mark the row `end_cause = expired`.
 
 **R33. The countdown is live.** The bar's remaining time ticks (a timer, not a value computed once at render). In the last five minutes it changes tone and offers "Extend" (which re-runs R6 and R7's recency check and pushes `expires_at`), so an expiry is never a surprise.
 
@@ -216,16 +216,16 @@ The actor sees the site at full fidelity with one addition.
 **R34. One bar, across the full width of the app, whenever a session is active.** It sits above everything, the left rail included, and pushes the whole app down by its own height, so it covers nothing. It looks the same in every app:
 
 ```
-| (eye)  Impersonating Jane Doe, teacher · Riverside School      42 min left   Extend   [ Exit ] |
+| (eye)  Viewing as Jane Doe, teacher · Riverside School         42 min left   Extend   [ Exit ] |
 |------------------------------------------------------------------------------------------------|
 | rail            | page, exactly as Jane sees it                                                |
 ```
 
-- **Words:** "Impersonating Jane Doe, teacher" for a person, "Impersonating a student (your own data)" for a role. Then the time left. The reason and the account's details open from the name.
+- **Words:** "Viewing as Jane Doe, teacher" for a person, "Viewing as a student (your own data)" for a role. Then the time left. The reason and the account's details open from the name.
 - **Exit is always the last thing on the right**, a button with the word, never only an icon.
 - **It cannot be dismissed, folded or hidden**, in any mode, on any page, by any setting. It stays put when the page scrolls, and full-screen views, dialogs and sheets open below it.
-- **Same bar, one strong color** kept for this and used nowhere else in the app. `acting` changes the color to the warning tone and adds "Changes are recorded as made by you for Jane."
-- **Phone:** the same bar, one line, at the very top and inside the safe area: "Impersonating Jane Doe" and **Exit**. Long names shorten; Exit never does.
+- **Same bar, one strong color** kept for this and used nowhere else in the app. `acting` changes the color to the warning tone and the words to "Acting as Jane Doe. Changes are recorded as made by you for Jane."
+- **Phone:** the same bar, one line, at the very top and inside the safe area: "Viewing as Jane Doe" and **Exit**. Long names shorten; Exit never does.
 - **Built once, in the app shell**, from `viewer.session`, so no page can forget it. The shell sets one height value (`--impersonation-bar`, zero when there is no session), and everything fixed to the top of the window, the rail included, is offset by it.
 - **Accessibility:** the bar is a landmark with an accessible name, Exit is reachable by keyboard from anywhere, and the words carry the meaning, not the color alone.
 - **Tab title:** prefix the document title ("[Jane Doe] Dashboard") so a background tab shows it too.
@@ -302,7 +302,7 @@ Walk the matrix of **subjects × gated surfaces**, not a sample.
 **UI**
 - The bar spans the full width on every page, at desktop and phone widths, with the rail open, folded and closed, and over full-screen views, dialogs and sheets. It covers nothing, stays on scroll, and cannot be dismissed. Exit works from each.
 - Below the bar, the page and rail match a screenshot of the subject's own session. No other impersonation notice appears.
-- Search the app's text and code for "view as" and its cousins. None are left.
+- Search the text people can see for "impersonat", "log in as" and "masquerade". None are left. "Acting as" appears only in an acting session.
 - Exit lands on `return_to`; a role-preview exit refreshes in place.
 - The countdown ticks; Extend works; expiry shows the interstitial.
 - A feedback report filed during a session is attributed to the actor and flagged.
@@ -325,4 +325,4 @@ Walk the matrix of **subjects × gated surfaces**, not a sample.
 - **L12. A cookie that outlives the sign-out.** A browser-set preview cookie survived sign-out for a day. Set it server-side and clear it on sign-out (R16, R19).
 - **L13. Framework control flow inside `try`.** A redirect implemented as a thrown exception was caught by the surrounding error handler, so the start "succeeded" and went nowhere. If your framework redirects by throwing, re-throw it from every `catch` on the start and exit paths.
 - **L14. Admin checks that disagree.** During a role preview, admin pages redirected and one admin API refused, but the bug-inbox actions read the real role directly and kept working. That is a missed R1 read; the grep in checklist step 4 is how you find them.
-- **L15. A notice that moves is a notice that is missed.** Different builds put it in the rail, in a dismissible banner and in a chip on the page, under two different names. People who worked in more than one app had to look for it each time, and a folded rail nearly hid it. It is now one bar, in one place, with one word, in every app (R34).
+- **L15. A notice that moves is a notice that is missed.** Different builds put it in the rail, in a dismissible banner and in a chip on the page, under several names. People who worked in more than one app had to look for it each time, and a folded rail nearly hid it. It is now one bar, in one place, with the same words, in every app (R34).
