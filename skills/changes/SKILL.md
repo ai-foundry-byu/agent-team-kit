@@ -92,7 +92,9 @@ three lines what matters most.
 
 **If a mockup, spec or bug preview was approved,** add a section, "Built as approved?", with one line per number: `matches`, or
 what is different and why. Get After from what was built, not from what was approved. A difference goes to the user
-before anything is sent.
+before anything is sent. **Bring what was approved into the page's folder:** its picture, cropped, and the
+requirements it had to meet, in plain words. Mockups, specs and `.bugs/` stay on your computer, so without this a teammate
+cannot check. Never copy a reporter's own screenshot or name.
 
 ## Who uses this
 

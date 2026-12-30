@@ -61,11 +61,10 @@ on the screen. Then go through the whole route once:
 1. `git switch -c <short-name>`.
 2. Find the file together. Show how you found it.
 3. Change it and look at it in the app.
-4. Commit, then use the `submit` skill. It makes their first "What changed" page. Go through it with them:
+4. Commit, then use the `submit` skill. It opens the pull request and makes their first "What changed" page. Go through it with them:
    Today next to After, the number on the picture and the line in the code it stands for. This is how every change
    on this team is reviewed.
-5. When they say to send it, open the pull request.
-6. Their teammate reviews it, and they review the teammate's.
+5. Their teammate reviews it, and they review the teammate's.
 
 They are started when that pull request is merged. Tell them what comes next: the first task under "Yours
 now" in `HANDOFF.md`, beginning with the `spec` skill if it is more than a small fix.
