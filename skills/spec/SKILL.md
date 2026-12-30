@@ -148,3 +148,7 @@ Say plainly:
   check sheet the user drives by hand (the default)**, or **walk mode** if they
   want the runner. Do not present walk mode as the default, or as already agreed
   because Step 4 scaffolded a skeleton.
+
+**What comes next:** `/build-spec` builds it. The approved spec and mockup are then the
+plan that the [`changes`](../changes/SKILL.md) skill compares the finished work with, so do not
+draw the change a second time.

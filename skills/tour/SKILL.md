@@ -40,7 +40,20 @@ reader, is not on the tour.
 ## 2. Turn changes into things to do
 
 Read the commits, release notes and diffs in the period, then **look at the app**, because commit messages
-leave things out. Sort what you find:
+leave things out.
+
+**Start from the "What changed" pages** when the project has a `changes/` folder. For each page added in the
+period, run `node <the changes skill>/changes.mjs --still changes/<name> <the live commit>`:
+
+- **SAME**: what went live is what the page describes. Reuse its one-line title, who it is for, "Try it" and the
+  After pictures.
+- **DIFFERENT**: later work changed those files. Use the page as a lead, and look at the app for what is true now.
+
+Either way, walk it on the live app (step 3). The page was written for a reviewer, on a test copy, so rewrite the
+words for this reader. Several pages often make one stop. A period can also hold work with no page, so
+check the commits too.
+
+Sort what you find:
 
 | Kind | Where it goes |
 |---|---|

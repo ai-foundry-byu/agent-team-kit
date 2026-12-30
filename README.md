@@ -29,10 +29,11 @@ It started as a fix for parallel agents colliding on ports, the database, and th
 | **Bug feedback loops** | A one-click in-app bug report that hands a coding agent everything it needs to fix the problem | [`FEEDBACK-LOOP-SPEC.md`](./docs/FEEDBACK-LOOP-SPEC.md); [`/fix-bug`](./skills/fix-bug/SKILL.md) |
 | **Sprint collaboration** | Developers and their agents plan a sprint from one inbox, then review card by card what shipped: the live page, a video, before and after screenshots, the release, and the diff | [`SPRINT-COLLABORATION-SPEC.md`](./docs/SPRINT-COLLABORATION-SPEC.md) |
 | **From a call to a prototype** | The whole method: learn a field you do not know, ride one case through it, find the hard part, and get to a working prototype in about a day | [`CALL-TO-PROTOTYPE.md`](./docs/CALL-TO-PROTOTYPE.md); [`/learn-field`](./skills/learn-field/SKILL.md) |
+| **What changed** | Every piece of work shown as Today next to After: what people see, what happens behind it, the tables and who can see what, the real records, and the code. Approve it before coding, review it in the pull request, reuse it in the tour | [`/changes`](./skills/changes/SKILL.md) |
 | **Receipts** | A permanent folder of proof in every project: pages, reviews, demo video snapshots, data files, tests and decisions, each numbered and cited, so you can check any claim | [`/receipts`](./skills/receipts/SKILL.md) |
 | **A demo in every app** | Any user switches, in one click, to a private copy of the full app on synthetic data, as their own kind of user or one they serve. For demos, training and videos, with no private data on screen | [`DEMO-MODE-SPEC.md`](./docs/DEMO-MODE-SPEC.md) |
 | **Show people what shipped** | A guided tour for one stakeholder: a numbered checklist with links and screenshots that has them try each new thing, in one file you can attach to an email | [`/tour`](./skills/tour/SKILL.md) |
-| **Live call cockpit** | Claude follows your meeting as it happens, researches and builds what comes up with background agents, and brings you the decisions. Solo mode follows you walking your own app | [`/listen`](./skills/listen/SKILL.md) (macOS and Wispr Flow) |
+| **Live listening: on a call, or solo** | Claude follows your meeting as it happens, researches and builds what comes up with background agents, and brings you the decisions. Solo mode follows you walking your own app | [`/listen`](./skills/listen/SKILL.md) (macOS and Wispr Flow) |
 | **Agents that test your app** | Agents use your app as specific people with a job to finish, critique the experience, and report what stopped them | [`/user-test`](./skills/user-test/SKILL.md); [`/ux-critique`](./skills/ux-critique/SKILL.md); [`WALKS-AND-SWEEPS-SPEC.md`](./docs/WALKS-AND-SWEEPS-SPEC.md); [`CRAWLERS-SPEC.md`](./docs/CRAWLERS-SPEC.md); [`DRIVING-THE-APP.md`](./docs/DRIVING-THE-APP.md) |
 
 Also in the kit: spec-driven builds ([`/spec`](./skills/spec/SKILL.md), [`/build-spec`](./skills/build-spec/SKILL.md)), a release pipeline with a staging twin and release flags ([`RELEASE-PIPELINE.md`](./docs/RELEASE-PIPELINE.md)), "View as" for support ([`IMPERSONATION-SPEC.md`](./docs/IMPERSONATION-SPEC.md)), and hub-and-spokes for projects spread across folders ([`HUB-AND-SPOKES.md`](./docs/HUB-AND-SPOKES.md)).
@@ -128,6 +129,7 @@ agent-team-kit/
 │   ├── stage/                    # put an rc build on the staging twin: migrate, parity check, tag, watch, smoke
 │   ├── promote/                  # ship exactly the commit staging serves, not HEAD
 │   ├── remove-flag/              # take a release flag out of the code once it is on for everyone
+│   ├── changes/                  # what changed, as screen, flow, schema, data and code diffs, on one page
 │   ├── regression-check/         # impact analysis + behavior tests on shared-code changes
 │   ├── fix-bug/                  # load an in-app bug report from the DB and fix it
 │   ├── ux-critique/              # agentic UX critic: walk a flow, file findings as bugs
@@ -141,7 +143,7 @@ agent-team-kit/
 │   ├── merge-worktree/           # cockpit-side: integrate a worker branch into main
 │   ├── spec/                     # freeze an exploration into a tagged, approvable spec + punch list
 │   ├── build-spec/               # work an approved spec's punch list; close each criterion by its verifier
-│   ├── listen/                   # follow a live call (transcript + screen) and work what comes up during it
+│   ├── listen/                   # two modes: follow a live call and work what comes up, or follow you walking your app solo
 │   ├── share-memory/             # promote a personal memory into the shared team memory, scrubbed
 │   └── mockup/                   # high-fidelity throwaway mockups, edited from a frozen real surface
 │

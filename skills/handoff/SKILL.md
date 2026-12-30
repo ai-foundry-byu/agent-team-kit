@@ -44,7 +44,8 @@ Read what it prints and settle each line, `KEPT` above all: it means an older fi
 - **`checks.json`**: run each command. All must pass today. For an app with no tests, write one for the main
   path first.
 - **`.github/CODEOWNERS`**: put in the mentor's GitHub name, and add this app's folders for sign-in,
-  permissions, database changes and payments.
+  permissions, database changes and payments. A change to the database or to real records must always reach the
+  mentor.
 - **`CLAUDE.md`**: remove the section about many agents committing straight to `main`, and anything personal
   to the builder. Keep what describes the app.
 - **Lessons**: read each file in `.claude/team-memory/`. Remove one

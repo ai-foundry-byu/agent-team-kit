@@ -1,10 +1,15 @@
-## What changed, in my own words
+<!-- The submit skill fills this in from the "What changed" page. By hand, answer each part in a line or two. -->
 
-## Who it is for, and how to try it
-<!-- The address or command, which demo person to use, and the steps. Add a picture if anyone can see the change. -->
+**For:**
+**Try it:** <!-- the address, which demo person, and the steps -->
 
-## What it could break, and how I checked
+## What changed
+1.
 
-## What I did not test
+## Today and After
+<!-- Pictures if anyone can see the change. A short list of steps if it happens behind the screen. -->
 
-## Which existing part of the app I followed
+## Careful look
+<!-- Sign-in, permissions, the database, real records, money, messages to real people, new packages. Or "Nothing here". -->
+
+## Not tested

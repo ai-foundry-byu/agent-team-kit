@@ -1,14 +1,15 @@
 ---
 name: understand-what-you-submit
-description: "Never submit a change you cannot explain without the agent. If you cannot say what it does, what could break, and how you know it works, it is not finished."
+description: "Look at the What changed page before you say send it. You own what you submit, whoever typed it."
 metadata:
   type: feedback
 ---
 
 The person who submits a change owns it, whoever typed it.
 
-**Why:** the client will ask you, and so will the teammate who fixes it at night. "The agent wrote it" does
-not answer either of them.
+**Why:** the client will ask you about it, and so will the teammate who fixes it at night. "The agent wrote it"
+does not answer either of them.
 
-**How to apply:** `/submit` asks you to say, in your own words, what changed, what it could break, and how
-you checked. If you get stuck, ask the agent to teach you that part, then answer again.
+**How to apply:** `/submit` shows you the change as Today next to After. Look at every picture and at "Careful
+look" before you say "send it". If a part makes no sense to you, ask the agent to explain it. If it is not what
+you meant, say so then.

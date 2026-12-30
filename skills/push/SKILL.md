@@ -66,7 +66,9 @@ sure"; it stops only on genuine blockers (below).
    everything after it:
    `git log --oneline $(git log -1 --format=%H -- src/lib/content/releases.ts)..HEAD`.
    Cross-check against the newest entry and skip anything its notes already
-   describe.
+   describe. If the project has a `changes/` folder, read the pages added since
+   then: they say what changed and for whom. A page with a Data diff that has
+   no approval written on it is a stop.
 
 5. **Write the release notes and bump the version.** Add a new entry at the TOP
    of the notes:
