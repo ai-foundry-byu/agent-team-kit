@@ -161,6 +161,12 @@ parts, and says whether it is ready. Close the list before that testing starts.
 `python3 $CALL status`. If the recorder stopped, `resume`, then `follow` again. A restart makes a second
 recording; it is joined to the same call by itself.
 
+**After an update to Yogurt or Wispr.** Both update themselves, and either can change what this skill reads. `follow` prints a
+NOTE when it cannot read what the app is writing. Tell the user at once: Claude has stopped following, and the app is
+probably still recording, so check its window. Finish the call from the app's own transcript afterward, then fix the
+script (`yogurt.py`, or `readable` and `trouble` in `call.py`). Before an important call, start a ten-second test recording,
+say a sentence, and run `python3 $CALL check`.
+
 ## 6. When the call ends
 
 1. `python3 $CALL stop`. Stop the Monitor task if it is still up.

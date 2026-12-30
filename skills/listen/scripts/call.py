@@ -89,6 +89,42 @@ def rows(path):
             except ValueError: pass  # half-written last line; the next read gets it
 
 
+def number(x): return isinstance(x, (int, float)) and not isinstance(x, bool)
+
+
+def readable(r):
+    """Does this row have the words, an id, and a believable time in milliseconds?"""
+    return isinstance(r, dict) and isinstance(r.get("text"), str) and r.get("id") is not None \
+        and number(r.get("startEpochMs")) and 1.6e12 < r["startEpochMs"] < (time.time() + 86400) * 1000
+
+
+def trouble(app, since):
+    """One sentence if the app seems to be recording in a way this script cannot read, else None.
+    Both apps update themselves, so their files can change without warning."""
+    src, now = APPS[app], time.time()
+    if app == "Yogurt": return None  # yogurt.py checks what Yogurt sends
+    still = f"{app} is most likely still recording. Its own window will have the transcript."
+    if not os.path.isdir(src):
+        up = app == "Wispr Flow" and subprocess.run(["pgrep", "-x", app], capture_output=True).returncode == 0
+        return f"{app} is open, but has no recordings in the usual folder. That is normal before its first meeting recording. If it is recording now, an update may have moved them." if up else None
+    for n in os.listdir(src):
+        d = f"{src}/{n}"
+        if n.startswith(".") or not os.path.isdir(d): continue
+        ages = [now - os.path.getmtime(f"{d}/{f}") for f in os.listdir(d) if os.path.exists(f"{d}/{f}")]
+        if not ages or min(ages) > 60 or now - min(ages) < since: continue  # not being written to now
+        if not os.path.exists(f"{d}/live.ndjson"):
+            if now - os.stat(d).st_birthtime > 90 and not os.path.exists(f"{d}/refined.ndjson"):
+                return f"{app} has been recording for over a minute with no live transcript where it used to be. If people have been talking, an update may have moved it. {still}"
+            continue
+        said = [r for r in rows(f"{d}/live.ndjson") if not (isinstance(r, dict) and ("marker" in r or "meta" in r))][-5:]
+        if len(said) >= 3 and not any(readable(r) for r in said):
+            return f"{app} is writing its transcript in a form this script does not know, probably after an update. {still}"
+        if app == "Wispr Flow" and len(said) >= 3 and not any(
+                isinstance(r.get("speaker"), dict) and r["speaker"].get("source") in ("mic", "system") for r in said if readable(r)):
+            return f"{app} no longer marks who is speaking the way it used to, so do not trust the names. The words are fine."
+    return None
+
+
 def who(c, s):
     n = s.get("id")
     if c.get("solo"): return ME if s.get("source") == "mic" else "Computer sound"
@@ -107,11 +143,11 @@ def app_lines(c, app):
     end, out = c.get("ended") or time.time() + 60, []
     for p in recordings(app, c["since"], end):
         for r in rows(p):
-            t = (r.get("startEpochMs") or 0) / 1000
-            if r.get("text") and c["since"] <= t <= end:
-                out.append((t, r["id"], who(c, r.get("speaker") or {}), r["text"].strip(),
-                            (r.get("endEpochMs") or t * 1000) / 1000))
-    return sorted(out)
+            if not readable(r) or not r["text"].strip(): continue
+            t, e, s = r["startEpochMs"] / 1000, r.get("endEpochMs"), r.get("speaker")
+            if c["since"] <= t <= end:
+                out.append((t, r["id"], who(c, s if isinstance(s, dict) else {}), r["text"].strip(), e / 1000 if number(e) else t))
+    return sorted(out, key=lambda l: l[0])
 
 
 def snaps(d):
@@ -209,6 +245,7 @@ def spawn(d):
 def follow(d, gather=12):
     """Check every 2 seconds; print unseen lines once the first has waited `gather` seconds. The seen list is on disk, so a re-run continues."""
     p, warned, arrived, down, told = f"{d}/seen.json", 0, {}, False, "Following"
+    looked, wrong = 0, None
     seen = set(json.load(open(p))) if os.path.exists(p) else set()
     quiet = time.time()
     while True:
@@ -231,9 +268,13 @@ def follow(d, gather=12):
             write(p, json.dumps(sorted(seen))); quiet, warned = time.time(), 0
         elif not new and not warned and time.time() - quiet > 240 and not c.get("ended"):
             print("NOTE: no new words for 4 minutes. Either the call is over or the recording stopped."); warned = 1
-        was, down = down, not c.get("ended") and not alive(d)
+        was, down = down, not c.get("ended") and time.time() - c["started"] > 10 and not alive(d)
         if down and not was:
             print("NOTE: the recorder is not running. Run: call.py resume")
+        if time.time() - looked > 20 and not c.get("ended"):
+            looked = time.time()
+            for t in {trouble(a, c["since"]) for a in ([c["app"]] if c.get("app") in APPS else APPS)} - {None}:
+                if t != wrong: print("NOTE:", t); wrong = t
         if os.path.exists(f"{d}/yogurt.txt") and (c.get("app") == "Yogurt" or not seen):
             s = open(f"{d}/yogurt.txt", encoding="utf-8").read()
             if s != told and s != "Following": print("NOTE from Yogurt:", s)
@@ -265,7 +306,7 @@ def start(a):
         if live or app == "Yogurt": c["app"] = app; break
     else: live = []
     if live:  # joined late: take the recording in progress from its beginning
-        first = next((r["startEpochMs"] for r in rows(live[-1]) if r.get("startEpochMs")), None)
+        first = next((r["startEpochMs"] for r in rows(live[-1]) if readable(r)), None)
         if first: c["since"] = first / 1000
     slug = re.sub(r"[^a-z0-9]+", "-", c["name"].lower()).strip("-") or "call"
     os.makedirs(HOME, mode=0o700, exist_ok=True)
@@ -274,6 +315,7 @@ def start(a):
     print(d)
     if c.get("app"): print(f"{c['app']}: recording, {len(lines(c))} lines so far.")
     else: print(f"NOT recording yet. Start a meeting recording in {' or '.join(APPS)}; it is picked up by itself.")
+    for t in filter(None, (trouble(a, 0) for a in ([c["app"]] if c.get("app") else APPS))): print("NOTE:", t)
     if c.get("app") != "Wispr Flow" and note not in ("", "Following", "Yogurt is not open."): print("Yogurt says:", note)
 
 
@@ -301,9 +343,11 @@ def check():
     ready = False
     for app in APPS:
         found = recordings(app, 0, time.time())
-        good = any(r.get("text") and r.get("id") is not None and r.get("startEpochMs") for p in found[-3:] for r in rows(p))
+        good = any(readable(r) for r in rows(found[-1])) if found else False  # the newest, since an update may have changed it
         ready = ready or good
-        print(f"{app} transcripts:", "readable" if good else "found, but not in the expected format" if found else "none yet")
+        print(f"{app} transcripts:", "readable" if good else "the newest one is empty, or in a form this script does not know" if found else "none yet")
+        t = trouble(app, 0)
+        if t: print("  ", t)
     if not ready: ok = False; print("One app is enough. Start a short test recording, say a sentence, then check again while it records.")
     os.makedirs(HOME, mode=0o700, exist_ok=True)
     try:
@@ -334,6 +378,8 @@ def main(a):
         c = load(d); ls = lines(c)
         print(d); print("recorder:", "running" if alive(d) else "stopped", "| lines:", len(ls), "| snapshots:", len(snaps(d)))
         print("from:", c.get("app") or "whichever app hears something first")
+        for t in filter(None, (trouble(a, c["since"]) for a in ([c["app"]] if c.get("app") in APPS else APPS))): print("NOTE:", t)
+        if os.path.exists(f"{d}/yogurt.txt") and c.get("app") != "Wispr Flow": print("Yogurt says:", open(f"{d}/yogurt.txt", encoding="utf-8").read())
         print("last heard:", clock(ls[-1][0]) if ls else "nothing yet")
         if os.path.exists(f"{d}/lag.txt"):
             v = sorted(int(x) for x in open(f"{d}/lag.txt").read().split())
