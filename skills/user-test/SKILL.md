@@ -196,11 +196,14 @@ Add `personas/reports` to `.gitignore`, and to the host's ignore file (`.verceli
 build it in a scratch folder: the answers the user pastes back name each picture by its full path, and scratch
 folders get cleared.
 
-The page opens with a **clickable contents list**: every section, and each decision by name with the user's
-answer beside it. A Contents link stays in the bar at the bottom. Then it shows, in this order: **decisions
-for the user**, numbered, each with a screenshot, a suggestion, two buttons and a note;
-anything still broken; **what was fixed**, with before and after pictures and the commit; whether each
-person finished their job before and after; and what was not tested.
+The page is **one flat table per tab**: To decide, Still broken, Fixed, Testers and Notes. A decision's row has
+the suggestion, who it is for, its size and the two answer buttons, so most can be answered without opening
+anything. Clicking a row opens a drawer with what happened, why it needs the user, a note box and the pictures.
+Any number of drawers can be open. Each table has search, filters, sortable columns and a count.
+
+Because the row is what gets read, write each `title` and `suggest` to make sense on its own, and put the main
+point of `suggest` in its first ten words. Keep `summary` to two sentences, so the table starts near the top.
+`size` is your estimate of the work: None, Small, Medium or Large. List fixes with the most important first.
 
 Look at the page once. Then publish the folder as a **private Claude artifact**, `index.html` and its
 pictures together, and give the user the link. If there is no artifact tool, or the project's
@@ -208,9 +211,9 @@ confidentiality rules do not allow it, open the local file instead and say why. 
 synthetic data only. Then put the artifact's address in `findings.json` as `link`, rebuild, and update the
 artifact, so that pasted answers lead back to it.
 
-**The buttons.** Every decision has **Approve the build** and **Decline the feature**. When a decision is not
-something to build, such as a question for the client, set its `yes` and `no` labels to say what happens
-("Ask the client", "Skip it"). Write each `happened` and `suggest` so that it can be built from the pasted text
+**The buttons.** Every decision has **Approve** and **Decline**. When a decision is not something to build,
+such as a question for the client, set its `yes` and `no` labels to say what happens ("Ask them", "Skip").
+Keep them to two words. Write each `happened` and `suggest` so that it can be built from the pasted text
 alone: name the screen, the people it affects and what should change.
 
 **Copy all**, in the bar at the bottom, copies the answers as one message: approved items in full with the
