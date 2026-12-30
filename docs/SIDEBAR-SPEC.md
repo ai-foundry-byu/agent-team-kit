@@ -326,8 +326,9 @@ A [tour](../skills/tour/SKILL.md) is a short list made for one person after ship
 
 **The page.** For an admin, `/releases` has a two-way toggle at the top: **Release notes** (the default) and **Tours**. Everyone else sees the page exactly as before, with no toggle and no hint that tours exist. The Tours tab has its own address, `/releases?tab=tours`, and keeps the `return` param.
 
+- **The video leads.** The newest release's video plays at the top, when there is one, with its version and date. The index of tours is under it.
 - **The list:** newest first, one row per tour: its title, who it was for, the date, the versions it covers, and the number of stops. Search by title and reader once there are more than about twenty.
-- **One tour**, at `/releases/tours/<id>`: the same three columns as the file, with thumbnails that open in place, and links to download the HTML and PDF that were sent. Show "Made for v1.4.2 on December 29" at the top, because its links open the app as it is **today**, and a screen may have moved since.
+- **One tour**, at `/releases/tours/<id>`: the same page as the file: its video, then the three columns, with thumbnails that open in place and "Watch at 0:12" on each stop, and links to download the HTML and PDF that were sent. Show "Made for v1.4.2 on December 29" at the top, because its links open the app as it is **today**, and a screen may have moved since.
 - **Release notes link across:** an admin sees "Toured for Dana" on a release that a tour covers.
 
 **Who counts as an admin.** The people who run the product. In an app that customers use, a customer's own administrator is **not** one: tours name stakeholders and can mention unfinished work. Use the existing capability for your own staff, or add one (`can.seeTours`).
@@ -343,8 +344,9 @@ type Tour = {
   from_commit: string;        // the period it covers
   to_commit: string;
   versions: string[];         // releases in that period, oldest first
-  stops: { new: string; do: string; url: string; who?: string; shots: { path: string; alt: string }[] }[];
+  stops: { new: string; do: string; url: string; who?: string; at?: number; shots: { path: string; alt: string }[] }[];
   extra: { also?: string[]; goal?: string; missed?: string[]; decide?: string[] };
+  video?: { path?: string; poster: string; url?: string };  // at on a stop is its second in this video
   html_path: string;          // the file as sent
   pdf_path: string | null;
   created_by: string;
@@ -362,7 +364,7 @@ type Tour = {
 - **Keep them.** No expiry and no automatic cleanup. An admin can delete one made by mistake, after confirming.
 - **Pictures show synthetic data only**, as in the file.
 
-**The save command.** One script, `tour:save <folder>`, reads `tour.json`, uploads the pictures, HTML and PDF, and writes the row with the service key. It prints the tour's address. `tour:save --sent <id>` stamps `sent_at`, and `tour:last <reader>` prints that reader's last sent tour, which is where the next one starts. The page itself never writes tours, except for an admin's **Mark as sent** and **Delete**.
+**The save command.** One script, `tour:save <folder>`, reads `tour.json`, uploads the video, pictures, HTML and PDF, and writes the row with the service key. It prints the tour's address. `tour:save --sent <id>` stamps `sent_at`, and `tour:last <reader>` prints that reader's last sent tour, which is where the next one starts. The page itself never writes tours, except for an admin's **Mark as sent** and **Delete**.
 
 **Check it is done.** Signed in as an ordinary user, as a customer's administrator, and signed out: `/releases` shows no toggle, `/releases?tab=tours` shows the release notes, a tour's address gives 404, a direct database read returns nothing, and a picture's storage path is refused. The page source holds no tour text in any of the three.
 
