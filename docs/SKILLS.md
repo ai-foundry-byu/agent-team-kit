@@ -1,6 +1,6 @@
 # Skills reference
 
-The kit bundles nineteen skills (under `skills/`) as worked examples: `build-spec`, `first-build`, `fix-bug`, `handoff`, `learn-field`, `listen`, `merge-worktree`, `mockup`, `promote`, `push`, `regression-check`, `remove-flag`, `share-memory`, `spec`, `stage`, `tour`, `user-test`, `userflow-map` and `ux-critique`. Most come from the real project they were built in, so their *specifics* are project-bound (table names, file paths, the deploy host) while the *patterns* generalize; `merge-worktree` is kit-native (worktree-mode integration), and `spec`, `build-spec`, `mockup` and `share-memory` have been generalized to drop in as-is, taking project commands from your CLAUDE.md. They are here to show the kinds of skill an AI-native team should write for itself. Treat the project-specific paths inside them as placeholders to adapt.
+The kit bundles twenty skills (under `skills/`) as worked examples: `build-spec`, `first-build`, `fix-bug`, `handoff`, `learn-field`, `listen`, `merge-worktree`, `mockup`, `promote`, `push`, `receipts`, `regression-check`, `remove-flag`, `share-memory`, `spec`, `stage`, `tour`, `user-test`, `userflow-map` and `ux-critique`. Most come from the real project they were built in, so their *specifics* are project-bound (table names, file paths, the deploy host) while the *patterns* generalize; `merge-worktree` is kit-native (worktree-mode integration), and `spec`, `build-spec`, `mockup` and `share-memory` have been generalized to drop in as-is, taking project commands from your CLAUDE.md. They are here to show the kinds of skill an AI-native team should write for itself. Treat the project-specific paths inside them as placeholders to adapt.
 
 ## What a skill is, and why it matters for a team
 
@@ -76,9 +76,19 @@ Below, each example, what it does, why the pattern is valuable, and what is proj
 
 ---
 
+## `receipts`, show where it came from
+
+**What it does.** Keeps a permanent, numbered folder of proof at the top of the project: snapshots of pages and reviews, moments and transcripts from demo videos, data files with how they were gathered, any other file, test results and decisions. Claims cite the number. A check finds missing files, changed files, and claims that cite something nobody could open. One page lists them all.
+
+**Why the pattern matters.** Agents write with the same confidence whether they read a page or guessed. Asking for the receipt separates the two, and the next person does not have to repeat the research.
+
+**Project-specific to swap.** Where the folder lives when the repository is public or the client's terms are strict.
+
+---
+
 ## `learn-field`, know the work before building for it
 
-**What it does.** Reads what the project already has, then follows one real case from start to finish: as the thing that moves, as each person it reaches, and as the data. It fills a map of seven areas (work, people, money, rules, information, alternatives, failure), sends agents only where the map is thin, and checks the result by giving a fresh agent nothing but the file and asking it a new employee's questions. It names the hard part, saves `field/FIELD.md`, and teaches the user the short version.
+**What it does.** Reads what the project already has, then follows one real case from start to finish: as the thing that moves, as each person it reaches, and as the data. It fills a map of seven areas (work, people, money, rules, information, alternatives, failure), sends agents only where the map is thin, and checks the result by giving a fresh agent nothing but the file and asking it a new employee's questions. It studies the products that already do this, from their demos, help pages, reviews and prices, and writes a brief with pictures. It names the hard part, saves `field/FIELD.md`, and teaches the user the short version.
 
 **Why the pattern matters.** Agents build confidently in fields they have only guessed at, and context learned in one conversation is lost to the next. A checked file that every agent reads fixes both. The user still learns enough to notice a bad answer.
 

@@ -25,6 +25,8 @@ straight to `main`, this section wins.
 
 **Always**
 
+- Proof goes in `receipts/`. When you research, test or decide something the project will rely on, save it with
+  the `receipts` skill and cite its number. Mark anything else as a guess.
 - Synthetic data only, on your own computer and in every test. Never real client data.
 - No password, key or token in the code, the chat, a screenshot or a commit. They live in `.env`, which git
   ignores.

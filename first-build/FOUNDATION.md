@@ -19,6 +19,8 @@ mentor's skills.
 | **1. Know the work** | | | |
 | The client's work is written down | | | `/learn-field` |
 | The hard part is named, and tried | | | `CALL-TO-PROTOTYPE.md` |
+| Competitors studied: demos, help pages, reviews | | | `/learn-field` |
+| Receipts for the research and decisions | | | `/receipts` |
 | Kinds of user, and what each comes to do | | | `/learn-field` |
 | **2. With the first working path** | | | |
 | Sign-in, with roles checked on the server | | | `NEW-OR-EXISTING.md` |

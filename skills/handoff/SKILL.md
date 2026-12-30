@@ -28,6 +28,9 @@ not only by menu.
 Go through the unanswered ones with the user, together, with your suggestion for each. "Not yet" is a good
 answer when it has a task.
 
+Then run the receipts check (`receipt.mjs --check`, in the `receipts` skill). Fix what it finds, and make sure
+nothing in `receipts/` is private from the team.
+
 ## 2. Put in the student pack
 
 On a branch:
