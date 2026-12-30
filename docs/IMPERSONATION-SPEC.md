@@ -182,7 +182,7 @@ The rule people get wrong: impersonation is for **looking**. A write made while 
 
 **R27. Reads that write are writes.** Some GETs mutate: opening a notification marks it read, opening an assignment stamps "first viewed", visiting updates "last seen", a page view advances a tour. In support mode these must not fire for the subject. List them, and gate each on `viewer.session == null`. Otherwise the admin's look clears Jane's unread badge, and Jane's teacher sees that she opened the feedback when she did not.
 
-**R28. `acting`: writes allowed, attributed.** Only for an explicit need (fixing a stuck setup for a user who asked), chosen at start, louder bar, and every write records the actor: an `impersonator_id` column filled from the token claim by a trigger or column default, plus an audit entry per write. Pick which tables need the column; the audit entry covers the rest.
+**R28. `acting`: writes allowed, always under the actor's name.** Only for an explicit need (fixing a stuck setup for a user who asked), chosen at start, with a typed reason and the warning-colored bar. **Every change records who really made it (R35b), in every table, with no exceptions to choose.** An app that cannot do that yet does not offer `acting`: it stays read-only. Where an admin screen can make the same fix under the admin's own name, use that instead.
 
 **R29. Always blocked, in every kind:**
 
@@ -191,7 +191,8 @@ The rule people get wrong: impersonation is for **looking**. A write made while 
 - pushes to external systems (grade passback, CRM sync, webhooks);
 - changing the subject's authentication: password, email, MFA, linked accounts, API keys;
 - starting another impersonation;
-- elevating anyone's role or granting access.
+- elevating anyone's role or granting access;
+- **anything that is the person's own word or work:** submitting an assignment, taking an exam, signing, agreeing to terms, voting, rating, sending a message as them. Attribution does not repair these. A paper handed in by a teacher is not the student's paper, whatever the log says.
 
 **R30. Suppress the actor's footprint.** While impersonating, skip analytics events, NPS and survey prompts, product-tour completion, "last seen" and visit tracking, brand or onboarding stamps, and recommendation signals, or tag them `impersonated` and exclude them from every metric. Emails the app would send "to you" go to the actor.
 
@@ -235,9 +236,41 @@ The actor sees the site at full fidelity with one addition.
 
 ## 11. Attribution and audit
 
-**R35. Audit log.** Write an append-only entry for: start (actor, subject, mode, kind, door, reason, ranks), end (cause), expiry, extend, every **denied** start with the reason it was denied, every refused write in support mode (method, route), and, in acting mode, every write. Entries name the actor, the subject and the session id. Retain them per your security policy.
+The rule: **the person who did it is always the person it says did it.** At any later time, anyone entitled to ask can see who changed something, for whom, when and why, and no one can make that answer go away.
 
-**R36. Visibility to the subject.** Decide, and write down, whether a person is told they were viewed. Common answers: a "Recent support access" list on their security page for person-mode sessions by staff; nothing for a teacher viewing their own student inside the class relationship. Either answer is defensible. Not deciding is not.
+**R35. Two names, never one.** Everything recorded during a session carries both: the **actor** (who did it) and the **subject** (whose account it was). Storing only the subject blames Jane for what support did. Storing only the actor hides whose account was touched. Store the session id too, which leads to the reason.
+
+**R35a. What the log holds.** One append-only table, one row per event:
+
+| Field | Example |
+|---|---|
+| When | server time, in UTC |
+| Actor | id, name, email and role **as they were then** |
+| Subject | the same |
+| Session, kind, door, reason | `acting`, bug report, "Fix the due date Jane asked about" |
+| Event | start, end (with the cause), expiry, extend, **denied** start, page opened, change, **refused** change |
+| What | the record's type and id, the action, the page or route, and a request id that joins it to the server logs |
+| Before and after | the fields that changed, old and new |
+| Result | done, refused or failed |
+| From | address and browser |
+
+Copy names into the row. A log that joins to the user table loses its meaning when someone is renamed, and breaks or empties when someone is deleted: no foreign keys that cascade or set to null.
+
+**R35b. The database records changes, not each screen.** Put the actor and session in the database connection for the request (the `impersonator` claim from R21, or a transaction setting). A trigger on every table that holds people's data writes the change to the log, with before and after. A new table without the trigger fails a test. Work done by privileged connections has no such claim, so those calls pass the actor explicitly, and a write that says it is part of a session without naming the actor is refused.
+
+**R35c. No record, no change.** The change and its log entry are saved in one transaction. If the entry cannot be written, the change does not happen, and a session whose start cannot be logged does not start.
+
+**R35d. The actor travels with the work.** A change often continues elsewhere: a background job, an AI run, an export, a webhook, a scheduled task. Each carries the actor and session, so what it does an hour later is still attributed correctly.
+
+**R35e. The screens tell the truth too.** Anywhere the app shows who did something (a history, "last edited by", a comment, a notification) it says **"Alex Lane, for Jane Doe"**, not "Jane Doe". A correct hidden log does not help the teacher who is looking at a wrong name. The app never counts the change as the subject's activity (R30).
+
+**R35f. Nobody can edit the log,** admins and the app's own server included. The database refuses updates and deletes on it. Send a copy somewhere the app's own credentials cannot change, at least daily. Reading the log is limited to the people who oversee this, and opening it is itself recorded.
+
+**R35g. Keep out what should not be there.** Never log passwords, tokens, session cookies or full payment details. For long or sensitive text (an essay, a medical note), record that it changed, its length and a fingerprint, with the old version kept in the record's own history. Set how long the log is kept in writing: at least a year unless a law or contract says otherwise.
+
+**R35h. Someone can use it.** An admin page lists sessions, newest first: who, as whom, why, how long, and how many changes. Opening one shows every page and change in order. It can be filtered by either person. From a person's own page, one click shows every session on their account. Tell the owner of the app at once about: an `acting` session, a denied start, and an unusual number of sessions by one person.
+
+**R36. Visibility to the subject.** When something in their account was **changed**, tell them: who, what and why. For looking only, decide, and write down, whether a person is told they were viewed. Common answers: a "Recent support access" list on their security page for person-mode sessions by staff; nothing for a teacher viewing their own student inside the class relationship. Either answer is defensible. Not deciding is not.
 
 **R37. Feedback reports.** A report filed while impersonating records `user_id = actor`, plus `impersonating = true`, `subject_id`, `mode`, and in role mode `impersonated_role`. The screenshot shows the subject's screen, which is the point; the attribution must still be the real reporter.
 
@@ -269,7 +302,7 @@ List these surfaces next to the actor-only list from R1. They are the only place
 10. Landing and exit with `return_to`, server re-render, in-flight feedback, cache clearing (R13, R25, R31).
 11. Expiry interstitial and a live countdown with Extend (R32, R33).
 12. The bar: full width above the rail, phone, tab title, the shared height offset; acting in the warning tone (R34).
-13. Audit entries and feedback attribution (R35, R37). Decide R36.
+13. The log, before `acting` is ever switched on: the table, the triggers, the actor carried into jobs, the names on screen, the admin page (R35 to R35h), and feedback attribution (R37). Decide R36.
 
 ## 14. Test checklist
 
@@ -297,7 +330,12 @@ Walk the matrix of **subjects × gated surfaces**, not a sample.
 - In support mode, every mutating route is refused with the message, including one added after this feature (the middleware covers it by default).
 - Viewing a notification, an assignment, or any reads-that-write surface leaves the subject's state unchanged.
 - No email, message, payment or external push leaves the system during a session, in any kind.
-- In acting mode, a write carries `impersonator_id` and an audit entry.
+- In acting mode, change one record in every table that holds people's data. Each log entry names both people, and has the before and after.
+- Do the same through a background job, a file import and an AI feature started in the session. The actor is still named.
+- Look at that record as the subject, as another user and in every history view. None says the subject did it.
+- Make the log table refuse writes, then try a change. The change does not happen.
+- Try to edit and delete a log row with the server's own key. Refused. Rename and then delete both people: the old rows still read correctly.
+- Try to submit, sign, agree and message as the subject in acting mode. All refused.
 
 **UI**
 - The bar spans the full width on every page, at desktop and phone widths, with the rail open, folded and closed, and over full-screen views, dialogs and sheets. It covers nothing, stays on scroll, and cannot be dismissed. Exit works from each.
@@ -326,3 +364,6 @@ Walk the matrix of **subjects × gated surfaces**, not a sample.
 - **L13. Framework control flow inside `try`.** A redirect implemented as a thrown exception was caught by the surrounding error handler, so the start "succeeded" and went nowhere. If your framework redirects by throwing, re-throw it from every `catch` on the start and exit paths.
 - **L14. Admin checks that disagree.** During a role preview, admin pages redirected and one admin API refused, but the bug-inbox actions read the real role directly and kept working. That is a missed R1 read; the grep in checklist step 4 is how you find them.
 - **L15. A notice that moves is a notice that is missed.** Different builds put it in the rail, in a dismissible banner and in a chip on the page, under several names. People who worked in more than one app had to look for it each time, and a folded rail nearly hid it. It is now one bar, in one place, with the same words, in every app (R34).
+- **L16. A session log is not a change log.** One build recorded every start and end carefully, and recorded nothing about changes. A teacher viewing as a real student could hand in a real paper, and the only record said the student did it. A confirmation box asked "are you sure?", which does not fix who gets the blame. Block it (R29) and attribute the rest (R35b).
+
+**Where the logging rules come from.** OWASP's [Logging Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html) (when, where, who and what; protect the log from changes; keep secrets out), the `act` claim in [RFC 8693](https://www.rfc-editor.org/rfc/rfc8693) (carry the actor beside the subject), and [NIST SP 800-53](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final) controls AU-3, AU-9 and AU-10 (content, protection, and being able to prove who acted). R35c, R35e and the retention figure are this kit's own choices.
