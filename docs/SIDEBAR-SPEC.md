@@ -207,8 +207,8 @@ Computer                             Phone
 | (◇) Find a guest     |  tab 3      |                      |
 | (◇) Requests      12 |  tab 4      |                      |
 |                      |             +----------------------+
-| Camp life            |heading      | (◇) (◇) (◇) (◇)  ☰•  |
-| (◇) Alerts           |in More      | Act Age Find Req More|
+| Camp life            |  heading    | (◇) (◇) (◇) (◇)  ☰•  |
+| (◇) Alerts           |  in More    | Act Age Find Req More|
 | (◇) Tournaments      |  in More    +----------------------+
 | Office               |  heading
 | (◇) Report           |  in More    More opens a sheet with the same
