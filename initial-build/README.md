@@ -1,4 +1,4 @@
-# First build pack
+# Initial build pack
 
 For the person who builds the first version of an app, usually in a day or two, before a team takes it on.
 It is the first of two packs. The second, [`student-build/`](../student-build/README.md), is what the team
