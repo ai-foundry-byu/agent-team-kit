@@ -89,7 +89,7 @@ if (opt.check) {
   for (const f of docs(dir))
     for (const line of fs.readFileSync(f, "utf8").split("\n")) for (const [, id] of line.matchAll(/\[(R\d+)\]/g)) {
       // Saying that a page could not be read is honest, and may cite the attempt.
-      const admits = /could ?n.t|could not|cannot|blocked|refused|not found|unread|not read/i.test(line);
+      const admits = /could ?n.t|could not|cannot|blocked|refused|not found|unread|not read|gave none|no pictures?/i.test(line);
       const name = path.relative(dir, f), r = by.get(id);
       if (!r) bad++, console.log(`NO RECEIPT  ${name} cites ${id}`);
       else if (["blocked", "not opened", "not found", "no pictures"].includes(r.status) && !admits) bad++, console.log(`NOT READ    ${name} cites ${id}, which could not be opened`);

@@ -69,7 +69,7 @@ export function buildPage(md, dir, rs) {
         if ((m = item.exec(L[i]))) {
           const d = m[1].length, tag = /\d/.test(m[2]) ? "ol" : "ul";
           while (stack.length && stack.at(-1).d > d) h.push(`</li></${stack.pop().tag}>`);
-          if (stack.length && stack.at(-1).d === d) h.push("</li>"); else stack.push({ d, tag }), h.push(`<${tag}>`);
+          if (stack.length && stack.at(-1).d === d) h.push("</li>"); else stack.push({ d, tag }), h.push(tag === "ol" ? `<ol start="${parseInt(m[2])}">` : "<ul>");
           h.push(`<li>${inline(m[3])}`);
         } else h.push(" " + inline(L[i].trim()));
       }
