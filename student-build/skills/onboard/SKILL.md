@@ -10,7 +10,22 @@ ask only what you cannot find out. Never ask them to paste a password or key int
 
 If they have done this before on this computer, do steps 1 and 2 and stop.
 
-## 1. Check the computer
+## 1. Check the account, then the computer
+
+**Client work always uses the Foundry's Claude account,** which the mentor manages, and its own Chrome profile. Personal and
+school work stays on the student's own. Run `node scripts/foundry.mjs check`. If it does not say `ok`, or this session was not
+started by typing `foundry`, set that up first, in a terminal:
+
+1. `node scripts/foundry.mjs setup`, then open a new terminal window.
+2. `foundry login`. It opens a separate Chrome profile and walks them through signing in there and adding the Claude extension.
+   They do the signing in. If they have no invitation to the Team, the mentor sends one.
+3. In the new Chrome window, name the profile "Foundry" and pick a color that looks different from their own.
+4. `foundry add <owner/repo>` for this project. From now on it lives in `~/foundry`, and typing `foundry` opens it. If they had already
+   cloned it somewhere else, check that copy for unsaved work, then stop using it.
+5. Close this session, and type `/onboard` in the one that opened.
+
+Tell them the rule in one line: everything in `~/foundry` uses the Foundry account, and nothing else does. In that Chrome profile,
+also sign in to GitHub and the app's other services. `foundry chrome <address>` opens a page there.
 
 Run `node scripts/doctor.mjs`. If `node` is not found, help them install the current LTS from nodejs.org,
 have them restart their tool, and run it again.
@@ -34,11 +49,9 @@ Work out which tool you are running in. Ask if you cannot tell.
 
 | Tool | How to start a skill | Check this |
 |---|---|---|
-| **Claude Code, terminal** | `/open-pr` | Started from the project's top folder |
-| **Claude Code, VS Code** | `/open-pr` in the panel | The project folder itself is open, not its parent |
-| **Claude Code, desktop app** | `/open-pr` in the Code tab | A local session with this folder chosen |
-| **Claude Code, in the cloud** | `/open-pr` | It works on a copy at GitHub, so their `.env` is not there. Fine for code and tests, not for running the app with real services |
-| **Codex, terminal, editor or app** | `$open-pr`, or `/skills` | The project is trusted, and the hook is approved once: type `/hooks` and read it first. Until then the guard does not run. Codex also asks before it writes to git or starts the app's server: approve those. If it cannot ask, it fails with "operation not permitted" |
+| **Claude Code, terminal** | `/open-pr` | It was opened by typing `foundry` |
+| **Claude Code, VS Code, desktop app or cloud** | | Not for client work: they use whichever account is signed in there. Edit files in any editor, and run Claude in its terminal with `foundry` |
+| **Codex, terminal, editor or app** | `$open-pr`, or `/skills` | For client work, only on an account the mentor gave them. The project is trusted, and the hook is approved once: type `/hooks` and read it first. Until then the guard does not run. Codex also asks before it writes to git or starts the app's server: approve those. If it cannot ask, it fails with "operation not permitted" |
 | **Anything else** | "Follow `.agents/skills/open-pr/SKILL.md`" | It reads `AGENTS.md`. The guard does not run, but the checks before a push and on GitHub still do |
 
 **Prove the guard works:** make a branch-safe test by running `git push --dry-run origin HEAD:main`. It should

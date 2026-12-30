@@ -139,13 +139,14 @@ for (const dir of skills)
     }
   }
 for (const d of pack.docs) { const src = read(path.join(KIT, "docs", d)); put(`docs/${d}`, relink(src, `docs/${d}`, `docs/${d}`, willExist), { ours: [src] }); }
-for (const f of ["scripts/hooks/student-guard.mjs", "scripts/checks.mjs", "scripts/doctor.mjs", "scripts/keys.mjs"]) put(f, read(path.join(PACK, "files", f)));
+for (const f of ["scripts/hooks/student-guard.mjs", "scripts/checks.mjs", "scripts/doctor.mjs", "scripts/keys.mjs", "scripts/foundry.mjs"]) put(f, read(path.join(PACK, "files", f)));
 put(".github/workflows/checks.yml", read(path.join(PACK, "files/github/checks.yml")).replace("NODE_VERSION", nodeVersion()));
 if (![".github/PULL_REQUEST_TEMPLATE.md", "PULL_REQUEST_TEMPLATE.md", "docs/pull_request_template.md"].some((f) => has(at(f)) && !old.files[".github/pull_request_template.md"]))
   put(".github/pull_request_template.md", read(path.join(PACK, "files/github/pull_request_template.md")));
 if (["CODEOWNERS", "docs/CODEOWNERS"].some((f) => has(at(f)))) say("NOTE", "this project already has a CODEOWNERS file: add the mentor's folders to it by hand");
 else put(".github/CODEOWNERS", read(path.join(PACK, "files/github/CODEOWNERS")), { once: true });
 put("HANDOFF.md", read(path.join(PACK, "files/HANDOFF.md")), { once: true });
+put("foundry.json", '{\n  "note": "Client work: opens only with the Foundry\'s Claude account, through the foundry command. A project outside the AI Foundry can delete this file."\n}\n', { once: true });
 
 // Lessons: add the missing ones, with their index lines.
 const TM = ".claude/team-memory";
@@ -173,16 +174,17 @@ const claude = has(at("CLAUDE.md")) ? read(at("CLAUDE.md")) : "";
 if (!/^@AGENTS\.md\s*$/m.test(claude)) fs.writeFileSync(at("CLAUDE.md"), claude ? `${claude.trimEnd()}\n\n@AGENTS.md\n` : "@AGENTS.md\n");
 
 // Hooks: merged into what is there, once.
-function mergeHook(rel, entry) {
+function mergeHook(rel, entry, event = "PreToolUse", script = "student-guard.mjs") {
   const f = at(rel);
   let j = {};
   if (has(f)) { try { j = JSON.parse(read(f)); } catch { say("NOTE", `${rel} could not be read, so the guard was not added to it`); return; } }
-  if (JSON.stringify(j).includes("student-guard.mjs")) return;
-  ((j.hooks ||= {}).PreToolUse ||= []).push(entry);
+  if (JSON.stringify(j).includes(script)) return;
+  ((j.hooks ||= {})[event] ||= []).push(entry);
   fs.mkdirSync(path.dirname(f), { recursive: true });
   fs.writeFileSync(f, JSON.stringify(j, null, 2) + "\n");
 }
 mergeHook(".claude/settings.json", { matcher: "Bash|PowerShell", hooks: [{ type: "command", command: "node", args: ["${CLAUDE_PROJECT_DIR}/scripts/hooks/student-guard.mjs"] }] });
+mergeHook(".claude/settings.json", { hooks: [{ type: "command", command: "node", args: ["${CLAUDE_PROJECT_DIR}/scripts/foundry.mjs", "guard-project"] }] }, "UserPromptSubmit", "foundry.mjs");
 mergeHook(".codex/hooks.json", { matcher: "^Bash$", hooks: [{ type: "command", command: 'node "$(git rev-parse --show-toplevel)/scripts/hooks/student-guard.mjs"', commandWindows: "node scripts/hooks/student-guard.mjs", statusMessage: "Checking the command" }] });
 
 // The checks: detected once, then the team's to edit.

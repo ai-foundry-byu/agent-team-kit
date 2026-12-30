@@ -71,6 +71,11 @@ if (Object.keys({ ...pkg.dependencies, ...pkg.devDependencies }).length && !exis
   const c = existsSync("checks.json") ? JSON.parse(readFileSync("checks.json", "utf8")) : {};
   fix(`Packages are not installed. Type: ${c.install || "npm install"}`);
 }
+if (existsSync("foundry.json") && !mentor && !process.env.GITHUB_ACTIONS) {
+  const r = spawnSync(process.execPath, ["scripts/foundry.mjs", "check"], { encoding: "utf8" });
+  r.status === 0 ? ok(r.stdout.trim().replace(/^ok\s+/, "")) : fix((r.stderr || "").trim().replace(/^FIX\s+/, "") || "The foundry command could not check the Claude account.");
+}
+
 // Tools that only some skills need.
 const all = { ...pkg.dependencies, ...pkg.devDependencies }, mac = process.platform === "darwin", win = process.platform === "win32";
 if (existsSync("database.json") && /supabase|docker/.test(readFileSync("database.json", "utf8"))) {

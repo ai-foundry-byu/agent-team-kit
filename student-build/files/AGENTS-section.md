@@ -43,6 +43,10 @@ straight to `main`, this section wins.
 - No password, key or token in the code, the chat, a screenshot or a commit. They live in `.env.local`, which git
   ignores. When the code needs a new one, add its name, with no value, to `.env.example` in the same pull request, and
   say so in the pull request, so teammates know to get it. Hand keys over in person with `node scripts/keys.mjs share`.
+- **Which database: the local one, always,** for building, testing, seeding and looking things up. `npm run dev` uses it. Start any
+  other command that touches data with `node .claude/skills/database/db.mjs run`, which stops if the address is not on
+  this computer. The live database is only for a release, or when the mentor asks for something live in this chat.
+  Not sure which one a command will use? Run `node .claude/skills/database/db.mjs where` first.
 - Use a service's command line tool first (`gh`, `npx supabase`, `vercel`), signed in as the student. It works in every
   coding tool, and a script can repeat it. Connectors (Gmail, Calendar, Drive) are optional, and no step may depend on one.
 - Follow the `database` skill for anything that touches a table, a permission or stored records. The database on your

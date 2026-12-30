@@ -1,0 +1,10 @@
+{
+  "name": "builder-consultant-harness",
+  "version": "1.0.0",
+  "description": "Sets up the foundry command: npx github:ai-foundry-byu/agent-team-kit setup",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=20" },
+  "bin": { "foundry": "student-build/files/scripts/foundry.mjs" },
+  "files": ["student-build/files/scripts/foundry.mjs"]
+}
