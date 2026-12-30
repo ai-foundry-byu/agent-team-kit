@@ -79,7 +79,8 @@ leave it off and tell the user before they send anything.
 records. If a stop needs that, use a demo account, or have the reader stop before the last button. Tell the
 reader when a step sends or saves something.
 
-**Pictures must not show real people's data.** Take them on synthetic data, using the test copy at the same
+**Pictures must not show real people's data.** Take them in the app's demo mode if it has one
+([`DEMO-MODE-SPEC.md`](../../docs/DEMO-MODE-SPEC.md)). Otherwise take them on synthetic data, using the test copy at the same
 version if the live one has real records. Crop to the part that changed, with enough around it to recognize
 the page. Outline the new button if it is easy to miss.
 

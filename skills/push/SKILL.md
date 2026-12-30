@@ -82,7 +82,8 @@ sure"; it stops only on genuine blockers (below).
      version lives (a `CURRENT_VERSION` constant, the top notes entry).
 
 6. **Verify, then commit.** Run the project check and the version-sync test
-   (they must pass). Stage ONLY the notes file and the version files. Commit as
+   (they must pass). If the app has a demo mode, run its coverage walk too: a
+   screen the demo cannot show is unfinished work. Stage ONLY the notes file and the version files. Commit as
    `chore(release): v<version>` with a body listing the headline themes.
    - **GUARD: commit, tag, and push are SEPARATE steps, never chain them in
      one `;`-joined command.** The `.githooks/pre-commit` gate can reject the

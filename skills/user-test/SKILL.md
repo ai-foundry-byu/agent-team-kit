@@ -98,6 +98,7 @@ message as the people, so the user can change any of them in a word. What the us
 | Choice | Default | Change it when |
 |---|---|---|
 | Where | The local app with a test database | Phones, speed or hosting matter: a preview or staging address. A demo with no real users: the live address, in its own copy of the data |
+| Demo mode, if the app has one | Its data and cast, with a world for each persona | The first sign-up, or the empty first day, is the test |
 | Accounts | New synthetic accounts, one or more per user type | A persona should arrive with no account and sign up |
 | Data | A lot, and realistic: months of history, long names, empty and overdue cases | The empty first day is the test |
 | Browser | Playwright, hidden, Chromium | iPhone users matter: `"browser": "webkit"`. The user wants to watch: `"show": true` |
