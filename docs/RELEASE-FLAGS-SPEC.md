@@ -4,7 +4,7 @@ A stack-agnostic specification for **shipping every commit to production switche
 
 This is a spec, not code. A coding agent can build it in any stack. It assumes **Postgres + Supabase** and a **server-rendered web framework** (SvelteKit in the reference build; Next, Rails, Django or Laravel work the same way) and gives the generic equivalent wherever that matters. It is grounded in one shipped build on a grading platform: a flag registry, an audience table behind row-level security, an admin page, owner-decided flags for background work, and the debt controls that keep flags from piling up. The lessons are at the end.
 
-It pairs with [`RELEASE-PIPELINE.md`](./RELEASE-PIPELINE.md) (how a commit reaches staging and production), [`STAGING-TWIN-SPEC.md`](./STAGING-TWIN-SPEC.md) (what a flag cannot make safe, and where that gets rehearsed instead), [`IMPERSONATION-SPEC.md`](./IMPERSONATION-SPEC.md) (whose flags a "view as" session sees) and [`FEEDBACK-LOOP-SPEC.md`](./FEEDBACK-LOOP-SPEC.md) (the bug queue the cleanup task lands in).
+It pairs with [`RELEASE-PIPELINE.md`](./RELEASE-PIPELINE.md) (how a commit reaches staging and production), [`STAGING-TWIN-SPEC.md`](./STAGING-TWIN-SPEC.md) (what a flag cannot make safe, and where that gets rehearsed instead), [`IMPERSONATION-SPEC.md`](./IMPERSONATION-SPEC.md) (whose flags an admin sees while impersonating) and [`FEEDBACK-LOOP-SPEC.md`](./FEEDBACK-LOOP-SPEC.md) (the bug queue the cleanup task lands in).
 
 Requirements carry IDs (`R1`, `R2`, ...) so a test, a review or a bug can cite one.
 
@@ -114,7 +114,7 @@ feature_flag_events (          -- append-only history
 
 **R11. One pure function decides.** `flagOn(row, subject, override) -> boolean`, with `subject = { userId | null, onTeam, tenantId | null }`. No database, no environment, no framework inside it. Every rule in sections 4 and 7 is a unit test over this function.
 
-**R12. Evaluated once per request, after the impersonation swap.** The request hook builds the subject from whoever the request is now **for**: during a "view as" session, that is the target ([`IMPERSONATION-SPEC.md`](./IMPERSONATION-SPEC.md)). The target's tenant comes from the target's own claims, never from a request-level field that still describes the admin. An admin checking a teacher's view must see the teacher's flags, or every preview of a dark feature lies.
+**R12. Evaluated once per request, after the impersonation swap.** The request hook builds the subject from whoever the request is now **for**: while an admin is impersonating someone, that is the target ([`IMPERSONATION-SPEC.md`](./IMPERSONATION-SPEC.md)). The target's tenant comes from the target's own claims, never from a request-level field that still describes the admin. An admin checking a teacher's view must see the teacher's flags, or every preview of a dark feature lies.
 
 **R13. Resource-scoped surfaces and background work decide by the owner.** A class page, a document, a project: evaluate on the resource's **owner**, so the owner, a co-teacher, an assistant and the resource's end users all see the same product there. Background work (reapers, queue workers, webhooks, scheduled jobs) has no viewer at all, so it can only ask the owner. Expose `flagOnFor(key, ownerId, memo)`; the memo is one per request or per background run, so evaluating fifty items owned by one person costs one owner lookup. A missing owner is evaluated as signed out (Everyone only).
 
@@ -286,7 +286,7 @@ A release flag is the right tool for one question only: "is this new code on for
 - `FLAG_<KEY>=0` beats Everyone; `=1` beats no row; `true` is ignored.
 
 **Subject**
-- Viewing as a user outside the audience shows the flag off, and the marker absent.
+- Impersonating a user outside the audience shows the flag off, and the marker absent.
 - On a resource page, an assistant outside the pilot gets the flag when the owner is in it; an assistant inside the pilot does not get it on a resource owned by someone outside.
 - Twenty items of one owner cost one owner lookup and one table read.
 

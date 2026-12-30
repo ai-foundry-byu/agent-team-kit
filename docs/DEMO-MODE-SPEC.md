@@ -31,7 +31,7 @@ Everything below serves these. When a choice is not covered, pick the one that k
 | **Cast** | The demo accounts in a world, one or more for each kind of user |
 | **Owner** | The real person who opened the world |
 | **Seam** | A place where the app is allowed to know it is in a demo (section 8) |
-| **Label** | The visible sign that this is the demo, with the controls |
+| **Label** | The small Demo tag on the account row, and the demo controls in its menu |
 
 ## 3. The app's demo profile
 
@@ -204,11 +204,13 @@ A test searches the source and fails on any other use. Each `if (demo)` in a scr
 
 ## 12. The label
 
-**R35. Always visible, never in the way.** The account row is the label. In the demo it shows the demo person's picture and name with a filled **Demo** tag, in the same corner where the switch was made. With the rail folded, the picture carries the tag. On a phone, where that row is behind More, a slim strip above the tabs says "Demo: Dana, teacher" and opens the same menu. The tab title begins with "Demo". It takes no space from the page's content.
+**R35. No bar. The demo is the faithful experience.** Nothing on the screen is added, moved or covered. The only sign is where the switch was made: the account row shows the demo person's picture and name with a small **Demo** tag, on a phone in the account row under More. Demo mode does not need the bar that [impersonation](./IMPERSONATION-SPEC.md) must have, because nothing in it is real and nothing can go wrong for anyone.
 
-In the demo the menu has the same layout, with the person's own account still first, and adds starting points (R37), sent in this demo, and hide the label.
+One thing can: a person comes back the next day, forgets, and types real work into the demo. So the first page opened after an hour away says, once and briefly, "You're Dana, in the demo."
 
-**R36. Hide it to record.** One control hides the Demo tag and the phone strip for an hour, for clean video. The account row then looks like any other person's. The tab title keeps the word. Hiding is possible only in the demo, and a sign-in or a restart brings it back.
+In the demo the account menu has the same layout, with the person's own account still first, and adds starting points (R37), sent in this demo, and hide the Demo tag.
+
+**R36. Hide the tag to record.** One control hides the Demo tag for an hour. The account row then looks like any other person's, and the screen has nothing on it that a real one would not.
 
 **R37. Starting points.** A short list of links to the best moments, from the one path: "A paper waiting for review", "An order the insurer refused". Each opens the right screen as the right person. They are also the scenes for a video and the stops for a meeting.
 
@@ -218,12 +220,12 @@ In the demo the menu has the same layout, with the person's own account still fi
 
 | | Whose data | May change things | Who may use it | For |
 |---|---|---|---|---|
-| **Demo mode** | Synthetic, your own copy | Yes, anything | Everyone | Showing, learning, recording |
-| **View as** ([spec](./IMPERSONATION-SPEC.md)) | A real person's | No, by default | Staff, by rank | Helping that person |
+| **Demo mode** | Synthetic, your own copy | Yes, anything | Everyone | Showing, learning, recording. No bar |
+| **Impersonate** ([spec](./IMPERSONATION-SPEC.md)) | A real person's | No, by default | The people who run the app, by rank | Seeing what that person sees, to fix a problem. A bar across the whole app, always |
 | **Staging** ([spec](./STAGING-TWIN-SPEC.md)) | A fenced copy of production | Yes | The team | Testing a release |
 | **Test database** ([doc](./DISPOSABLE-ENVIRONMENT.md)) | Seeded | Yes | Developers and agents | Building |
 
-Only one is active at a time. View-as is refused inside a demo, and the demo people are hidden during view-as.
+**Never build one out of the other.** They share the function that works out who is asking, and nothing else: not the menu, not the session table, not the notice. A person who may impersonate still uses demo mode for demos. Only one is active at a time: impersonation is refused inside a demo, and the demo people are hidden while impersonating.
 
 The local test database should be seeded from the **same template**. Then agents build and test against the data the demo will show, and there is one set of data to maintain.
 

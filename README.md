@@ -19,7 +19,7 @@ It started as a fix for parallel agents colliding on ports, the database, and th
 | **Live call cockpit** | Claude follows your meeting as it happens, researches and builds what comes up with background agents, and brings you the decisions. Solo mode follows you walking your own app | [`/listen`](./skills/listen/SKILL.md) (macOS and Wispr Flow) |
 | **Agents that test your app** | Agents use your app as specific people with a job to finish, critique the experience, and report what stopped them | [`/user-test`](./skills/user-test/SKILL.md); [`/ux-critique`](./skills/ux-critique/SKILL.md); [`WALKS-AND-SWEEPS-SPEC.md`](./docs/WALKS-AND-SWEEPS-SPEC.md); [`CRAWLERS-SPEC.md`](./docs/CRAWLERS-SPEC.md); [`DRIVING-THE-APP.md`](./docs/DRIVING-THE-APP.md) |
 
-Also in the kit: spec-driven builds ([`/spec`](./skills/spec/SKILL.md), [`/build-spec`](./skills/build-spec/SKILL.md)), a release pipeline with a staging twin and release flags ([`RELEASE-PIPELINE.md`](./docs/RELEASE-PIPELINE.md)), "view as" any user ([`IMPERSONATION-SPEC.md`](./docs/IMPERSONATION-SPEC.md)), and hub-and-spokes for projects spread across folders ([`HUB-AND-SPOKES.md`](./docs/HUB-AND-SPOKES.md)).
+Also in the kit: spec-driven builds ([`/spec`](./skills/spec/SKILL.md), [`/build-spec`](./skills/build-spec/SKILL.md)), a release pipeline with a staging twin and release flags ([`RELEASE-PIPELINE.md`](./docs/RELEASE-PIPELINE.md)), impersonating a user for support ([`IMPERSONATION-SPEC.md`](./docs/IMPERSONATION-SPEC.md)), and hub-and-spokes for projects spread across folders ([`HUB-AND-SPOKES.md`](./docs/HUB-AND-SPOKES.md)).
 
 Several of these are **build specs**: stack-agnostic documents detailed enough that you hand one to a coding agent and it builds the feature in your stack. The kit ships the spec where a feature has to fit your app, and ships code (hooks, skills, scripts) where it does not.
 
@@ -145,7 +145,7 @@ agent-team-kit/
     ├── SIDEBAR-SPEC.md           # stack-agnostic build spec: the collapsible left nav rail
     ├── MOCKUP-SHELLS-SPEC.md     # stack-agnostic build spec: freeze a real page into an editable mockup shell
     ├── DEMO-MODE-SPEC.md         # stack-agnostic build spec: a private, full, synthetic copy of the app for every user
-    ├── IMPERSONATION-SPEC.md     # stack-agnostic build spec: view any page as any user (or role), exit from the rail
+    ├── IMPERSONATION-SPEC.md     # stack-agnostic build spec: view any page as any user (or role), one full-width bar with an exit
     ├── CRAWLERS-SPEC.md          # stack-agnostic build spec: the route/action/browser error crawlers
     ├── WALKS-AND-SWEEPS-SPEC.md  # stack-agnostic build spec: judged browser passes + report + ticket filing
     ├── DISPOSABLE-ENVIRONMENT.md # where agents drive: disposable target, fidelity, graded prod posture
@@ -260,9 +260,9 @@ It is personal rather than per project, so install it once: `cp -R skills/listen
 
 [`docs/DEMO-MODE-SPEC.md`](./docs/DEMO-MODE-SPEC.md) is a stack-agnostic spec for a demo that is the app itself. It works like switching accounts in Gmail: click your name at the bottom left, pick a demo person, and at the same address you are now them, using a private copy of a full world of synthetic data, as any kind of user the app has, where everything works and nothing reaches the outside: no email, charge or partner system. People can change or break anything, keep it or reset it, and switch back. The rules are the same for every app; what differs (the story, the cast, the shape of the data, what leaves the app) goes in a one-page profile that an agent drafts from your code. A coverage check at each release keeps the demo from falling behind the product.
 
-## Included: impersonation ("View as")
+## Included: impersonation
 
-[`docs/IMPERSONATION-SPEC.md`](./docs/IMPERSONATION-SPEC.md) is a stack-agnostic spec for letting the builder or any admin open any page of the site as a specific user: the same nav, screens, data, redirects and API answers, with one "Viewing as" marker and an Exit. Its core rule is one server-side resolver of the effective viewer that every page, API route and realtime token calls. It covers who may impersonate whom (a strict rank ladder plus relationship limits, re-checked on every request, step-up on every door), where the doors belong (on the person wherever they appear, an account-menu picker, and "Open as reporter" from a bug report, not only an admin panel), querying as the target with a minted token that fails closed, read-only by default with the reads-that-write and always-blocked lists, expiry that is never silent, audit, and a role-preview mode for design review. Requirements carry IDs so tests and reviews can cite them.
+[`docs/IMPERSONATION-SPEC.md`](./docs/IMPERSONATION-SPEC.md) is a stack-agnostic spec for letting the builder or any admin open any page of the site as a specific user: the same nav, screens, data, redirects and API answers, with one bar across the full width of the app that says who is being impersonated, and an Exit. It is a support tool on real data, separate from demo mode, which is for showing the app. Its core rule is one server-side resolver of the effective viewer that every page, API route and realtime token calls. It covers who may impersonate whom (a strict rank ladder plus relationship limits, re-checked on every request, step-up on every door), where the doors belong (on the person wherever they appear, an account-menu picker, and "Open as reporter" from a bug report, not only an admin panel), querying as the target with a minted token that fails closed, read-only by default with the reads-that-write and always-blocked lists, expiry that is never silent, audit, and a role-preview mode for design review. Requirements carry IDs so tests and reviews can cite them.
 
 ## Included: the error crawlers
 

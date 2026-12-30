@@ -1,10 +1,14 @@
-# Impersonation ("View as"), a build spec
+# Impersonation, a build spec
 
-A stack-agnostic specification for letting the builder of an app, or any admin, **open any page of the site as if they were a specific user**: the same navigation, the same screens, the same data, the same redirects, the same API answers. Nothing is mocked or redrawn. The server resolves a different identity for the request, the app renders for it, and one marker says so and offers the way out.
+A stack-agnostic specification for letting the builder of an app, or any admin, **open any page of the site as if they were a specific user**: the same navigation, the same screens, the same data, the same redirects, the same API answers. Nothing is mocked or redrawn. The server resolves a different identity for the request, the app renders for it, and one bar across the top of the app says so and offers the way out.
 
-This is a spec, not code. A coding agent can build it in any stack (SvelteKit, Next/React, Rails, Django, Laravel, anything). It assumes **Postgres + Supabase** as the reference and gives the generic equivalent wherever that matters. It is grounded in two shipped builds: a **person** impersonation in a grading platform (signed session, a token minted as the target, rank ladder, audit) and a **role** preview in an alumni portal (one resolver for pages and API, narrow-only, a marker that works collapsed and on a phone). Each did something the other did not, and each had gaps the other had already closed. This spec is the union, with the gaps closed. The lessons are at the end.
+It is a **support tool for the people who run the app**, and for anyone below them you choose to allow, such as a teacher for their own students (`R4`): see what this person sees, and find out why something is wrong for them. It shows real people's data. It is not the way to show the app to someone. That is [demo mode](./DEMO-MODE-SPEC.md), which is open to everyone, uses synthetic data, and needs no bar. The two are compared in [section 13 of that spec](./DEMO-MODE-SPEC.md#13-what-demo-mode-is-not).
 
-It pairs with [`SIDEBAR-SPEC.md`](./SIDEBAR-SPEC.md) (where the marker lives), [`FEEDBACK-LOOP-SPEC.md`](./FEEDBACK-LOOP-SPEC.md) (a report filed while impersonating must say so) and [`DISPOSABLE-ENVIRONMENT.md`](./DISPOSABLE-ENVIRONMENT.md) (agents driving the app must not start impersonation).
+**The word is "impersonate", everywhere**: the button, the bar, the code, the logs, the help text and these docs. Do not use "view as", "act as", "log in as" or "masquerade" for it. One word means one feature, and it is honest about what is happening.
+
+This is a spec, not code. A coding agent can build it in any stack (SvelteKit, Next/React, Rails, Django, Laravel, anything). It assumes **Postgres + Supabase** as the reference and gives the generic equivalent wherever that matters. It is grounded in two shipped builds: a **person** impersonation in a grading platform (signed session, a token minted as the target, rank ladder, audit) and a **role** preview in an alumni portal (one resolver for pages and API, narrow-only, a bar that works collapsed and on a phone). Each did something the other did not, and each had gaps the other had already closed. This spec is the union, with the gaps closed. The lessons are at the end.
+
+It pairs with [`SIDEBAR-SPEC.md`](./SIDEBAR-SPEC.md) (the rail the bar sits above), [`FEEDBACK-LOOP-SPEC.md`](./FEEDBACK-LOOP-SPEC.md) (a report filed while impersonating must say so) and [`DISPOSABLE-ENVIRONMENT.md`](./DISPOSABLE-ENVIRONMENT.md) (agents driving the app must not start impersonation).
 
 Requirements carry IDs (`R1`, `R2`, ...) so a test, a review or a bug can cite one.
 
@@ -22,12 +26,12 @@ An admin picks a person. From that moment, until they exit or the session runs o
 |---|---|
 | **Actor** | The real, signed-in human. Never changes during impersonation. |
 | **Subject** | The identity the app renders for. Equals the actor when nobody is impersonating. |
-| **View as a person** | The subject is a real, specific account. You see *their* data. This is the core feature. |
-| **View as a role** (preview) | The subject is the actor's own account with a narrower role. You see *your* data through *their* permissions. Cheaper, safer, good for design review and demos. |
+| **Impersonate a person** | The subject is a real, specific account. You see *their* data. This is the core feature. |
+| **Impersonate a role** (also "role preview" below) | The subject is the actor's own account with a narrower role. You see *your* data through *their* permissions. Cheaper and safer, good for design review. Not for demos: the data on screen is still real. |
 | **Persona** | A role plus any permission flags that change what renders (`employer`, `employer + consortium`). What a role preview picks from, and what the test matrix walks. |
 | **Session** | One impersonation, from start to exit or expiry. A server-side row, not just a cookie. |
 | **Door** | Any UI element that starts a session. |
-| **Marker** | The always-visible indicator that a session is active, with the exit. |
+| **Bar** | The strip across the full width of the app that says a session is active, with the exit (`R34`). |
 
 Both modes are one feature with one resolver (`R1`). Never build them as two mechanisms with two cookies (Lesson L2).
 
@@ -57,7 +61,7 @@ The function is evaluated once per request and cached for the rest of that reque
 
 If any screen reads the actor's role or queries the account row itself, the impersonation leaks: the nav changes but the page still shows admin buttons, or the page hides a button that the API still accepts. The whole feature is one resolution point plus the discipline that nothing bypasses it. Grep for direct reads (`session.user`, `auth.uid()` in app code, `profile.role`, `role === "admin"`) and route every one through `viewer()`.
 
-**Only these may read the actor:** the resolver itself, the marker, the exit, the audit log, feedback attribution (section 11), and the short list of **actor-only surfaces** you name explicitly (for example the release-notes page or a version chip that only staff see). Write that list down in code, next to the resolver, so it is reviewable.
+**Only these may read the actor:** the resolver itself, the bar, the exit, the audit log, feedback attribution (section 11), and the short list of **actor-only surfaces** you name explicitly (for example the release-notes page or a version chip that only staff see). Write that list down in code, next to the resolver, so it is reviewable.
 
 **R2. Capabilities, not role checks.** Screens ask `can.postJobs`, `can.seeGrades`, `can.manageUsers`, from one `access(role, flags)` table. A new persona is then one row in that table, and impersonation is automatically faithful for it. A scattered `role === "faculty"` is a place where the preview will lie.
 
@@ -67,7 +71,7 @@ If any screen reads the actor's role or queries the account row itself, the impe
 
 **R3. Rank ladder, strictly downward.** Give every role a rank (example: `owner 5 > superadmin 4 > org admin 3 > school admin 2 > teacher 1 > member 0`). An actor may impersonate a subject only if the actor's rank is **strictly greater** than the subject's. Rank is the **highest** role the person holds across all their memberships. The one exception you may choose: the top rank (the builder, the owner) may view anyone, including peers, because "the builder can see any page as any user" is the point of the feature. Make that a deliberate, named rule, not an accident of a missing check.
 
-**R4. Relationship limits on top of rank.** Below the top tiers, rank is necessary but not sufficient. A teacher may view as students *enrolled in a class they teach*; an org admin may view as members *of their org*. Express this as one function `mayImpersonate(actor, subject) -> { ok, reason }` that the start path and the per-request check both call. Check the relationship at the right scope (a co-teacher yes, a teaching assistant only if you decide so), and test the scope you chose.
+**R4. Relationship limits on top of rank.** Below the top tiers, rank is necessary but not sufficient. A teacher may impersonate students *enrolled in a class they teach*; an org admin may impersonate members *of their org*. Express this as one function `mayImpersonate(actor, subject) -> { ok, reason }` that the start path and the per-request check both call. Check the relationship at the right scope (a co-teacher yes, a teaching assistant only if you decide so), and test the scope you chose.
 
 **R5. Role preview is narrow-only.** In role mode, every persona offered must be **strictly narrower** than the actor's real role. A preview can take capabilities away. It never adds one. Assert this in a unit test over the access table.
 
@@ -85,7 +89,7 @@ If any screen reads the actor's role or queries the account row itself, the impe
 
 The feature does **not** need to live behind an admin panel. The authority check lives on the server (section 4). The door is just a convenience, and it belongs wherever the actor is **already looking at the person**. Show a door only to an actor who would pass `mayImpersonate` for that subject, so a door never leads to a refusal.
 
-**R10. Door 1, contextual (primary).** A "View as" action on the person, everywhere the person appears to someone allowed to impersonate them:
+**R10. Door 1, contextual (primary).** An **Impersonate** action on the person, everywhere the person appears to someone allowed to impersonate them:
 
 - their profile or directory page;
 - their row in any list: user admin, class roster, member directory, org members;
@@ -94,7 +98,7 @@ The feature does **not** need to live behind an admin panel. The authority check
 
 This is the door that gets used. In the alumni portal the natural place was the dashboard and the member pages, not an admin screen; in the grading platform it was the user list *and* the class roster. Put a small, quiet icon-plus-label action there. It does not need to be prominent, because the people who use it know to look for it.
 
-**R11. Door 2, global picker.** One "View as..." entry in the account menu (or a command palette) that opens a search over the people the actor may impersonate, scoped by `mayImpersonate` on the server. This is for "I know the name, I am somewhere else." In role mode the same menu lists the personas, minus the current one. Search by name and email, cap the result count, and never return people the actor could not impersonate.
+**R11. Door 2, global picker.** One **Impersonate...** entry in the account menu (or a command palette) that opens a search over the people the actor may impersonate, scoped by `mayImpersonate` on the server. This is for "I know the name, I am somewhere else." In role mode the same menu lists the personas, minus the current one. Search by name and email, cap the result count, and never return people the actor could not impersonate.
 
 **R12. Door 3, deep link ("open this page as them").** The highest-value door for support: from a bug report, **"Open as reporter"** starts a session for the reporter and lands on the exact URL they reported from. Generalize it as `startImpersonation(subject, { landOn: url })`. If the subject cannot open that URL, land on the subject's home and say so.
 
@@ -108,7 +112,7 @@ This is the door that gets used. In the alumni portal the natural place was the 
 
 ## 6. Session storage
 
-**R16. Role mode** may use a plain cookie holding the persona key (`view-as=student`), `Path=/`, `SameSite=Lax`, a day's lifetime. It needs no signature, because the resolver enforces R5 on every request and a tampered value can only pick another allowed persona. Set it **server-side** (an endpoint or form action), not with `document.cookie`, so sign-out can clear it (R19).
+**R16. Role mode** may use a plain cookie holding the persona key (`impersonate-role=student`), `Path=/`, `SameSite=Lax`, a day's lifetime. It needs no signature, because the resolver enforces R5 on every request and a tampered value can only pick another allowed persona. Set it **server-side** (an endpoint or form action), not with `document.cookie`, so sign-out can clear it (R19).
 
 **R17. Person mode** needs a server row and a signed cookie:
 
@@ -136,7 +140,7 @@ impersonation_sessions (
 - Lock the table down: only the server's privileged path writes it; actors may read their own rows; nobody else reads it. Do not rely on a broad grant plus RLS alone if your platform makes the grant easy to widen by accident.
 - Keep the actor's real auth session untouched in its own cookie. Impersonation is a layer on top, so exiting is just removing the layer.
 
-**R18. Multiple tabs.** The cookie applies to every tab. Every tab shows the marker on its next request. Exiting in one tab ends the session for all; the others find out on their next request (section 9). Do not try to impersonate per tab.
+**R18. Multiple tabs.** The cookie applies to every tab. Every tab shows the bar on its next request. Exiting in one tab ends the session for all; the others find out on their next request (section 9). Do not try to impersonate per tab.
 
 **R19. Sign-out ends it.** Signing out ends any active session (`end_cause = signed_out`) and clears both the person and role cookies, so the next person to sign in on that browser does not start inside someone else's view.
 
@@ -162,7 +166,7 @@ impersonation_sessions (
 - signed file URLs are issued under the subject's access;
 - server-side caches keyed by user use `subjectId`;
 - client-side caches (query caches, stored state, service-worker caches) are cleared on start and exit, so the actor never sees a blend of two people;
-- the subject's display preferences apply (time zone, locale, theme, density), because "as they see it" includes when their deadline appears to fall. State this in the marker's detail if it surprises.
+- the subject's display preferences apply (time zone, locale, theme, density), because "as they see it" includes when their deadline appears to fall. State this in the bar's details if it surprises.
 
 **R24. Role mode queries as the actor.** In role preview the database still answers as you. If RLS grants admins rows that the persona would not get, the UI must filter by capability (R2). Do not rely on RLS to make a role preview faithful. Where a surface cannot be made faithful this way (a directory that shows admins every hidden profile), either filter it by `can`, or route that question to person mode. Say so in the switcher's help text: "You keep your own data. Pages show what a student can do, not a particular student's records."
 
@@ -174,11 +178,11 @@ impersonation_sessions (
 
 The rule people get wrong: impersonation is for **looking**. A write made while impersonating is recorded as the subject unless you do something about it, and "the data says the student did it" is the worst failure this feature has.
 
-**R26. `support` (default): read-only.** The server refuses every mutating request (non-GET HTTP methods, form actions, RPC mutations) with a clear message: "You are viewing as Jane. Exit to make changes." Enforce it in the same middleware that runs the resolver, not per handler, so a new handler is covered by default. Disable mutating controls in the UI too, but the server is the guard.
+**R26. `support` (default): read-only.** The server refuses every mutating request (non-GET HTTP methods, form actions, RPC mutations) with a clear message: "You are impersonating Jane. Exit to make changes." Enforce it in the same middleware that runs the resolver, not per handler, so a new handler is covered by default. Disable mutating controls in the UI too, but the server is the guard.
 
 **R27. Reads that write are writes.** Some GETs mutate: opening a notification marks it read, opening an assignment stamps "first viewed", visiting updates "last seen", a page view advances a tour. In support mode these must not fire for the subject. List them, and gate each on `viewer.session == null`. Otherwise the admin's look clears Jane's unread badge, and Jane's teacher sees that she opened the feedback when she did not.
 
-**R28. `acting`: writes allowed, attributed.** Only for an explicit need (fixing a stuck setup for a user who asked), chosen at start, louder marker, and every write records the actor: an `impersonator_id` column filled from the token claim by a trigger or column default, plus an audit entry per write. Pick which tables need the column; the audit entry covers the rest.
+**R28. `acting`: writes allowed, attributed.** Only for an explicit need (fixing a stuck setup for a user who asked), chosen at start, louder bar, and every write records the actor: an `impersonator_id` column filled from the token claim by a trigger or column default, plus an audit entry per write. Pick which tables need the column; the audit entry covers the rest.
 
 **R29. Always blocked, in every kind:**
 
@@ -199,28 +203,33 @@ In role mode the writes are the actor's own and land on the actor's account, so 
 
 **R31. Exit returns the actor to where they were.** Exit ends the row (`end_cause = exit`), clears the cookie, clears client caches (R23), and lands on `return_to` if the actor can open it, else the current page if the actor can open it, else the actor's home. Exit is a POST, works from every page, and works even if the session row is already gone.
 
-**R32. Expiry is never silent.** When a request arrives with a session that has expired, been revoked (R6 failed) or been ended in another tab, do **not** quietly continue as the actor. Render a short interstitial: "Your view as Jane ended at 3:42 (expired). You are back as yourself." with links to "Return to where I was" and "View as Jane again". A page that silently switches from Jane's data to the admin's data mid-investigation is a convincing lie: in one build, an admin diagnosed a "missing rubric" bug that was really their own view after the hour ran out (Lesson L6). Mark the row `end_cause = expired`.
+**R32. Expiry is never silent.** When a request arrives with a session that has expired, been revoked (R6 failed) or been ended in another tab, do **not** quietly continue as the actor. Render a short interstitial: "You stopped impersonating Jane at 3:42 (the hour ran out). You are back as yourself." with links to "Return to where I was" and "Impersonate Jane again". A page that silently switches from Jane's data to the admin's data mid-investigation is a convincing lie: in one build, an admin diagnosed a "missing rubric" bug that was really their own view after the hour ran out (Lesson L6). Mark the row `end_cause = expired`.
 
-**R33. The countdown is live.** The marker's remaining time ticks (a timer, not a value computed once at render). In the last five minutes it changes tone and offers "Extend" (which re-runs R6 and R7's recency check and pushes `expires_at`), so an expiry is never a surprise.
+**R33. The countdown is live.** The bar's remaining time ticks (a timer, not a value computed once at render). In the last five minutes it changes tone and offers "Extend" (which re-runs R6 and R7's recency check and pushes `expires_at`), so an expiry is never a surprise.
 
 ---
 
-## 10. The marker
+## 10. The bar
 
 The actor sees the site at full fidelity with one addition.
 
-**R34. One marker, always visible, never part of the subject's UI.**
+**R34. One bar, across the full width of the app, whenever a session is active.** It sits above everything, the left rail included, and pushes the whole app down by its own height, so it covers nothing. It looks the same in every app:
 
-- **With a rail:** at the top of the rail, directly under the header, a block in a contrasting tone: an eye icon, "Viewing as Jane Doe" (person) or "Viewing as a student" (role), and an **Exit** button. It is the only element in the rail the subject would not see.
-- **Collapsed rail:** the icon column keeps the eye and an exit icon beneath it, with a tooltip "Viewing as Jane Doe. Exit".
-- **Phone width, or no rail:** a slim bar or chip at the top of the page, "Viewing as Jane Doe · Exit", shown wherever the rail is hidden.
-- **Person mode is louder than role mode.** It names the person, shows their role, the remaining time and the reason, and **cannot be dismissed**. A role preview may be quieter and, if you like, dismissible to a smaller chip, but the exit must always remain reachable.
-- **`acting` is loudest.** A distinct warning tone and the words "Changes you make are recorded as made by you on Jane's behalf."
-- **Accessibility:** the marker is a landmark with an accessible name, the exit is reachable by keyboard from anywhere, and the tone is not the only signal (the words carry it).
+```
+| (eye)  Impersonating Jane Doe, teacher · Riverside School      42 min left   Extend   [ Exit ] |
+|------------------------------------------------------------------------------------------------|
+| rail            | page, exactly as Jane sees it                                                |
+```
+
+- **Words:** "Impersonating Jane Doe, teacher" for a person, "Impersonating a student (your own data)" for a role. Then the time left. The reason and the account's details open from the name.
+- **Exit is always the last thing on the right**, a button with the word, never only an icon.
+- **It cannot be dismissed, folded or hidden**, in any mode, on any page, by any setting. It stays put when the page scrolls, and full-screen views, dialogs and sheets open below it.
+- **Same bar, one strong color** kept for this and used nowhere else in the app. `acting` changes the color to the warning tone and adds "Changes are recorded as made by you for Jane."
+- **Phone:** the same bar, one line, at the very top and inside the safe area: "Impersonating Jane Doe" and **Exit**. Long names shorten; Exit never does.
+- **Built once, in the app shell**, from `viewer.session`, so no page can forget it. The shell sets one height value (`--impersonation-bar`, zero when there is no session), and everything fixed to the top of the window, the rail included, is offset by it.
+- **Accessibility:** the bar is a landmark with an accessible name, Exit is reachable by keyboard from anywhere, and the words carry the meaning, not the color alone.
 - **Tab title:** prefix the document title ("[Jane Doe] Dashboard") so a background tab shows it too.
-- One marker, one exit. No second banner on desktop.
-
-The marker is drawn from `viewer.session` by the app shell, not by individual pages, so a page cannot forget it.
+- **One bar, one exit.** The rail, the account row and the page carry no second notice. They look exactly as they do for the subject.
 
 ---
 
@@ -230,7 +239,7 @@ The marker is drawn from `viewer.session` by the app shell, not by individual pa
 
 **R36. Visibility to the subject.** Decide, and write down, whether a person is told they were viewed. Common answers: a "Recent support access" list on their security page for person-mode sessions by staff; nothing for a teacher viewing their own student inside the class relationship. Either answer is defensible. Not deciding is not.
 
-**R37. Feedback reports.** A report filed while impersonating records `user_id = actor`, plus `impersonating = true`, `subject_id`, `mode`, and in role mode `viewing_as`. The screenshot shows the subject's screen, which is the point; the attribution must still be the real reporter.
+**R37. Feedback reports.** A report filed while impersonating records `user_id = actor`, plus `impersonating = true`, `subject_id`, `mode`, and in role mode `impersonated_role`. The screenshot shows the subject's screen, which is the point; the attribution must still be the real reporter.
 
 ---
 
@@ -259,7 +268,7 @@ List these surfaces next to the actor-only list from R1. They are the only place
 9. Doors: contextual action on every person surface, the account-menu picker, "Open as reporter" on bug reports, all hidden when `mayImpersonate` would refuse, all behind step-up for person mode (R7, R10 to R14).
 10. Landing and exit with `return_to`, server re-render, in-flight feedback, cache clearing (R13, R25, R31).
 11. Expiry interstitial and a live countdown with Extend (R32, R33).
-12. Marker: rail, collapsed, phone, tab title; person louder than role; acting loudest (R34).
+12. The bar: full width above the rail, phone, tab title, the shared height offset; acting in the warning tone (R34).
 13. Audit entries and feedback attribution (R35, R37). Decide R36.
 
 ## 14. Test checklist
@@ -267,7 +276,7 @@ List these surfaces next to the actor-only list from R1. They are the only place
 Walk the matrix of **subjects × gated surfaces**, not a sample.
 
 **Fidelity**
-- For a real account of each persona, viewing as that account renders the same nav items, the same page content and the same redirects as signing in as it. (Capture both and diff them; this is the strongest single test.)
+- For a real account of each persona, impersonating that account renders the same nav items, the same page content and the same redirects as signing in as it. (Capture both and diff them; this is the strongest single test.)
 - Every gated page redirects for each subject that lacks it, including admin pages.
 - Every gated API route returns the refusal status for each subject that lacks it.
 - Realtime subscriptions deliver what the subject would get, not the actor.
@@ -291,7 +300,9 @@ Walk the matrix of **subjects × gated surfaces**, not a sample.
 - In acting mode, a write carries `impersonator_id` and an audit entry.
 
 **UI**
-- The marker shows in the expanded rail, the collapsed rail, at phone width and in the tab title; Exit works from each.
+- The bar spans the full width on every page, at desktop and phone widths, with the rail open, folded and closed, and over full-screen views, dialogs and sheets. It covers nothing, stays on scroll, and cannot be dismissed. Exit works from each.
+- Below the bar, the page and rail match a screenshot of the subject's own session. No other impersonation notice appears.
+- Search the app's text and code for "view as" and its cousins. None are left.
 - Exit lands on `return_to`; a role-preview exit refreshes in place.
 - The countdown ticks; Extend works; expiry shows the interstitial.
 - A feedback report filed during a session is attributed to the actor and flagged.
@@ -301,16 +312,17 @@ Walk the matrix of **subjects × gated surfaces**, not a sample.
 ## 15. Lessons from two builds
 
 - **L1. Client-only previews drift.** The alumni portal's first version switched the sidebar in client state and left pages and APIs on the real role. Moving the cookie read into the server's member context, which every page and API already called, fixed every surface at once. That is R1 in practice.
-- **L2. Two mechanisms, one confused app.** The grading platform grew a signed person session and, separately, a role-style "student view" with its own banner, its own exit and different rules. Keep one resolver with two modes and one marker component with variants.
-- **L3. A role preview is not a data preview.** The alumni portal's role preview narrowed every page and API but still queried as faculty, and a faculty RLS policy shows every profile, so "view as a student" showed profiles a student could not see. Either filter by capability (R24) or use person mode for data questions. And say which in the switcher.
+- **L2. Two mechanisms, one confused app.** The grading platform grew a signed person session and, separately, a role-style "student view" with its own banner, its own exit and different rules. Keep one resolver with two modes and one bar component with variants.
+- **L3. A role preview is not a data preview.** The alumni portal's role preview narrowed every page and API but still queried as faculty, and a faculty RLS policy shows every profile, so impersonating a student role showed profiles a student could not see. Either filter by capability (R24) or use person mode for data questions. And say which in the switcher.
 - **L4. The service-role fallback.** The grading platform fell back to a service-role client when the JWT secret was missing, which over-shows data and allows unscoped writes. Fail closed (R22).
 - **L5. One secret, two jobs.** Signing the session cookie with the database service key couples two secrets that should rotate independently. Use a dedicated one.
 - **L6. Silent expiry is a convincing lie.** After the hour ran out, the same page kept rendering under the admin's own access, the banner just vanished, and a real bug investigation chased a symptom that was the admin's view, not the teacher's. Show the ending (R32), and keep the countdown live (R33): the first build's countdown was computed once and never ticked.
 - **L7. Do not key behavior off free text.** One build decided which banner to show by matching the session's reason string, which anyone starting a session could spoof. Use an enum (`kind`, `door`).
-- **L8. Rank must include the low rungs.** Teachers had no rank of their own, so every teacher's "view as my student" was refused, and nobody noticed for weeks because staff always hit the top-rank shortcut. Test every rung, especially the bottom ones (R3).
+- **L8. Rank must include the low rungs.** Teachers had no rank of their own, so every teacher who tried to impersonate a student in their own class was refused, and nobody noticed for weeks because staff always hit the top-rank shortcut. Test every rung, especially the bottom ones (R3).
 - **L9. Every door needs the same guard.** Step-up protected the admin users page and not the two other doors that started the same kind of session. Put the check in `startImpersonation`, not in the page that hosts the button (R7).
 - **L10. Writes recorded as the subject.** With no read-only mode and no `impersonator_id`, a write during a session looked exactly like the subject's own. Default to read-only (R26) and attribute when writes are allowed (R28).
 - **L11. Re-authorize per request.** A check only at start leaves a removed teacher with access for the rest of the hour (R6).
 - **L12. A cookie that outlives the sign-out.** A browser-set preview cookie survived sign-out for a day. Set it server-side and clear it on sign-out (R16, R19).
 - **L13. Framework control flow inside `try`.** A redirect implemented as a thrown exception was caught by the surrounding error handler, so the start "succeeded" and went nowhere. If your framework redirects by throwing, re-throw it from every `catch` on the start and exit paths.
 - **L14. Admin checks that disagree.** During a role preview, admin pages redirected and one admin API refused, but the bug-inbox actions read the real role directly and kept working. That is a missed R1 read; the grep in checklist step 4 is how you find them.
+- **L15. A notice that moves is a notice that is missed.** Different builds put it in the rail, in a dismissible banner and in a chip on the page, under two different names. People who worked in more than one app had to look for it each time, and a folded rail nearly hid it. It is now one bar, in one place, with one word, in every app (R34).

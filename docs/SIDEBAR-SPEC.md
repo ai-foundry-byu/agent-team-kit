@@ -119,6 +119,8 @@ Every nav row keeps its icon at the exact same vertical pixel position whether e
 - **What's-new dot**, on the chip when a release has notes this person has not opened. A first visit starts with nothing marked new, because everything is.
 - **Collapse toggle**, a split-pane glyph. Right-aligned in the panel header; fills the header in the rail. Bound to a keyboard shortcut (e.g. `Cmd/Ctrl + \`).
 
+**The impersonation bar sits above the rail**, not in it. While an admin is impersonating someone, a bar spans the full width of the app ([`IMPERSONATION-SPEC.md`](./IMPERSONATION-SPEC.md), R34), and the rail starts below it: offset the fixed rail by the shell's `--impersonation-bar` height. The rail itself shows only what the impersonated person would see.
+
 ### Body (scrollable)
 
 The body scrolls independently between the fixed header and footer (hide the scrollbar chrome for a clean look). It is a sequence of **sections**, each a header row plus item rows.
@@ -353,7 +355,7 @@ type Tour = {
 
 - **Check access on the server, twice.** The page's loader returns no tours to anyone else, and the database and the storage bucket each refuse them on their own (row-level security, a private bucket). `/releases/tours/<id>` returns 404 to everyone else. Hiding the toggle is not protection.
 - **Pictures load through signed links** that expire, made after the access check.
-- **The toggle follows the person being viewed.** When an admin is viewing as a customer, it disappears ([`IMPERSONATION-SPEC.md`](./IMPERSONATION-SPEC.md)).
+- **The toggle follows the person being viewed.** When an admin is impersonating a customer, it disappears ([`IMPERSONATION-SPEC.md`](./IMPERSONATION-SPEC.md)).
 - **A sent tour does not change.** Before it is sent it can be saved again under the same id. Afterward a correction is a new tour, so the record matches what the person received.
 - **Keep them.** No expiry and no automatic cleanup. An admin can delete one made by mistake, after confirming.
 - **Pictures show synthetic data only**, as in the file.
