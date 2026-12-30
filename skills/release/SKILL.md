@@ -62,7 +62,8 @@ sure"; it stops only on genuine blockers (below).
    the rehearsed build alone was wanted.
 
 3. **Apply production migrations**, if any are pending, before the deploy.
-   Code against a stale schema fails. A destructive migration (a drop, a
+   Code against a stale schema fails. Follow "Changes that reach the live database" in the
+   [`database`](../database/SKILL.md) skill: preview the list, check the backup, apply. A destructive migration (a drop, a
    rename, not-null on a populated column) is a stop: say what it will do.
 
 4. **Collect what shipped.** Find the last commit that touched the release
@@ -142,7 +143,7 @@ pull request, and the person releasing never approves it.
 5. **Release it.** After it merges: `git switch main`, `git pull --ff-only`, confirm the version is the new one, then
    `git tag v<version>`, then on its own `git push origin v<version>`. Push only that tag. Where every merge
    already goes live, the tag is a record.
-6. **Watch and smoke,** as in step 8 above. If it fails, say so at once and tell the mentor: rolling back is theirs unless
+6. **Watch and smoke,** as in step 8 above. Then tell the people whose bugs are now fixed, or give the mentor the sentences to send. If it fails, say so at once and tell the mentor: rolling back is theirs unless
    `HANDOFF.md` says otherwise.
 7. **Is the weekly tour due?** `HANDOFF.md` says which day. One [`/tour`](../tour/SKILL.md) a week covers every release since the last
    one, and whoever made the week's last release makes it. If more releases are coming before then, say when it is due and
