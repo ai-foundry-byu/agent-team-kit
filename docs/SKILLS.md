@@ -1,6 +1,6 @@
 # Skills reference
 
-The kit bundles fourteen skills (under `skills/`) as worked examples: `build-spec`, `fix-bug`, `listen`, `merge-worktree`, `mockup`, `promote`, `push`, `regression-check`, `remove-flag`, `share-memory`, `spec`, `stage`, `userflow-map` and `ux-critique`. Most come from the real project they were built in, so their *specifics* are project-bound (table names, file paths, the deploy host) while the *patterns* generalize; `merge-worktree` is kit-native (worktree-mode integration), and `spec`, `build-spec`, `mockup` and `share-memory` have been generalized to drop in as-is, taking project commands from your CLAUDE.md. They are here to show the kinds of skill an AI-native team should write for itself. Treat the project-specific paths inside them as placeholders to adapt.
+The kit bundles fifteen skills (under `skills/`) as worked examples: `build-spec`, `fix-bug`, `listen`, `merge-worktree`, `mockup`, `personas`, `promote`, `push`, `regression-check`, `remove-flag`, `share-memory`, `spec`, `stage`, `userflow-map` and `ux-critique`. Most come from the real project they were built in, so their *specifics* are project-bound (table names, file paths, the deploy host) while the *patterns* generalize; `merge-worktree` is kit-native (worktree-mode integration), and `spec`, `build-spec`, `mockup` and `share-memory` have been generalized to drop in as-is, taking project commands from your CLAUDE.md. They are here to show the kinds of skill an AI-native team should write for itself. Treat the project-specific paths inside them as placeholders to adapt.
 
 ## What a skill is, and why it matters for a team
 
@@ -63,6 +63,16 @@ Below, each example, what it does, why the pattern is valuable, and what is proj
 **Why the pattern matters.** Crawlers and tests answer "did it break". They cannot answer "is the next step obvious" or "is this what a user expected". A written prediction next to an observation turns that judgment into a concrete, triageable report instead of an opinion. The skill also keeps a `taste.md` file of the owner's verdicts on past findings (real or intended), which is what stops later runs from repeating known noise. The output is a list to triage, never a pass/fail gate, because model judgment varies run to run.
 
 **Project-specific to swap.** The disposable-environment launch and sign-in, the dev-only feedback-submit hook (`window.__uxCritic.submit`), the report script and its path, and `taste.md`.
+
+---
+
+## `personas`, send agents to use the app as specific people
+
+**What it does.** Proposes three to five people who differ in what they know and what they fear, waits for approval, then sends one agent as each. Every persona gets a real job to finish, its own browser and its own copy of the data, and is told not to read the code. The main session confirms the serious findings, fixes them, and sends the same person back plus one new one.
+
+**Why the pattern matters.** A persona has usually been a description on a slide that the team tries to keep in mind. An agent can act on that description: open the app, attempt the job, and report where it stopped. The descriptions then become something you rerun at every release. Personas do not replace real users: they find what is broken or unclear, not whether anyone wants the product.
+
+**Project-specific to swap.** The filled-in `BRIEF.md` (address, sign-in, browser command, known gaps, confidentiality) and the persona cards in the project's `personas/` folder.
 
 ---
 
