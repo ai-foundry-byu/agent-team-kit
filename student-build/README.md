@@ -12,7 +12,7 @@ code. Each student clones the project, opens it in their tool, and types `/start
 | Part | What it does | Can it be skipped? |
 |---|---|---|
 | **Instructions** in `AGENTS.md`; `CLAUDE.md` points to it | How this team builds | Yes. It is guidance |
-| **Skills**: `start`, `submit`, `changes`, `spec`, `build-spec`, `mockup`, `fix-bug`, `regression-check`, `user-test`, `tour`, `learn-field`, `receipts`, `share-memory` | The way to do each common job | Yes |
+| **Skills**: `start`, `submit`, `changes`, `spec`, `build-spec`, `mockup`, `fix-bug`, `regression-check`, `user-test`, `tour`, `learn-field`, `receipts`, `share-memory`, `listen` | The way to do each common job | Yes |
 | **Lessons** in `.claude/team-memory/` | Fourteen short ones, and the team adds its own | Yes |
 | **The guard**, before an agent runs a command | Stops commits and pushes to `main`, force pushes, skipped checks, and lost work | Yes, in a tool with no hooks |
 | **Checks before a push** | The project's tests, and a search for keys | Yes, on purpose |
@@ -30,6 +30,9 @@ There is no skill here that releases to real users. The mentor does that, or nam
 | Codex | Yes | Yes | After the student approves it once with `/hooks` | Yes | Yes |
 | Another agent that reads `AGENTS.md` | Yes | By asking it to read the file | No | Yes | Yes |
 | No agent | | | No | Yes | Yes |
+
+`listen` follows a call live only in Claude Code on a Mac with [Wispr Flow](https://wisprflow.ai). Elsewhere it works
+from the meeting tool's transcript afterward.
 
 The skills are copied to `.claude/skills` and `.agents/skills`, because each tool looks in its own place and
 linked folders are unreliable on Windows. `scripts/doctor.mjs` says so if the two drift apart.

@@ -1,6 +1,6 @@
 {
   "version": "1.0.0",
-  "skills": ["spec", "build-spec", "mockup", "changes", "fix-bug", "regression-check", "user-test", "tour", "learn-field", "receipts", "share-memory"],
+  "skills": ["spec", "build-spec", "mockup", "changes", "fix-bug", "regression-check", "user-test", "tour", "learn-field", "receipts", "share-memory", "listen"],
   "packSkills": ["start", "submit"],
   "docs": [
     "FEEDBACK-LOOP-SPEC.md", "SIDEBAR-SPEC.md", "DEMO-MODE-SPEC.md", "IMPERSONATION-SPEC.md",

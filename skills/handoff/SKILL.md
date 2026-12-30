@@ -55,7 +55,7 @@ Read what it prints and settle each line, `KEPT` above all: it means an older fi
 ## 3. Write HANDOFF.md
 
 Fill in every part from the code, `FOUNDATION.md`, `field/FIELD.md` and the history. Ask the user only for
-what is in their head: what the client was promised, what not to touch, who to ask about what, and how to reach them. **Leave out
+what is in their head: what the client was promised, whether client calls may be recorded and used with an AI assistant, what not to touch, who to ask about what, and how to reach them. **Leave out
 anything the client's terms keep private from the team,** and tell the user what you left out.
 
 "Yours now" holds one tiny practice change per student, for `/start`, and then three to five tasks, smallest

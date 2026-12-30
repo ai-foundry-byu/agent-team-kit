@@ -43,6 +43,25 @@ how it ends. If a solo walk turns out to have other people in it, say so and swi
   client, say so in one line and do not start until the user says to. The words and pictures go to Claude
   like anything else in the chat. Under an NDA, keep the call out of outside searches and shared places.
 
+## On a student team
+
+**Use it whenever people talk about the app:** client calls, team meetings, and solo walks before and after a change.
+What is said becomes the next tasks. When the project has a `HANDOFF.md`, these rules come first:
+
+- **Before a client call, read its "Client calls" line.** If it says no, or is blank, do not start: ask the mentor.
+- **One person listens,** and says so as the call opens: "Is it all right if we record this and use an AI
+  assistant for notes?" If anyone says no, take notes by hand.
+- **A student can agree to look into something, or to show a draft.** A new promise, a date, a price, a change
+  to what the project covers, or anything about real records goes to the mentor. Say so in one line, and give the
+  student words to use: "Let me check with the team and get back to you tomorrow."
+- **Work started during the call** goes on a branch, and out through `/submit` like any other.
+- **After the call,** write `field/calls/<date>.md` for the teammates who were not there: decisions, promises with
+  owner and date, open questions, and new tasks. Use roles, not names, and leave out anything personal. The recording, transcript
+  and pictures stay in `~/calls` on that computer.
+
+**No Mac, or not Claude Code?** The live part does not run there. Use the meeting tool's own transcript, with the same
+permission. Afterward, give the agent that file and say "work this call": do sections 4 and 6 from it.
+
 ## 2. Start
 
     python3 $CALL start <name> --with "<other people>"
