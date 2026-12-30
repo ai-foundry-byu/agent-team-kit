@@ -12,7 +12,8 @@ const home = join(base, "home"), app = join(base, "my app");
 for (const d of [join(home, "Downloads"), app]) mkdirSync(d, { recursive: true });
 const env = { ...process.env, HOME: home, USERPROFILE: home, GIT_CONFIG_GLOBAL: join(home, ".gitconfig"), GIT_CONFIG_NOSYSTEM: "1" };
 for (const k of Object.keys(env)) if (/DATABASE|SUPABASE|POSTGRES/i.test(k)) delete env[k];
-const run = (cmd, args, more = {}) => { const r = spawnSync(cmd, args, { cwd: app, env, encoding: "utf8", ...more }); return { code: r.status, out: (r.stdout || "") + (r.stderr || "") }; };
+// Nothing here takes a minute. Something waiting for a person is stopped, and named.
+const run = (cmd, args, more = {}) => { const r = spawnSync(cmd, args, { cwd: app, env, encoding: "utf8", timeout: 60000, ...more }); return { code: r.status, out: (r.stdout || "") + (r.stderr || "") + (r.error?.code === "ETIMEDOUT" ? `\nTIMED OUT: ${cmd} ${args.join(" ")}` : "") }; };
 const git = (...a) => { const r = run("git", a); assert.equal(r.code, 0, `git ${a.join(" ")}\n${r.out}`); return r.out.trim(); };
 const node = (...a) => run(process.execPath, a);
 const put = (f, t) => { mkdirSync(join(app, f, ".."), { recursive: true }); writeFileSync(join(app, f), t); };
@@ -123,7 +124,7 @@ test("foundry sets itself up, opens only on a Team account, and each account sta
   const mine = join(hub, "shop");
   r = f(["add", "../evil/.."]); assert.notEqual(r.code, 0);
   // Typed the way a student types it, from somewhere else.
-  r = win ? spawnSync("foundry", { env: e, cwd: base, shell: true, encoding: "utf8" }) : spawnSync("foundry", [], { env: e, cwd: base, encoding: "utf8" });
+  r = win ? spawnSync("foundry", { env: e, cwd: base, shell: true, encoding: "utf8", timeout: 60000 }) : spawnSync("foundry", [], { env: e, cwd: base, encoding: "utf8" });
   assert.match(r.stdout || "", /OPENED .*shop .*\.claude-foundry key=none \["--chrome","\/onboard"\]/, (r.stdout || "") + (r.stderr || ""));
   assert.match(f(["shop", "two words"]).out, /\["--chrome","two words"\]/);
   assert.match(f(["shop"], { env: { FAKE: "max" } }).out, /not a Team account/); assert.match(f(["shop"], { env: { FAKE: "out" } }).out, /Not signed in/);
