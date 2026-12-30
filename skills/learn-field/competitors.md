@@ -41,8 +41,8 @@ One agent per product, five at most. For each, use as many of these as exist, an
    than marketing ones.
 3. **Read its help pages and release notes.** The best source, and the most often skipped. Help pages show
    every field, setting and exception. Release notes show what customers kept asking for.
-4. **Read reviews,** aiming for 30 from two or more places. The large review sites refuse automated visits, so this
-   usually needs the user's own Chrome. Always say how many were read, and never imply more. Read the two and three star ones
+4. **Read reviews,** aiming for 30 from two or more places. The large review sites refuse automated visits, so go
+   straight to the user's own Chrome for them. Always say how many were read, and never imply more. Read the two and three star ones
    first: those people wanted it to work. Note the reviewer's job and the date. Old complaints may be fixed.
 5. **Read what people say elsewhere:** forums, Reddit, trade groups, and why they left.
 6. **Prices,** with the date, and what costs extra.

@@ -62,17 +62,29 @@ user [R12]`. A claim with no receipt is marked **guess**.
 
 ## Getting what you need
 
-Work down the list. Stop at the first that works.
+Start with web search to find pages and videos. Then **pick the tool by the site**, and switch at the first
+failure. Do not try the same tool twice on a site that refused it.
 
-| Tool | Good for |
-|---|---|
-| **1. Web search** | Finding pages and videos |
-| **2. `receipt.mjs`** | Any public page or video. Keeps the picture, the text and the transcript in one step |
-| **3. The user's own Chrome,** when connected | Sites that turn away automated visits, as many review sites do, and most of any YouTube video past the first minute (steps below). You read as the user would, at the pace a person would. Take a picture, save the text, and add both with `--file` and `--url` |
-| **4. Another source of the same thing** | A second review site, an app store, a forum, an archived copy, the company's own help pages or slides |
-| **5. A download the owner offers** | A brochure, a sample export, a video with a download button or an open license. Then `--file demo.mp4 --at 0:45` |
-| **6. A free trial or open demo** | Seeing the real product. **Ask the user first** |
-| **7. The user** | "I could not read G2. Could you open these two pages and paste what you see?" |
+| What you need | Use first | If that fails |
+|---|---|---|
+| Company websites, help pages, price pages, data files, PDFs | `receipt.mjs`: the picture and the text in one step, and several can run at once | The user's Chrome |
+| **Review sites** (G2, Capterra, Software Advice, GetApp, TrustRadius, Trustpilot) | **The user's Chrome.** They refuse automated visits | App stores, forums, the company's own case studies |
+| **YouTube:** the transcript and the first minute | `receipt.mjs --overview` | The user's Chrome |
+| **YouTube:** any later moment | **The user's Chrome.** The site stops sending video to `receipt.mjs` | The company's own copy of the video |
+| Video on a company's own site | `receipt.mjs --overview`, then `--at` | The user's Chrome |
+| A page that comes back empty, or is only a cookie notice | The user's Chrome | An archived copy |
+
+**When neither works:** a download the owner offers (a brochure, a sample export, a video with a download button
+or an open license, then `--file demo.mp4 --at 0:45`), a free trial or open demo (**ask the user first**), or the
+user: "I could not read this page. Could you open it and paste what you see?"
+
+**Using the user's Chrome.** Check at the start whether it is connected. If it is not, say so then, and say
+what will be missing without it. Work in your own tab and close it when you are done. Read at the pace a person would, one page
+at a time. If a site asks for a sign-in or to prove you are human (Capterra sometimes does), stop. Leave
+the tab open and ask the user to do that step, or move on to another source. Do not accept
+terms or create an account. For a page, take a picture and save the text you read to a file, then add both with
+`--file`, `--file` and `--url`. The user's account must not show in the picture.
+Only one agent uses Chrome at a time: helpers list the pages they need, and the main agent opens them.
 
 **A video in the user's Chrome.** Open a new tab at the moment you want (`&t=330s`). Wait for the advertisement, or
 press Skip when it appears. Pause. Take a picture of **the video only**, never the whole window: the rest shows the
