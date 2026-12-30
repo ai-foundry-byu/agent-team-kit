@@ -1,7 +1,7 @@
 # Student build pack
 
 What a student team gets when a mentor hands them an app: the rules, skills, lessons and checks they need to
-build on it well. It is the second of two packs. The first, [`first-build/`](../first-build/README.md), is how
+build on it well. It is the second of two packs. The first, [`initial-build/`](../initial-build/README.md), is how
 the mentor makes the app they start from.
 
 **Students do not install it.** The mentor puts it in the project before the handoff, so it arrives with the

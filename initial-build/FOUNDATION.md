@@ -1,13 +1,13 @@
 # Foundation: <app name>
 
-The standard features every app gets, and where this one stands. `/first-build` reads this page at the start
+The standard features every app gets, and where this one stands. `/initial-build` reads this page at the start
 of each session and says what is due. `/handoff` will not finish while a status is blank.
 
 **Kind of project:** <new app | new app, replacing something | existing app>
 **The hard part:** <one line>
 
 The files in the last column are in this project's `docs/`, or in the
-[Agent Team Kit](https://github.com/ai-foundry-byu/agent-team-kit). `/first-build` and `/handoff` are the
+[Agent Team Kit](https://github.com/ai-foundry-byu/agent-team-kit). `/initial-build` and `/handoff` are the
 mentor's skills.
 
 - **done**: you have used it on the running app, and on the live one once there is one. Say how it was checked.
@@ -25,7 +25,7 @@ mentor's skills.
 | **2. With the first working path** | | | |
 | Sign-in, with roles checked on the server | | | `NEW-OR-EXISTING.md` |
 | Every record has an owner, and every query is limited by it | | | `NEW-OR-EXISTING.md` |
-| Synthetic data from a script | | | `/first-build` step 3 |
+| Synthetic data from a script | | | `/initial-build` step 3 |
 | Changes record who made them | | | `IMPERSONATION-SPEC.md` R35 |
 | Outside messages go through one switch | | | `NEW-OR-EXISTING.md` |
 | Sidebar and account menu | | | `SIDEBAR-SPEC.md` |

@@ -5,7 +5,7 @@ It is the first of two packs. The second, [`student-build/`](../student-build/RE
 receives. They meet at the handoff: **what this one produces is what the other one starts from.**
 
 ```
-/learn-field     /first-build                                  /handoff            /start        /submit
+/learn-field     /initial-build                                  /handoff            /start        /submit
 understand  >    one path, live, the hard part, the rest  >    fill the gaps  >    learn it  >   build on it
 -------------------- the builder -------------------------------------- | ------- the team ---------
 ```
@@ -18,7 +18,7 @@ too: sign-in and roles, synthetic data, release notes, the feedback loop, demo m
 
 | File | What it does |
 |---|---|
-| [`/first-build`](../skills/first-build/SKILL.md) | Runs the method, and brings in each standard feature when it is cheapest to build |
+| [`/initial-build`](../skills/initial-build/SKILL.md) | Runs the method, and brings in each standard feature when it is cheapest to build |
 | [`FOUNDATION.md`](./FOUNDATION.md) | Copied into the project. Each feature is done, not yet, or not needed, with the reason |
 | `check.mjs` | Reads that page: what is due next, and what is still unanswered |
 | [`/handoff`](../skills/handoff/SKILL.md) | Fills the gaps, puts in the student pack, and tests it as a newcomer would |

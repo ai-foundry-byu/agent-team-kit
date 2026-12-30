@@ -6,7 +6,7 @@
 
 | You want to | Go to | Command |
 |---|---|---|
-| **Start an app,** and get to a first version in a day or two | [`first-build/`](./first-build/README.md) and [the method](./docs/CALL-TO-PROTOTYPE.md) | `/first-build` |
+| **Start an app,** and get to a first version in a day or two | [`initial-build/`](./initial-build/README.md) and [the method](./docs/CALL-TO-PROTOTYPE.md) | `/initial-build` |
 | **Hand an app to a team** of students or new developers | [`student-build/`](./student-build/README.md) | `/handoff`, then they type `/start` |
 | **Add the kit to an app you already have** | [New app or existing app](./docs/NEW-OR-EXISTING.md), then [`ADOPT.md`](./docs/ADOPT.md) | `install.sh` |
 | **Add one feature** (feedback, demo mode, View as, release notes) | The build specs in [`docs/`](#whats-in-here-repository-map) | "Build this from the spec" |
@@ -85,7 +85,7 @@ agent-team-kit/
 ├── bootstrap.sh                  # a collaborator's one-time local setup (run after cloning)
 ├── worktree-commands.sh          # shell launchers: cs / wt / cockpit / wtls (named, remote-control)
 │
-├── first-build/                  # pack 1: build a first version in a day or two, with the standard features in it
+├── initial-build/                  # pack 1: build a first version in a day or two, with the standard features in it
 │   ├── FOUNDATION.md             # copied into the project: each standard feature is done, not yet, or not needed
 │   └── check.mjs                 # what is due next, and what is still unanswered
 ├── student-build/                # pack 2: what a student team receives with the app
@@ -131,7 +131,7 @@ agent-team-kit/
 │   ├── regression-check/         # impact analysis + behavior tests on shared-code changes
 │   ├── fix-bug/                  # load an in-app bug report from the DB and fix it
 │   ├── ux-critique/              # agentic UX critic: walk a flow, file findings as bugs
-│   ├── first-build/              # build a first version, bringing in each standard feature when it is cheapest
+│   ├── initial-build/              # build a first version, bringing in each standard feature when it is cheapest
 │   ├── handoff/                  # get an app ready for a team, and prove a newcomer can start
 │   ├── learn-field/              # learn an unfamiliar field: ride one case, map seven areas, check it, name the hard part
 │   ├── receipts/                 # proof of what was read, watched, tested or decided, numbered and kept
