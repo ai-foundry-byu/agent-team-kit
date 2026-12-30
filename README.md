@@ -258,7 +258,7 @@ It is personal rather than per project, so install it once: `cp -R skills/listen
 
 ## Included: a demo in every app
 
-[`docs/DEMO-MODE-SPEC.md`](./docs/DEMO-MODE-SPEC.md) is a stack-agnostic spec for a demo that is the app itself. **Try the demo** sits in everyone's account menu. One click opens a private copy of a full world of synthetic data, as any kind of user the app has, where everything works and nothing reaches the outside: no email, charge or partner system. People can change anything, start over, and switch back. The rules are the same for every app; what differs (the story, the cast, the shape of the data, what leaves the app) goes in a one-page profile that an agent drafts from your code. A coverage check at each release keeps the demo from falling behind the product.
+[`docs/DEMO-MODE-SPEC.md`](./docs/DEMO-MODE-SPEC.md) is a stack-agnostic spec for a demo that is the app itself. **Demo mode** sits in everyone's left rail. One click, at the same address, and you are a different person using a private copy of a full world of synthetic data, as any kind of user the app has, where everything works and nothing reaches the outside: no email, charge or partner system. People can change or break anything, keep it or reset it, and switch back. The rules are the same for every app; what differs (the story, the cast, the shape of the data, what leaves the app) goes in a one-page profile that an agent drafts from your code. A coverage check at each release keeps the demo from falling behind the product.
 
 ## Included: impersonation ("View as")
 
