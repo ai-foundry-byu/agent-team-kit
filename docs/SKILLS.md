@@ -1,6 +1,6 @@
 # Skills reference
 
-The kit bundles sixteen skills (under `skills/`) as worked examples: `build-spec`, `fix-bug`, `learn-field`, `listen`, `merge-worktree`, `mockup`, `promote`, `push`, `regression-check`, `remove-flag`, `share-memory`, `spec`, `stage`, `user-test`, `userflow-map` and `ux-critique`. Most come from the real project they were built in, so their *specifics* are project-bound (table names, file paths, the deploy host) while the *patterns* generalize; `merge-worktree` is kit-native (worktree-mode integration), and `spec`, `build-spec`, `mockup` and `share-memory` have been generalized to drop in as-is, taking project commands from your CLAUDE.md. They are here to show the kinds of skill an AI-native team should write for itself. Treat the project-specific paths inside them as placeholders to adapt.
+The kit bundles seventeen skills (under `skills/`) as worked examples: `build-spec`, `fix-bug`, `learn-field`, `listen`, `merge-worktree`, `mockup`, `promote`, `push`, `regression-check`, `remove-flag`, `share-memory`, `spec`, `stage`, `tour`, `user-test`, `userflow-map` and `ux-critique`. Most come from the real project they were built in, so their *specifics* are project-bound (table names, file paths, the deploy host) while the *patterns* generalize; `merge-worktree` is kit-native (worktree-mode integration), and `spec`, `build-spec`, `mockup` and `share-memory` have been generalized to drop in as-is, taking project commands from your CLAUDE.md. They are here to show the kinds of skill an AI-native team should write for itself. Treat the project-specific paths inside them as placeholders to adapt.
 
 ## What a skill is, and why it matters for a team
 
@@ -73,6 +73,16 @@ Below, each example, what it does, why the pattern is valuable, and what is proj
 **Why the pattern matters.** Agents build confidently in fields they have only guessed at, and context learned in one conversation is lost to the next. A checked file that every agent reads fixes both. The user still learns enough to notice a bad answer.
 
 **Project-specific to swap.** Where private notes are kept, the confidentiality rules, and any area a field needs beyond the seven. The method it belongs to is in [`CALL-TO-PROTOTYPE.md`](./CALL-TO-PROTOTYPE.md).
+
+---
+
+## `tour`, have someone experience what shipped
+
+**What it does.** Finds what went live since a particular reader's last tour (the last 24 hours the first time), turns it into 3 to 8 things to do in the app, walks each one on the live app as that reader, and builds a formatted email to paste into Outlook or Gmail. Each stop has a link to the exact screen, the actions, what they will see, and a screenshot where the screen changed. Changes with nothing to see get one line at the end.
+
+**Why the pattern matters.** Teams using agents ship faster than their managers and clients can follow, and release notes are written for everyone and read by few. Trying a change produces better feedback than reading about it. Walking the tour first also catches broken links and wrong permissions before the reader does.
+
+**Project-specific to swap.** How to find the live commit, the demo account for each role, and the readers in `.tours/log.json`.
 
 ---
 

@@ -14,6 +14,7 @@ It started as a fix for parallel agents colliding on ports, the database, and th
 | **Bug feedback loops** | A one-click in-app bug report that hands a coding agent everything it needs to fix the problem | [`FEEDBACK-LOOP-SPEC.md`](./docs/FEEDBACK-LOOP-SPEC.md); [`/fix-bug`](./skills/fix-bug/SKILL.md) |
 | **Sprint collaboration** | Developers and their agents plan a sprint from one inbox, then review card by card what shipped: the live page, a video, before and after screenshots, the release, and the diff | [`SPRINT-COLLABORATION-SPEC.md`](./docs/SPRINT-COLLABORATION-SPEC.md) |
 | **From a call to a prototype** | The whole method: learn a field you do not know, ride one case through it, find the hard part, and get to a working prototype in about a day | [`CALL-TO-PROTOTYPE.md`](./docs/CALL-TO-PROTOTYPE.md); [`/learn-field`](./skills/learn-field/SKILL.md) |
+| **Show people what shipped** | A guided tour for one stakeholder: a numbered checklist with links and screenshots that has them try each new thing, ready to paste into an email | [`/tour`](./skills/tour/SKILL.md) |
 | **Live call cockpit** | Claude follows your meeting as it happens, researches and builds what comes up with background agents, and brings you the decisions | [`/listen`](./skills/listen/SKILL.md) (macOS and Wispr Flow) |
 | **Agents that test your app** | Agents use your app as specific people with a job to finish, critique the experience, and report what stopped them | [`/user-test`](./skills/user-test/SKILL.md); [`/ux-critique`](./skills/ux-critique/SKILL.md); [`WALKS-AND-SWEEPS-SPEC.md`](./docs/WALKS-AND-SWEEPS-SPEC.md); [`CRAWLERS-SPEC.md`](./docs/CRAWLERS-SPEC.md); [`DRIVING-THE-APP.md`](./docs/DRIVING-THE-APP.md) |
 
@@ -105,6 +106,7 @@ agent-team-kit/
 │   ├── fix-bug/                  # load an in-app bug report from the DB and fix it
 │   ├── ux-critique/              # agentic UX critic: walk a flow, file findings as bugs
 │   ├── learn-field/              # learn an unfamiliar field: ride one case, map seven areas, check it, name the hard part
+│   ├── tour/                     # after shipping: an email checklist that walks one person through what is new
 │   ├── user-test/            # agents use the app as specific people, then confirm, fix and retest
 │   ├── userflow-map/             # maintain a data-driven UI state-machine map
 │   ├── merge-worktree/           # cockpit-side: integrate a worker branch into main
