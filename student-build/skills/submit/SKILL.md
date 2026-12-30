@@ -18,7 +18,10 @@ branch; the changes come along. More than one piece of work, or more than about 
 read? Offer to split it, and say where. Leave out anything that does not belong: other people's changes,
 debugging lines, notes, secrets, real client data.
 
-**2. Bring in the latest `main`** with `git fetch` and `git merge origin/main`. If the same lines changed in
+**If the request contradicts itself or leaves out a choice,** build the reading that is easier to undo, and put the
+choice at the top of the page as one question.
+
+**2. Bring in the latest `main`.** Commit the work first, then `git fetch` and `git merge origin/main`. If the same lines changed in
 both, explain what each side wanted and let the student decide.
 
 **3. Check it.**
@@ -33,7 +36,7 @@ whom, what needs a careful look, and what was not tested. If a plan was approved
 was approved.
 
 **A Data diff stops here until the mentor has approved it,** however small. The pull request can open, marked as a
-draft, but the change to real records does not run.
+draft, but the change to real records does not run. Synthetic data does not count.
 
 **5. Show the student, and wait for "send it".** Show the page with two or three lines on what matters most.
 They are deciding whether this is what they meant and whether it is ready. If they want something different,

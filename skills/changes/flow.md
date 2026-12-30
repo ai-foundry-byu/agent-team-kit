@@ -14,6 +14,9 @@ arrows. One pair for each thing the change does differently.
 - Draw it as a Mermaid diagram or two short numbered lists in the page. GitHub shows both. Make a separate page
   only when the diagram is too big to read there.
 
+**Only a new box or a new column, and the steps stay the same?** Skip the drawing. Give the permission table if who can
+do what changed, or one sentence.
+
 Under it, three facts: who is affected, what does not change, and what must happen in order, such as a database
 change before the release.
 

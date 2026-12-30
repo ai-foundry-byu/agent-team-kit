@@ -1,7 +1,7 @@
 # Schema diff
 
-The shape of the database, and who can read or change what is in it. It is in the code, as a migration file,
-and it can be tested on a copy.
+The shape of the database, and who can read or change what is in it. It is in the code, usually as a migration
+file, and it can be tested on a copy.
 
 | | Today | After |
 |---|---|---|
@@ -19,3 +19,6 @@ Then, in plain words:
 
 Run the migration on a disposable copy before showing this, and say that you did. Link the file. Say if its number clashes
 with one on the main branch.
+
+**No migrations in this app yet?** Try the change on a database made before it, and say what a teammate must run,
+such as making the synthetic data again. If the app holds real records, it needs a migration first: say so and stop.
