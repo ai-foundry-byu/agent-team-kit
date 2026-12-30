@@ -1,33 +1,40 @@
 #!/usr/bin/env python3
-"""Follow a live meeting: Wispr Flow transcript + screen snapshots, tied together.
+"""Follow a live meeting: the transcript from Yogurt or Wispr Flow + screen snapshots, tied together.
 
   call.py start NAME [--with "A,B"] [--every 10] [--display 1] [--no-snaps] [--room]
   call.py start NAME --solo  one person walking an app and talking (snapshots every 5 seconds)
   call.py follow [DIR]     print new lines within about 15 seconds (run under Monitor)
   call.py snap [DIR]       take one snapshot now and print its path
   call.py recent [MIN]     print the last MIN minutes (default 5)
-  call.py status           is it recording, what arrived last, how late Wispr runs
+  call.py status           is it recording, what arrived last, how late the words run
   call.py resume [DIR]     restart the recorder after a crash
   call.py stop [DIR]       end the call and write the final files
-  call.py check            is this Mac ready: Wispr Flow, its file format, screen pictures
+  call.py check            is this Mac ready: Yogurt or Wispr Flow, and screen pictures
 
 DIR defaults to the newest call. Everything stays in ~/calls on this Mac.
 Standard library only, macOS only. The transcript files are only ever read.
 
+Whichever app is recording is used. If both are, the one that is used is printed at the start.
+
 Settings (environment variables, all optional):
+  LISTEN_APP     "yogurt" or "wispr", to look at only that one
   LISTEN_ME      your first name, for your own lines (default: from your Mac account)
   LISTEN_HOME    where calls are kept (default ~/calls)
-  LISTEN_SOURCE  folder of recordings, for a transcriber other than Wispr Flow.
+  LISTEN_SOURCE  folder of recordings, for any other transcriber.
                  It needs <recording>/live.ndjson, one JSON object per line, appended live:
                  {"id": "7", "text": "Hello", "startEpochMs": 0, "endEpochMs": 0,
                   "speaker": {"source": "mic", "id": 1, "name": null}}
                  source "mic" is you; anything else is the other side. Other lines are skipped.
 """
-import datetime as dt, html, json, os, re, signal, subprocess, sys, time
+import datetime as dt, html, json, os, re, signal, subprocess, sys, threading, time
+import yogurt
 
 HOME = os.path.expanduser(os.environ.get("LISTEN_HOME", "~/calls"))
-SOURCE = os.path.expanduser(os.environ.get(
-    "LISTEN_SOURCE", "~/Library/Application Support/Wispr Flow/meetings"))
+APPS = {"Yogurt": yogurt.OUT, "Wispr Flow": os.path.expanduser("~/Library/Application Support/Wispr Flow/meetings")}
+if os.environ.get("LISTEN_SOURCE"): APPS = {"Your transcriber": os.path.expanduser(os.environ["LISTEN_SOURCE"])}
+elif os.environ.get("LISTEN_APP"):
+    APPS = {k: v for k, v in APPS.items() if k.lower().startswith(os.environ["LISTEN_APP"].lower())}
+    if not APPS: sys.exit('LISTEN_APP must be "yogurt" or "wispr".')
 MAX_HOURS = 4  # a forgotten recorder stops itself
 
 
@@ -64,13 +71,13 @@ def newest():
     return max(ds, key=lambda d: load(d)["started"]) if ds else die("No calls yet.")
 
 
-def recordings(since, until):
-    """Wispr recordings touched during the call, oldest first. A restart makes a new one."""
-    out = []
-    for n in (os.listdir(SOURCE) if os.path.isdir(SOURCE) else []):
-        p = f"{SOURCE}/{n}/live.ndjson"
+def recordings(app, since, until):
+    """One app's recordings touched during the call, oldest first. A restart makes a new one."""
+    out, src = [], APPS.get(app, "")
+    for n in (os.listdir(src) if os.path.isdir(src) else []):
+        p = f"{src}/{n}/live.ndjson"
         if os.path.exists(p) and os.path.getmtime(p) >= since \
-                and os.stat(f"{SOURCE}/{n}").st_birthtime <= until:
+                and os.stat(f"{src}/{n}").st_birthtime <= until:
             out.append(p)
     return sorted(out, key=lambda p: os.stat(os.path.dirname(p)).st_birthtime)
 
@@ -91,8 +98,14 @@ def who(c, s):
 
 
 def lines(c):
+    """The call's lines, from one app only: the one found at the start, or else the first to hear something."""
+    if c.get("app"): return app_lines(c, c["app"])
+    return min((l for l in (app_lines(c, a) for a in APPS) if l), key=lambda l: l[0][0], default=[])
+
+
+def app_lines(c, app):
     end, out = c.get("ended") or time.time() + 60, []
-    for p in recordings(c["since"], end):
+    for p in recordings(app, c["since"], end):
         for r in rows(p):
             t = (r.get("startEpochMs") or 0) / 1000
             if r.get("text") and c["since"] <= t <= end:
@@ -168,6 +181,8 @@ def alive(d):
 def record(d):
     write(f"{d}/recorder.pid", str(os.getpid()))
     last, built, stop = None, 0, time.time() + MAX_HOURS * 3600
+    if "Yogurt" in APPS and load(d).get("app") in (None, "Yogurt"):  # ends with this process
+        threading.Thread(target=yogurt.run, args=(lambda s: write(f"{d}/yogurt.txt", s),), daemon=True).start()
     while time.time() < stop:
         c, t = load(d), time.time()
         if c.get("ended"): return
@@ -193,7 +208,7 @@ def spawn(d):
 
 def follow(d, gather=12):
     """Check every 2 seconds; print unseen lines once the first has waited `gather` seconds. The seen list is on disk, so a re-run continues."""
-    p, warned, arrived, down = f"{d}/seen.json", 0, {}, False
+    p, warned, arrived, down, told = f"{d}/seen.json", 0, {}, False, "Following"
     seen = set(json.load(open(p))) if os.path.exists(p) else set()
     quiet = time.time()
     while True:
@@ -215,10 +230,14 @@ def follow(d, gather=12):
                 print(f"{clock(t)} {w}: {x}" if w != prev else f"  {x}"); prev = w; seen.add(i)
             write(p, json.dumps(sorted(seen))); quiet, warned = time.time(), 0
         elif not new and not warned and time.time() - quiet > 240 and not c.get("ended"):
-            print("NOTE: no new words for 4 minutes. Either the call is over or Wispr stopped recording."); warned = 1
+            print("NOTE: no new words for 4 minutes. Either the call is over or the recording stopped."); warned = 1
         was, down = down, not c.get("ended") and not alive(d)
         if down and not was:
             print("NOTE: the recorder is not running. Run: call.py resume")
+        if os.path.exists(f"{d}/yogurt.txt") and (c.get("app") == "Yogurt" or not seen):
+            s = open(f"{d}/yogurt.txt", encoding="utf-8").read()
+            if s != told and s != "Following": print("NOTE from Yogurt:", s)
+            told = s
         if os.path.exists(f"{d}/snap-error.txt") and not c.get("told"):
             print("NOTE: snapshots are failing:", open(f"{d}/snap-error.txt").read()); c["told"] = True; save(d, c)
         sys.stdout.flush()
@@ -240,7 +259,11 @@ def start(a):
         else: words.append(x)
     if words: c["name"] = " ".join(words)
     c["started"] = c["since"] = time.time()
-    live = recordings(time.time() - 300, time.time())
+    on, note = yogurt.once() if "Yogurt" in APPS else (False, "")
+    for app in ["Yogurt"] * on + [a for a in APPS if a != "Yogurt"]:
+        live = recordings(app, time.time() - 300, time.time())
+        if live or app == "Yogurt": c["app"] = app; break
+    else: live = []
     if live:  # joined late: take the recording in progress from its beginning
         first = next((r["startEpochMs"] for r in rows(live[-1]) if r.get("startEpochMs")), None)
         if first: c["since"] = first / 1000
@@ -249,8 +272,9 @@ def start(a):
     d = f"{HOME}/{dt.datetime.now():%Y-%m-%d-%H%M}-{slug}"
     os.makedirs(d, mode=0o700); save(d, c); spawn(d)
     print(d)
-    print(f"Wispr: recording, {len(lines(c))} lines so far." if live
-          else "Wispr: NOT recording yet. Start a meeting recording in Wispr Flow; it is picked up by itself.")
+    if c.get("app"): print(f"{c['app']}: recording, {len(lines(c))} lines so far.")
+    else: print(f"NOT recording yet. Start a meeting recording in {' or '.join(APPS)}; it is picked up by itself.")
+    if c.get("app") != "Wispr Flow" and note not in ("", "Following", "Yogurt is not open."): print("Yogurt says:", note)
 
 
 def stop(d):
@@ -262,7 +286,8 @@ def stop(d):
         except ProcessLookupError: pass
     n, s = timeline(d, c)
     print(f"{n} lines, {s} snapshots\n{d}/timeline.html")
-    for p in recordings(c["since"], c["ended"]):
+    if c.get("app") == "Yogurt": return
+    for p in recordings("Wispr Flow", c["since"], c["ended"]):
         r = p.replace("live.ndjson", "refined.ndjson")
         print("Wispr's cleaned-up transcript:", r if os.path.exists(r) else f"not ready yet ({r})")
 
@@ -272,13 +297,14 @@ def check():
     print("macOS:", "yes" if ok else "NO. This script needs macOS (screencapture, sips)")
     if not ok: sys.exit(1)
     print("Your lines will be labelled:", ME)
-    found = recordings(0, time.time())
-    if not os.path.isdir(SOURCE): ok = False; print("Transcripts: NO folder at", SOURCE)
-    elif not found: ok = False; print("Transcripts: folder found, no recordings yet. Record a short test meeting, then check again.")
-    else:
-        good = any(r.get("text") and r.get("id") is not None and r.get("startEpochMs") for r in rows(found[-1]))
-        ok = ok and good
-        print("Transcripts:", "readable" if good else f"newest one has no lines in the expected format ({found[-1]})")
+    if "Yogurt" in APPS: print("Yogurt:", yogurt.once()[1].replace("Following", "recording now, and readable"))
+    ready = False
+    for app in APPS:
+        found = recordings(app, 0, time.time())
+        good = any(r.get("text") and r.get("id") is not None and r.get("startEpochMs") for p in found[-3:] for r in rows(p))
+        ready = ready or good
+        print(f"{app} transcripts:", "readable" if good else "found, but not in the expected format" if found else "none yet")
+    if not ready: ok = False; print("One app is enough. Start a short test recording, say a sentence, then check again while it records.")
     os.makedirs(HOME, mode=0o700, exist_ok=True)
     try:
         p, _ = shoot(HOME, {"display": 1}, tag="s")
@@ -307,10 +333,11 @@ def main(a):
     if cmd == "status":
         c = load(d); ls = lines(c)
         print(d); print("recorder:", "running" if alive(d) else "stopped", "| lines:", len(ls), "| snapshots:", len(snaps(d)))
+        print("from:", c.get("app") or "whichever app hears something first")
         print("last heard:", clock(ls[-1][0]) if ls else "nothing yet")
         if os.path.exists(f"{d}/lag.txt"):
             v = sorted(int(x) for x in open(f"{d}/lag.txt").read().split())
-            print(f"Wispr delay after a line is spoken: usually {v[len(v) // 2]}s, worst {v[-1]}s ({len(v)} lines)")
+            print(f"Delay after a line is spoken: usually {v[len(v) // 2]}s, worst {v[-1]}s ({len(v)} lines)")
         return
     die(__doc__)
 

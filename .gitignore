@@ -5,3 +5,5 @@
 # architecture). The redacted narrative in docs/ORIGIN-CONVERSATION.md is the
 # shareable record instead.
 *.jsonl
+
+__pycache__/

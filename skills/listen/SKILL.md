@@ -1,6 +1,6 @@
 ---
 name: listen
-description: Listen live in one of two modes. CALL mode ("/listen") follows a meeting with other people through a local transcript and screen snapshots, and makes this conversation the cockpit for it, answering questions about what is being said, looking at the screen, researching and building what comes up with background agents while the call is still going, and bringing the user the key decisions. SOLO mode ("/listen solo") follows the user alone, clicking through an app and saying aloud what works and what does not, and turns each remark into a sorted, pictured list and fixes. Use when the user says "/listen", "/listen solo", "listen while I walk the app", "I'm going to click through this and talk", "listen to my call", "I'm on a call", "follow this meeting", "snap", "what did they just say", or "that call wrapped up" while one is being followed. Needs macOS and Wispr Flow (or another live transcriber, see Setup).
+description: Listen live in one of two modes. CALL mode ("/listen") follows a meeting with other people through a local transcript and screen snapshots, and makes this conversation the cockpit for it, answering questions about what is being said, looking at the screen, researching and building what comes up with background agents while the call is still going, and bringing the user the key decisions. SOLO mode ("/listen solo") follows the user alone, clicking through an app and saying aloud what works and what does not, and turns each remark into a sorted, pictured list and fixes. Use when the user says "/listen", "/listen solo", "listen while I walk the app", "I'm going to click through this and talk", "listen to my call", "I'm on a call", "follow this meeting", "snap", "what did they just say", or "that call wrapped up" while one is being followed. Needs a Mac, and Yogurt (free) or Wispr Flow to write the words down.
 ---
 
 # listen, on a call or on your own
@@ -22,12 +22,26 @@ at a time, so every reply is short, leads with the answer, and is something they
 ## Setup, once per machine
 
 1. macOS, Python 3.9 or later, Claude Code with the Monitor tool and background agents.
-2. [Wispr Flow](https://wisprflow.ai) with meeting recording on. It writes the words to this Mac as they are
-   spoken; the script only reads that file. The format is Wispr's own and undocumented (last seen working:
-   1.6), so an update can break it. Another transcriber works if it can write the same simple file:
-   see `LISTEN_SOURCE` at the top of `call.py`.
+2. One of the two apps below, to write the words down. The script finds whichever is recording by itself.
 3. Allow Screen Recording for the terminal app: System Settings, Privacy & Security.
 4. `python3 $CALL check`, and open the picture it takes.
+
+| | [Yogurt](https://github.com/FrigadeHQ/yogurt) | [Wispr Flow](https://wisprflow.ai) |
+|---|---|---|
+| **Choose it when** | You want free with no limit, or the client does not want audio in someone's cloud | You already use it, or names matter most |
+| **Cost** | Free and open source | Free plan with weekly limits, then paid. Dictation and meetings are counted separately |
+| **Where the audio goes** | Its makers say it stays on your computer | Wispr's cloud. In its privacy settings, turn off use of your data for training |
+| **Accuracy, in our one short test** | Good. Got most of the names wrong in a hard sentence; add yours in its Dictionary settings | Better, above all on names |
+| **Computer** | Apple silicon (M1 or later), macOS 14.4 or later, 8 GB of memory, several GB of disk. A slow one gets the words only after the call | macOS 13 or later |
+| **Main risk** | New (November 2026), and mostly two people's work | The file it writes is undocumented, so an update can break this (last seen working: 1.6) |
+
+Both hear the other side through headphones. Limits and prices change: check them before a class or team adopts one.
+
+**Yogurt, first time:** allow the microphone and system audio. Then in Settings, Permissions & connections, AI apps, turn on
+"Let AI apps read your meetings" and leave "make changes" off. Its notes model is optional here, since the agent writes the notes.
+**Either app:** start a meeting recording. Dictation does not count. If both are recording, Yogurt is used; put
+`LISTEN_APP=wispr` before the commands to choose the other. Any other transcriber works if it can write the
+simple file described at the top of `call.py`.
 
 Install it for every project with `cp -R skills/listen ~/.claude/skills/`.
 
@@ -150,8 +164,9 @@ recording; it is joined to the same call by itself.
 ## 6. When the call ends
 
 1. `python3 $CALL stop`. Stop the Monitor task if it is still up.
-2. Wispr's cleaned-up transcript appears about a minute later. Use it to correct the wording. Take who said
-   what from `timeline.md`.
+2. With Wispr, a cleaned-up transcript appears about a minute later. Use it to correct the wording. Take who said
+   what from `timeline.md`. With Yogurt, `timeline.md` is the transcript. If it was not transcribing live, ask the user to
+   copy the transcript out of Yogurt when it is done.
 3. Write `notes.md` in the call folder: decisions; promises with owner and date; open questions; ideas not
    started; what the agents did. Mark anything you are unsure was said.
 4. Tell the user what was decided, what got built, what they owe people, and what needs their decision. Offer the

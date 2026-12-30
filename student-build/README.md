@@ -31,7 +31,7 @@ There is no skill here that releases to real users. The mentor does that, or nam
 | Another agent that reads `AGENTS.md` | Yes | By asking it to read the file | No | Yes | Yes |
 | No agent | | | No | Yes | Yes |
 
-`listen` follows a call live only in Claude Code on a Mac with [Wispr Flow](https://wisprflow.ai). Elsewhere it works
+`listen` follows a call live only in Claude Code on a Mac with [Yogurt](https://github.com/FrigadeHQ/yogurt) (free) or [Wispr Flow](https://wisprflow.ai). Elsewhere it works
 from the meeting tool's transcript afterward.
 
 The skills are copied to `.claude/skills` and `.agents/skills`, because each tool looks in its own place and
