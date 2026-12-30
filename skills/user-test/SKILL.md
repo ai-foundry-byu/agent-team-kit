@@ -1,6 +1,6 @@
 ---
 name: user-test
-description: Send agents to use the app as specific people, each with a real job to finish, then confirm, fix and retest what they find. Learns who the app is for, proposes 3 to 5 personas for approval, gives each its own browser and its own copy of the data, and returns one ranked list. The first run in a project works out who its users are and saves that. Use when the user says "/user-test", "send out personas", "UAT", "test this as real users", "pretend you're a <user>", "have someone try to break it", "user acceptance test", or wants the app hardened before a demo or a release. For one critic judging one flow against the code, use ux-critique. For crashes and 404s, use the crawlers.
+description: Send agents to use the app as specific people, each with a real job to finish, then confirm what they find, fix the clear problems without asking, retest, and report. Learns who the app is for, proposes 3 to 5 personas for approval, gives each its own browser and its own copy of the data, and ends with a private report page: decisions for the user with screenshots, and what was fixed. The first run in a project works out who its users are and saves that. Use when the user says "/user-test", "send out personas", "UAT", "test this as real users", "pretend you're a <user>", "have someone try to break it", "user acceptance test", or wants the app hardened before a demo or a release. For one critic judging one flow against the code, use ux-critique. For crashes and 404s, use the crawlers.
 ---
 
 # user-test, agents that use the app as its users
@@ -146,28 +146,62 @@ the computer is struggling.
 
 They only test. They do not edit code, commit, deploy or start other agents.
 
-## 5. Confirm before fixing
+## 5. Confirm, then fix what is clear
 
-A persona's report is a lead, not a fact. It can misread a screenshot, or its own script can click the wrong thing.
+After the user approves the people, do not stop again until the report is ready.
 
-1. Merge the reports and join duplicates. Two personas stuck in the same place is strong evidence.
-2. Reproduce every serious one yourself. Drop what you cannot reproduce, and say so.
-3. Rank: **stops the job or is unsafe**, then **wrong facts**, then **costs time**, then **polish**.
-4. Show the user one list: what happened, to whom, and your proposed fix. Lead with whether each person
-   finished their job.
-5. Mark points that need a real expert (medical, legal, engineering, the client's own rules) as questions,
-   not bugs.
+A persona's report is a lead, not a fact. It can misread a screenshot, or its own script can click the wrong
+thing. Merge the reports, join duplicates, and reproduce each finding you plan to fix or ask about. Then
+sort every one:
 
-Fix what is clearly broken. Ask before changing how the product is meant to work. If the project has the
-[feedback loop](../../docs/FEEDBACK-LOOP-SPEC.md), file the findings there with `source: persona`.
+| | What belongs here | What to do |
+|---|---|---|
+| **Fix** | Wrong on any reading, with one sensible repair: an error, a dead button, lost work, a wrong sum, hidden or overlapping text, a typo, a broken link, a missing confirmation, a rule the app states but does not enforce | Fix it now, without asking |
+| **Ask** | A reasonable owner might say no: a changed workflow, policy, price or permission; something removed; new scope; a matter of taste; client or expert facts (medical, legal, engineering); two good repairs | Leave it alone. Report it with a screenshot and your suggestion |
+| **Drop** | You could not reproduce it, it is a known gap, or the user already said it is intended | List the ones you could not reproduce |
+
+If you are unsure between Fix and Ask, it is Ask. A finding can be split: fix the crash, ask about the rule.
+
+While fixing:
+
+- Take a **before** picture first, and an **after** picture from the same screen.
+- Start with what stops a job or is unsafe, then wrong facts, then lost time, then polish.
+- Keep each fix small and commit it by itself, so any one can be undone. Commit only your own changes.
+- Add a check for each serious bug, one that fails without the fix. Run the project's tests.
+- Never push, deploy, change production data or run a production migration. Those stay the user's call,
+  even when the fix is obvious.
+- If a repair fails or grows large, undo it and report the problem as still broken.
+
+If the project has the [feedback loop](../../docs/FEEDBACK-LOOP-SPEC.md), file the findings there with
+`source: persona`.
 
 ## 6. Send them back
 
-- Add a check for each serious bug, one that fails without the fix.
 - Send **the same person** through the same job, to see that the fix works for them.
-- Send **one new person** who has not seen it, to find what the fix broke.
+- Send **one new person** who has not seen it, to find what the fixes broke.
 
-Stop when everyone finishes their job and new reports hold only polish. Tell the user what was not tested.
+Sort and fix what they find the same way. Stop when nothing clear is left to fix, or after two rounds;
+report whatever remains.
+
+## 7. Report
+
+Always end with one report page, even when nothing was found. Write `findings.json` in the scratch folder
+and build the page with [`report.mjs`](./report.mjs) (the format is in the comment at its top):
+
+    node <path>/report.mjs findings.json report/
+
+It shows, in this order: **decisions for the user**, numbered, each with a screenshot and a suggestion;
+anything still broken; **what was fixed**, with before and after pictures and the commit; whether each
+person finished their job before and after; and what was not tested.
+
+Look at the page once. Then publish the folder as a **private Claude artifact**, `index.html` and its
+pictures together, and give the user the link. If there is no artifact tool, or the project's
+confidentiality rules do not allow it, open the local file instead and say why. Pictures must show
+synthetic data only.
+
+In the chat, write a few lines: how many were fixed, the decisions by number with your suggestion for each,
+that the fixes are committed but not pushed or deployed, and the link. When the user answers by number, do
+those, and update the same page.
 
 ## What it cannot tell you
 
@@ -180,6 +214,5 @@ tell you.
 ## Learn from each run
 
 Before closing, add to `personas/USERS.md`: which people found something nobody else did, which found
-nothing new, any user type the run showed was missing, findings the user said were intended, and the choices that worked (where, accounts,
-seed command, browser). The next
-run starts from that.
+nothing new, any user type the run showed was missing, findings the user said were intended, and the choices that worked (where,
+accounts, seed command, browser). The next run starts from that.

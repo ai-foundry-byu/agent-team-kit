@@ -42,6 +42,8 @@ finish. Then report as a careful tester.
 2. **Problems, worst first.** For each: what you did, what happened, what you expected, how bad (stops the
    job / wrong / costs time / polish), the screenshot, and the cause if you found it. For a wrong number,
    show your sum.
+   Say whether it is **clearly broken** or **your opinion**. Take a picture of every problem, at the moment
+   it shows.
 3. **What worked well**, briefly, so nobody breaks it.
 4. **The one change** that would help you most.
 5. **Not tested.**
