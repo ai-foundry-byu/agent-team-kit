@@ -37,6 +37,7 @@ const hash = (s) => createHash("sha256").update(s.replace(/\r\n/g, "\n")).digest
 /** The same file, whatever its links point to: relink.mjs changes only those. */
 const loose = (s) => hash(s.replace(/\]\([^)\s]*\)/g, "]()"));
 const kept = [], gone = [];
+const git = (...a) => { try { return execFileSync("git", ["-C", target, ...a], { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }).trim(); } catch { return ""; } };
 
 /** The kit's parts for one person running many agents on one main. */
 const SOLO = ["bootstrap.sh", "worktree-commands.sh", ...["bash-guard.mjs", "bash-guard.sh", "dev-port.mjs", "session-release.mjs"].map((f) => "scripts/hooks/" + f)];
@@ -79,6 +80,9 @@ function check() {
   const todo = [];
   for (const f of ["HANDOFF.md", "FOUNDATION.md"]) if (!has(at(f))) todo.push(`${f} is missing`);
   if (has(at("database.json")) && !/db\.mjs run/.test(pkgJson().scripts?.dev || "")) todo.push('"npm run dev" does not start on the local database. The database skill, Setup step 5, says how');
+  const reads = new Set([...git("grep", "-hoE", "env\\.[A-Z][A-Z0-9_]+", "--", "*.js", "*.jsx", "*.ts", "*.tsx", "*.mjs", "*.cjs", "*.svelte", "*.vue", ":!scripts", ":!.claude", ":!.agents").matchAll(/env\.(\w+)/g)].map((m) => m[1]));
+  const sample = [".env.example", ".env.sample"].find((f) => has(at(f))), off = sample ? [...read(at(sample)).matchAll(/^#\s*([A-Z][A-Z0-9_]*)=/gm)].map((m) => m[1]).filter((n) => reads.has(n)) : [];
+  if (off.length) todo.push(`${sample}: the app reads ${off.join(", ")}. Take the # off ${off.length > 1 ? "those lines" : "that line"}`);
   if (has(at("supabase")) && !has(at("database.json"))) todo.push("this app has a database and no database.json, so students have no local one. Run the database skill's setup");
   if (has(at("HANDOFF.md")) && /<[A-Za-z][^>\n]*>/.test(read(at("HANDOFF.md")).replace(/<!--[\s\S]*?-->|<https?:[^>]*>/g, ""))) todo.push("HANDOFF.md still has <blanks>");
   if (has(at(".github/CODEOWNERS")) && read(at(".github/CODEOWNERS")).includes("REPLACE-WITH-MENTOR")) todo.push(".github/CODEOWNERS has no mentor");
@@ -148,6 +152,7 @@ if (![".github/PULL_REQUEST_TEMPLATE.md", "PULL_REQUEST_TEMPLATE.md", "docs/pull
 if (["CODEOWNERS", "docs/CODEOWNERS"].some((f) => has(at(f)))) say("NOTE", "this project already has a CODEOWNERS file: add the mentor's folders to it by hand");
 else put(".github/CODEOWNERS", read(path.join(PACK, "files/github/CODEOWNERS")), { once: true });
 put("HANDOFF.md", read(path.join(PACK, "files/HANDOFF.md")), { once: true });
+if (!has(at(".env.sample"))) put(".env.example", read(path.join(PACK, "files/env.example")), { once: true });
 put("foundry.json", '{\n  "note": "Client work: opens only with the Foundry\'s Claude account, through the foundry command. A project outside the AI Foundry can delete this file."\n}\n', { once: true });
 
 // Lessons: add the missing ones, with their index lines.
@@ -207,7 +212,6 @@ function detectChecks() {
 }
 
 // Git's own hook, for people and tools the agent hooks do not cover.
-const git = (...a) => { try { return execFileSync("git", ["-C", target, ...a], { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }).trim(); } catch { return ""; } };
 const hp = git("config", "--get", "core.hooksPath");
 if ((hp && hp !== ".githooks") || has(at(".husky"))) say("NOTE", `this project already runs git hooks from ${hp || ".husky"}: add "node scripts/checks.mjs" to its pre-push`);
 else {

@@ -30,14 +30,14 @@ if (cmd === "share") {
   // The names are ordinary, so look at where an address points and at how a key starts.
   const far = (v) => { const h = /^["']?[a-z][\w+.-]*:\/\/(?:[^@/\s]*@)?(\[[^\]]+\]|[^:/?\s"']+)/i.exec(v)?.[1]; return !!h && !/^(localhost|127(\.\d+){3}|\[::1\]|0\.0\.0\.0|host\.docker\.internal)$/i.test(h); };
   const hosted = [...all].some(([k, v]) => /SUPABASE.*URL/.test(k) && far(v));
-  const isLive = (k, v) => /^["']?(sk|rk)_live_/.test(v) || /(^|_)ADMIN_(API_)?(KEY|TOKEN|SECRET|PASSWORD)$/.test(k) || (/DATABASE|POSTGRES|MYSQL|MONGO|(^|_)DB_/.test(k) && far(v)) || (hosted && /SERVICE_ROLE|SUPABASE_SECRET|DB_PASSWORD|SUPABASE_ACCESS_TOKEN/.test(k));
+  const isLive = (k, v) => /^(VERCEL_TOKEN|SUPABASE_ACCESS_TOKEN)$/.test(k) || /^["']?(sk|rk)_live_/.test(v) || /(^|_)ADMIN_(API_)?(KEY|TOKEN|SECRET|PASSWORD)$/.test(k) || (/DATABASE|POSTGRES|MYSQL|MONGO|(^|_)DB_/.test(k) && far(v)) || (hosted && /SERVICE_ROLE|SUPABASE_SECRET|DB_PASSWORD|SUPABASE_ACCESS_TOKEN/.test(k));
   // Each computer writes its own LOCAL_ database settings, when the app has a database.json.
   const full = [...all].filter(([k, v]) => v && !(k.startsWith("LOCAL_") && existsSync("database.json"))), send = full.filter(([k, v]) => has("--live") || !isLive(k, v)), held = full.filter(([k, v]) => !has("--live") && isLive(k, v)).map(([k]) => k);
   const down = join(homedir(), "Downloads"), file = join(existsSync(down) ? down : homedir(), name + ".env");
   writeFileSync(file, send.map(([k, v]) => `${k}=${v}`).join("\n") + "\n", { mode: 0o600 });
   chmodSync(file, 0o600);
   console.log(`Wrote ${send.length} keys to ${file}\n  ${send.map(([k]) => k).join(", ")}`);
-  if (held.length) console.log(`Left out, because they reach live data, real money or an admin account: ${held.join(", ")}. Add --live to include them.`);
+  if (held.length) console.log(`Left out, because they reach live data, a release, real money or an admin account: ${held.join(", ")}. Add --live to include them.`);
   console.log("Mac to Mac: AirDrop it. Otherwise: a USB stick. Then delete it. They run: node scripts/keys.mjs take");
 } else if (cmd === "take") {
   if (spawnSync("git", ["check-ignore", "-q", MINE]).status !== 0) stop(".env.local is not ignored by git. Add it to .gitignore first.");

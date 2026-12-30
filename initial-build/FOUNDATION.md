@@ -25,6 +25,7 @@ mentor's skills.
 | **2. With the first working path** | | | |
 | Sign-in, with roles checked on the server | | | `NEW-OR-EXISTING.md` |
 | Every record has an owner, and every query is limited by it | | | `NEW-OR-EXISTING.md` |
+| Keys: names in `.env.example`, values only in `.env.local` | | | start from the kit's `student-build/files/env.example` |
 | Local database, rebuilt from nothing with one command | | | `/database setup` |
 | One customer cannot see another's records, and a test proves it | | | `/database` |
 | Synthetic data from a script | | | `/initial-build` step 3 |

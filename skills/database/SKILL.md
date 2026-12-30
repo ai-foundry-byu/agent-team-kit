@@ -50,7 +50,7 @@ names with `LOCAL_` in front (`LOCAL_DATABASE_URL`) are this computer's. Nothing
 1. **Docker.** Docker Desktop on Windows; Docker Desktop, OrbStack or Colima on a Mac.
 2. **`npx supabase init`** if there is no `supabase/` folder. If another app already uses the ports, give this one its own numbers
    and `project_id` in `supabase/config.toml`. For another database, write its own start command in step 4.
-3. **`.env.example`** lists the database names the app reads, with no values.
+3. **`.env.example`** lists the database names the app reads, with no values. The starter has the usual ones: take the `#` off.
 4. **`node $DB init`** writes `database.json`. Read each command. It leaves out the parts of Supabase the app does not seem to use,
    because all of it wants about 7 GB of memory. If something is missing later, take its name out of `start`. For a database it does
    not know, fill in the same commands for that tool.
