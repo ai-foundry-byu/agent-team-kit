@@ -4,9 +4,8 @@
  * checks, reports the rest, and changes nothing else. Prints one line each:
  * ok, FIX (needed to build on this app, with what to do), or note (needed only for some skills).
  *
- * Keys: one .env.local per computer. .env.example lists the names, and grows with the app. A name that
- * starts with LIVE_ reaches the live system: the app never reads it, and only people the mentor
- * gave one to have a value. keys.mjs hands the file to a teammate.
+ * Keys: .env.local has every key. .env.localdb.local, if there is one, has the local database under the same
+ * names, and wins. .env.example lists the names, and grows with the app. keys.mjs hands .env.local to a teammate.
  */
 import { readFileSync, existsSync, readdirSync } from "node:fs";
 import { execFileSync, spawnSync } from "node:child_process";
@@ -47,21 +46,25 @@ if (!out("gh", "--version")) fix("The GitHub command line tool is missing: https
 else spawnSync("gh", ["auth", "status"], { stdio: "ignore" }).status === 0 ? ok("signed in to GitHub") : fix("Not signed in to GitHub. Type: gh auth login");
 
 const names = (f) => [...readFileSync(f, "utf8").matchAll(/^\s*(?:export\s+)?([A-Z][A-Z0-9_]*)\s*=/gm)].map((m) => m[1]);
+const OVER = ".env.localdb.local", DATA = /DATABASE|SUPABASE|POSTGRES|MYSQL|MONGO|(^|_)DB(_|$)/;
 const example = [".env.example", ".env.sample"].find((f) => existsSync(f));
 if (example) {
-  const mine = [".env", ".env.local"].filter((f) => existsSync(f)).flatMap(names);
-  const missing = names(example).filter((n) => !mine.includes(n) && (mentor || !n.startsWith("LIVE_")));
-  missing.length ? fix(`Your .env.local is missing: ${missing.join(", ")}. Ask a teammate to run: node scripts/keys.mjs share`) : ok("every setting in " + example + " has a value here");
+  const mine = [".env", ".env.local", OVER].filter((f) => existsSync(f)).flatMap(names), missing = names(example).filter((n) => !mine.includes(n));
+  const data = missing.filter((n) => DATA.test(n)), keys = missing.filter((n) => !DATA.test(n));
+  if (keys.length) fix(`Your .env.local is missing: ${keys.join(", ")}. Ask a teammate to run: node scripts/keys.mjs share`);
+  if (data.length) fix(`No database settings yet: ${data.join(", ")}. The database skill sets up a local one and writes ${OVER}.`);
+  if (!missing.length) ok("every setting in " + example + " has a value here");
 }
 // A setting the code reads that nobody listed breaks the app for the next person.
 const listed = example ? names(example) : [];
 const used = new Set([...out("git", "grep", "-hoE", "(process\\.env\\.|import\\.meta\\.env\\.)[A-Z][A-Z0-9_]+", "--", "*.js", "*.jsx", "*.ts", "*.tsx", "*.mjs", "*.mts", "*.cjs", "*.vue", "*.svelte", ":!scripts/hooks", ":!.claude", ":!.agents").matchAll(/env\.([A-Z][A-Z0-9_]+)/g)].map((m) => m[1]));
 const unlisted = [...used].filter((n) => !listed.includes(n) && !/^(NODE_ENV|CI|PORT|HOME|PATH|TMPDIR|DEBUG|DEV|PROD|MODE|SSR|BASE_URL|VERCEL\w*|NEXT_RUNTIME|GITHUB_\w+)$/.test(n));
 if (unlisted.length) note(`the code reads ${unlisted.slice(0, 8).join(", ")}${unlisted.length > 8 ? ` and ${unlisted.length - 8} more` : ""}, but .env.example does not list ${unlisted.length > 1 ? "them" : "it"}. Add the name, with no value.`);
-for (const f of [".env", ".env.local"].filter((f) => existsSync(f))) {
+const over = existsSync(OVER) ? names(OVER) : [];
+for (const f of [".env", ".env.local", OVER].filter((f) => existsSync(f))) {
   for (const m of readFileSync(f, "utf8").matchAll(/^\s*(?:export\s+)?([A-Z][A-Z0-9_]*)\s*=\s*["']?[a-z][\w+.-]*:\/\/(?:[^@/\s]*@)?(\[[^\]]+\]|[^:/?\s"']+)/gim))
-    if (/DATABASE|SUPABASE|POSTGRES|MYSQL|MONGO|(^|_)DB(_|$)/.test(m[1]) && !m[1].startsWith("LIVE_") && !/^(localhost|127(\.\d+){3}|\[::1\]|0\.0\.0\.0|host\.docker\.internal)$/i.test(m[2]))
-      note(`${m[1]} in ${f} points at ${m[2]}, not at this computer, so the app here uses that database. If it is the live one, name it LIVE_${m[1]} and give ${m[1]} the local address.`);
+    if (DATA.test(m[1]) && !over.includes(m[1]) && !/^(localhost|127(\.\d+){3}|\[::1\]|0\.0\.0\.0|host\.docker\.internal)$/i.test(m[2]))
+      note(`${m[1]} in ${f} points at ${m[2]}, not at this computer, so the app here uses that database. The database skill can add a local one beside it, in ${OVER}.`);
   if (spawnSync("git", ["check-ignore", "-q", f]).status !== 0) fix(`${f} is not ignored by git, so its keys could be committed. Add it to .gitignore.`);
 }
 if (Object.keys({ ...pkg.dependencies, ...pkg.devDependencies }).length && !existsSync("node_modules")) {
@@ -79,8 +82,10 @@ if (all.playwright || all["@playwright/test"]) {
   if (where) existsSync(where) ? ok("Playwright has its browser") : note("Playwright has no browser yet. /user-test, /tour and /receipts need it: npx playwright install chromium");
 } else note("Playwright is not in this project. /user-test, /tour and /receipts need it: npm i -D playwright, then npx playwright install chromium");
 out("ffmpeg", "-version") ? ok("ffmpeg, for tour videos") : note(`ffmpeg is missing. The /tour video needs it: ${mac ? "brew install ffmpeg" : win ? "winget install Gyan.FFmpeg" : "sudo apt install ffmpeg"}`);
+if (win && spawnSync("bash", ["--version"], { stdio: "ignore" }).status !== 0) note("Git Bash was not found. It comes with Git for Windows (https://git-scm.com/downloads/win), and some skills write their commands for it.");
+if (win) note("/listen cannot follow a call live on Windows yet. It works from the transcript after the call.");
 if (mac && !out("python3", "--version")) note("Python is missing. /listen needs it: xcode-select --install");
-if (existsSync(".vercel") || existsSync("vercel.json")) out("vercel", "--version") ? ok("Vercel command line tool, for whoever releases") : note("The Vercel command line tool is missing. Only whoever releases needs it: npm i -g vercel");
+if (existsSync(".vercel") || existsSync("vercel.json")) spawnSync("vercel --version", { shell: true, stdio: "ignore" }).status === 0 ? ok("Vercel command line tool, for whoever releases") : note("The Vercel command line tool is missing. Only whoever releases needs it: npm i -g vercel");
 
 for (const s of existsSync(".agents/skills") ? readdirSync(".agents/skills") : []) {
   const [a, b] = [`.agents/skills/${s}/SKILL.md`, `.claude/skills/${s}/SKILL.md`];

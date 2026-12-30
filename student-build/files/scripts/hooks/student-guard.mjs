@@ -56,7 +56,7 @@ const LOCAL = /^(localhost|127(\.\d+){3}|\[?::1\]?|0\.0\.0\.0|host\.docker\.inte
 const setting = (name) => {
   if (process.env[name]) return process.env[name];
   const top = git("rev-parse", "--show-toplevel") || ".";
-  for (const f of [".env.local", ".env"]) {
+  for (const f of [".env.local", ".env", ".env.localdb.local"]) {
     const p2 = join(top, f), m = existsSync(p2) && new RegExp(`^\\s*(?:export\\s+)?${name}\\s*=\\s*["']?([^"'\\n]+)`, "m").exec(readFileSync(p2, "utf8"));
     if (m) return m[1];
   }
@@ -68,7 +68,7 @@ for (const c of parts) {
   if (/\bdocker\s+(volume\s+(prune|rm)|system\s+prune\b.*--volumes)\b/.test(c)) stop("This can erase the local databases of other projects. Use the database skill to rebuild this one.");
   if (mentor) continue;
   const why = "The live database changes only in a release, which the mentor runs. Try it on the local one: see the database skill.";
-  const full = c.replace(/\$\{?([A-Za-z_]\w*)\}?/g, (all, n) => setting(n) || all);
+  const full = c.replace(/\$\{?(?:env:)?([A-Za-z_]\w*)\}?/gi, (all, n) => setting(n) || all);
   const sb = full.match(/\bsupabase\s+(db\s+(?:push|reset|query|dump)|migration\s+(?:up|down|repair|squash)|seed|test\s+db)\b(.*)$/);
   if (sb) {
     const far = /--(linked|project-ref|remote)\b/.test(sb[2]) || (/--db-url\b/.test(sb[2]) && !!farHost(sb[2]));

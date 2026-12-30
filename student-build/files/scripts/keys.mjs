@@ -2,12 +2,12 @@
 /**
  * Hand this app's keys to a teammate, in person. Prints names, never values.
  *
- *   node scripts/keys.mjs share          writes one file to the Desktop, to AirDrop or put on a USB stick
- *   node scripts/keys.mjs share --live   the same, with the LIVE_ keys that change the live system
+ *   node scripts/keys.mjs share          writes one file to Downloads, to AirDrop or put on a USB stick
+ *   node scripts/keys.mjs share --live   the same, with the live database, live payment and admin keys
  *   node scripts/keys.mjs take [file]    adds the file's keys to .env.local here, then deletes the file
  *   node scripts/keys.mjs take --replace ... and replaces values that are different here
  *
- * With no file, take looks in Downloads, where AirDrop puts it.
+ * With no file, take looks in Downloads, where AirDrop puts it. Not the Desktop: iCloud and OneDrive often copy that online.
  */
 import { existsSync, readFileSync, writeFileSync, readdirSync, statSync, rmSync, chmodSync } from "node:fs";
 import { execFileSync, spawnSync } from "node:child_process";
@@ -26,17 +26,17 @@ const [cmd, ...rest] = process.argv.slice(2), has = (f) => rest.includes(f), MIN
 if (cmd === "share") {
   if (!existsSync(MINE)) stop("There is no .env.local here.");
   const all = parse(readFileSync(MINE, "utf8"));
-  // Older apps keep the live database under its plain name, so look at where it points too.
+  // The names are ordinary, so look at where an address points and at how a key starts.
   const far = (v) => { const h = /^["']?[a-z][\w+.-]*:\/\/(?:[^@/\s]*@)?(\[[^\]]+\]|[^:/?\s"']+)/i.exec(v)?.[1]; return !!h && !/^(localhost|127(\.\d+){3}|\[::1\]|0\.0\.0\.0|host\.docker\.internal)$/i.test(h); };
-  const hosted = [...all].some(([k, v]) => /SUPABASE.*URL/.test(k) && !k.startsWith("LIVE_") && far(v));
-  const isLive = (k, v) => k.startsWith("LIVE_") || (/DATABASE|POSTGRES|MYSQL|MONGO|(^|_)DB_/.test(k) && far(v)) || (hosted && /SERVICE_ROLE|SUPABASE_SECRET|DB_PASSWORD|SUPABASE_ACCESS_TOKEN/.test(k));
+  const hosted = [...all].some(([k, v]) => /SUPABASE.*URL/.test(k) && far(v));
+  const isLive = (k, v) => /^["']?(sk|rk)_live_/.test(v) || /(^|_)ADMIN_(API_)?(KEY|TOKEN|SECRET|PASSWORD)$/.test(k) || (/DATABASE|POSTGRES|MYSQL|MONGO|(^|_)DB_/.test(k) && far(v)) || (hosted && /SERVICE_ROLE|SUPABASE_SECRET|DB_PASSWORD|SUPABASE_ACCESS_TOKEN/.test(k));
   const full = [...all].filter(([, v]) => v), send = full.filter(([k, v]) => has("--live") || !isLive(k, v)), held = full.filter(([k, v]) => !has("--live") && isLive(k, v)).map(([k]) => k);
-  const desk = join(homedir(), "Desktop"), file = join(existsSync(desk) ? desk : homedir(), name + ".env");
+  const down = join(homedir(), "Downloads"), file = join(existsSync(down) ? down : homedir(), name + ".env");
   writeFileSync(file, send.map(([k, v]) => `${k}=${v}`).join("\n") + "\n", { mode: 0o600 });
   chmodSync(file, 0o600);
   console.log(`Wrote ${send.length} keys to ${file}\n  ${send.map(([k]) => k).join(", ")}`);
-  if (held.length) console.log(`Left out, because they can change the live system: ${held.join(", ")}. Add --live to include them.`);
-  console.log("AirDrop it, then delete it. They run: node scripts/keys.mjs take");
+  if (held.length) console.log(`Left out, because they reach live data, real money or an admin account: ${held.join(", ")}. Add --live to include them.`);
+  console.log("Mac to Mac: AirDrop it. Otherwise: a USB stick. Then delete it. They run: node scripts/keys.mjs take");
 } else if (cmd === "take") {
   if (spawnSync("git", ["check-ignore", "-q", MINE]).status !== 0) stop(".env.local is not ignored by git. Add it to .gitignore first.");
   const given = rest.find((a) => !a.startsWith("--")), down = join(homedir(), "Downloads");

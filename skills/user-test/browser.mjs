@@ -3,6 +3,7 @@
 //   node browser.mjs run.json <who> <<'JS'                   do something as that persona
 //   await signIn(); return await shot('01-home')
 //   JS
+//   node browser.mjs run.json <who> step.js                  the same, from a file. Use this in PowerShell, which has no <<
 //   node browser.mjs run.json stop
 // Your code gets: p (the page), c (its browser context), shot(name) (saves a picture, returns its path),
 // signIn(), base (the address). What you return is printed, with any browser errors or blocked requests.
@@ -19,13 +20,14 @@ import { mkdirSync, readFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 
 const SIZES = { phone: [390, 844], 'small-phone': [375, 667], laptop: [1366, 768] }
-const [a, b] = process.argv.slice(2), starting = a === 'start'
+const [a, b, file] = process.argv.slice(2), starting = a === 'start'
 if (!a || !b) { console.error('See the comment at the top of browser.mjs.'); process.exit(1) }
 const run = JSON.parse(readFileSync(resolve(starting ? b : a), 'utf8')), port = run.port ?? 4490
 
 if (!starting) {
   let code = ''
-  if (b !== 'stop') for await (const x of process.stdin) code += x
+  if (file) code = readFileSync(resolve(file), 'utf8')
+  else if (b !== 'stop') for await (const x of process.stdin) code += x
   try {
     const r = await fetch(`http://127.0.0.1:${port}/${b}`, { method: 'POST', headers: { 'x-user-test': '1' }, body: code, signal: AbortSignal.timeout(90000) })
     console.log(await r.text())

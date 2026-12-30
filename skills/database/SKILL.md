@@ -33,8 +33,8 @@ at any moment without asking. The **live** one holds what people entered, and ch
 
 ## Before anything else
 
-Run `node $DB where`. It prints the address behind each setting, and never a password. **If one says REMOTE, stop and
-say so.** An app on `localhost` can still be using the live database.
+Run `node $DB where`. It prints the address behind each setting, and never a password. **If one says REMOTE and no
+local one replaces it, stop and say so.** An app on `localhost` can still be using the live database.
 
 ## Setup
 
@@ -42,9 +42,12 @@ say so.** An app on `localhost` can still be using the live database.
    of memory, so stop the apps you are not using (`npx supabase stop` in each one keeps its data).
 2. **Start it.** `npx supabase init` if there is no `supabase/` folder, then `npx supabase start`. If another app already
    uses the ports, give this one its own numbers and `project_id` in `supabase/config.toml`.
-3. **Point the app at it.** Put the local address and keys that `start` prints in `.env.local`. Names only go in
-   `.env.example`. **The owner's live keys** go in the same file under a different name, such as `LIVE_DATABASE_URL`. The app
-   reads `DATABASE_URL`, so on this computer it can only reach the local one. Students have no `LIVE_` values unless the owner gave them.
+3. **Point the app at it.** Leave `.env.local` as it is: every key, with the hosted database. Put the database settings that
+   `start` prints in a second file, `.env.localdb.local`, **under the same names** (`DATABASE_URL`, the Supabase address and its two
+   keys). Nothing in the code is renamed. Add a script to `package.json`:
+   `"dev:local": "node .claude/skills/database/db.mjs run npm run dev"`. `run` lays the second file over the first for one command.
+   `npm run dev:local` uses the local database, and plain `npm run dev` uses the hosted one. If the project already
+   picks its database another way, keep that way.
 4. **`node $DB init`** writes `database.json`. Read each command. For a database it does not know, fill in the same
    commands for that tool.
 5. **Synthetic data.** An ordinary week, the odd cases, and **two organizations**, so a leak between them can be seen.
@@ -110,7 +113,7 @@ change file. Restoring a backup loses everything entered since, so that is last,
 **For the owner,** who asked for it, on their own computer. A wrong comment, a stuck record, a duplicate. No pull request, no
 release, no Data diff. It takes a minute:
 
-1. **Look.** Use `LIVE_DATABASE_URL` to select the exact records, and show them: how many, and the values now.
+1. **Look.** Use `DATABASE_URL` from `.env.local` to select the exact records, and show them: how many, and the values now.
 2. **Save them** as they are, to `~/live-fixes/<app>/<date>-<name>.json`, outside the project. That file is the undo.
 3. **Say it in one line:** "Change 3 comments in orders, from X to Y." If the owner already said exactly that, and the count
    matches, do it. Ask only if the count is a surprise, or it deletes something.
@@ -123,8 +126,8 @@ release, no Data diff. It takes a minute:
 
 ## Rules
 
-- **A `LIVE_` key is for one command at a time,** on the owner's computer, when the owner asked for something live. Say so before
-  running it. Do not leave an agent connected to the live database through an MCP server. If the owner needs answers from it,
+- **Live by request only.** Use the hosted database when the owner asked for something live, and say so before running it.
+  Do not leave an agent connected to the live database through an MCP server. If the owner needs answers from it,
   use a read-only connection, limited to that one project.
 - **Never copy live records into the local database,** a test or a prompt for someone else. (An undo file is fine.) Make synthetic ones with the same shape. To reproduce a bug, copy the
   shape of the record, not the person.
