@@ -1,6 +1,6 @@
 ---
 name: listen
-description: Follow the user's live meeting through a local transcript and screen snapshots, and make this conversation the cockpit for it, answering questions about what is being said, looking at the screen, researching and building what comes up with background agents while the call is still going, and bringing the user the key decisions. Use when the user says "/listen", "listen to my call", "I'm on a call", "follow this meeting", "snap", "what did they just say", or "that call wrapped up" while one is being followed. Needs macOS and Wispr Flow (or another live transcriber, see Setup).
+description: Follow the user's live meeting through a local transcript and screen snapshots, and make this conversation the cockpit for it, answering questions about what is being said, looking at the screen, researching and building what comes up with background agents while the call is still going, and bringing the user the key decisions. Also has a solo mode for walking an app alone and talking through what works and what does not. Use when the user says "/listen", "/listen solo", "listen while I walk the app", "I'm going to click through this and talk", "listen to my call", "I'm on a call", "follow this meeting", "snap", "what did they just say", or "that call wrapped up" while one is being followed. Needs macOS and Wispr Flow (or another live transcriber, see Setup).
 ---
 
 # listen, work the call while it is happening
@@ -24,6 +24,10 @@ at a time, so every reply is short, leads with the answer, and is something they
 
 Install it for every project with `cp -R skills/listen ~/.claude/skills/`.
 
+**Two modes.** On a call, follow this page. When the user is alone, walking an app and saying what they see
+("solo", "just me", "I'm going to walk the app"), read [`solo.md`](./solo.md) first: it changes what starts work, when to speak, and
+how it ends. If a solo walk turns out to have other people in it, say so and switch to this page.
+
 ## 1. Before starting
 
 - **People should know.** Recording rules differ by place, and some require everyone's consent. The user
@@ -37,7 +41,7 @@ Install it for every project with `cp -R skills/listen ~/.claude/skills/`.
     python3 $CALL start <name> --with "<other people>"
 
 Take the name and people from what was typed, or the calendar. Do not hold up the start to ask.
-Options: `--room` (in person, one microphone), `--no-snaps`, `--display 2`, `--every 20`.
+Options: `--solo` (one person walking an app), `--room` (in person, one microphone), `--no-snaps`, `--display 2`, `--every 20`.
 
 Then run `python3 -u $CALL follow` under the **Monitor** tool with `timeout_ms: 1800000`. It expires
 after 30 minutes: start it again each time, without comment. It continues where it stopped.

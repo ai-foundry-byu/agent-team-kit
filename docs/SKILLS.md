@@ -142,6 +142,8 @@ Below, each example, what it does, why the pattern is valuable, and what is proj
 
 **What it does.** Follows a live meeting through a local transcript and screen pictures, and makes the session a cockpit: agents research and build in the background, and the person on the call gets short answers they can say aloud and one ready decision at a time. It reads the kind of call first (existing product, exploration, client work, anything else), because the right help differs: a bug call wants a cause and a fix, and an exploration wants research and good questions, not a build.
 
+**Solo mode.** `/listen solo` follows one person walking their own app and thinking aloud. Each remark is tied to the picture that was on screen, sorted (works, broken, confusing, idea, question), and clear fixes are built on a separate copy so the app does not change under them. Questions wait for a pause. It ends with findings by screen and a second walk of what changed.
+
 **Why the pattern matters.** Feedback decays quickly: by the time notes become tickets, the detail and the person who gave it are gone. Working it live means the answer, the mockup or the fix can be checked with that person before the call ends. The general lesson: **separate what a conversation can approve from what needs a deliberate act.** Talk is a fine trigger for work that is easy to throw away and a bad one for anything that is not, so the line is drawn by how reversible the work is, not by how sure anyone sounded.
 
 **Project-specific to swap.** Nothing in the skill. It needs macOS and Wispr Flow, or another transcriber that can write the format at the top of `call.py`. Install it in `~/.claude/skills/`, since calls are not tied to one repo.

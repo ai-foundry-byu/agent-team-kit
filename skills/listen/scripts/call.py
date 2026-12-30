@@ -2,6 +2,7 @@
 """Follow a live meeting: Wispr Flow transcript + screen snapshots, tied together.
 
   call.py start NAME [--with "A,B"] [--every 10] [--display 1] [--no-snaps] [--room]
+  call.py start NAME --solo  one person walking an app and talking (snapshots every 5 seconds)
   call.py follow [DIR]     print new lines within about 15 seconds (run under Monitor)
   call.py snap [DIR]       take one snapshot now and print its path
   call.py recent [MIN]     print the last MIN minutes (default 5)
@@ -83,6 +84,7 @@ def rows(path):
 
 def who(c, s):
     n = s.get("id")
+    if c.get("solo"): return ME if s.get("source") == "mic" else "Computer sound"
     if c["room"]: return s.get("name") or f"Room speaker {n}"
     if s.get("source") == "mic": return ME if n == 1 else f"{ME}'s mic, speaker {n}"
     return s.get("name") or (c["with"][0] if len(c["with"]) == 1 else f"Other speaker {n}")
@@ -204,9 +206,12 @@ def follow(d, gather=12):
                     with open(f"{d}/lag.txt", "a") as f: f.write(f"{now - l[4]:.0f}\n")
         if new and (now - min(arrived[l[1]] for l in new) >= gather or c.get("ended") or not seen):
             ss = snaps(d)
-            if ss: print(f"[screen {clock(ss[-1][0])}] {d}/{ss[-1][1]}")
-            prev = None
-            for t, i, w, x, _ in new:
+            if ss and not c.get("solo"): print(f"[screen {clock(ss[-1][0])}] {d}/{ss[-1][1]}")
+            prev, shown = None, 0
+            for t, i, w, x, e in new:
+                if c.get("solo"):  # the picture that was up when the line began, and any taken during it
+                    for s in [s for s in ss if s[0] <= t][-1:] + [s for s in ss if t < s[0] <= e]:
+                        if s[0] > shown: print(f"[screen {clock(s[0])}] {d}/{s[1]}"); shown, prev = s[0], None
                 print(f"{clock(t)} {w}: {x}" if w != prev else f"  {x}"); prev = w; seen.add(i)
             write(p, json.dumps(sorted(seen))); quiet, warned = time.time(), 0
         elif not new and not warned and time.time() - quiet > 240 and not c.get("ended"):
@@ -222,8 +227,9 @@ def follow(d, gather=12):
 
 
 def start(a):
-    c = {"name": "Call", "with": [], "every": 10, "display": 1, "snaps": True, "room": False}
+    c = {"name": "Call", "with": [], "every": 10, "display": 1, "snaps": True, "room": False, "solo": False}
     words = []
+    if "--solo" in a: a.remove("--solo"); c.update(solo=True, every=5, name="Walk")
     while a:
         x = a.pop(0)
         if x == "--with": c["with"] = [n.strip() for n in a.pop(0).split(",") if n.strip()]
