@@ -53,12 +53,13 @@ Order the stops as one trip through the app, so each starts near where the last 
 important one first**, in case it is the only one they do. Aim for 3 to 8 stops and under 10 minutes. With
 more, keep the best 8 and list the rest in one line each.
 
-**Each stop is one line, written as a command.** It has:
+**Each stop is one line, in this order:**
 
-- **What to do**, starting with a verb, using the words on the screen: "Record a check for Ina Cole." Under 80
-  characters. It links to that exact screen.
-- **What changed**, in one short sentence: "You can do this yourself now."
-- **A picture** when the screen looks different, tucked behind the line.
+1. **What's new**, in one short sentence about the reader: "You can record checks yourself."
+2. **Try it**: a command starting with a verb, in the words on the screen, under 80 characters: "Record a check
+   for Ina Cole." It links to that exact screen.
+3. **See it**: a picture when the screen looks different. It shows small and opens when clicked, so crop it with
+   the change near the top left.
 
 If a stop needs a paragraph, either it is two stops or the app is hard to use. Leave out how it was built, how
 long each stop takes, and what the reader should think of it.
@@ -100,7 +101,8 @@ Write `tour.json` in `.tours/<date>-<reader>/`, with the pictures beside it, and
     node <path>/page.mjs .tours/<date>-<reader>/tour.json --pdf <the project>
 
 It makes one HTML file with the pictures inside it, and a PDF of the same page with every picture showing. The
-page is a flat list: tick a stop when it is done, open its line to see the picture. There is nothing to fill in.
+page is a flat list: what is new, try it, see it. Tick a stop when it is done, and click a picture to enlarge it.
+There is nothing to fill in.
 Use the app's own main color for `accent`.
 
 Keep `.tours/` out of git. Look at both once, then open the page in the browser. **Cut every word that does not

@@ -78,7 +78,7 @@ Below, each example, what it does, why the pattern is valuable, and what is proj
 
 ## `tour`, have someone experience what shipped
 
-**What it does.** Finds what went live since a particular reader's last tour (the last 24 hours the first time) and turns it into a flat list of 3 to 8 commands: do this, do that. Each links to its screen, says in one sentence what changed, and opens to a screenshot. The agent walks every stop on the live app first. It makes one HTML file, with a PDF beside it, to attach to an email. `/tour for the sprint demo` makes the same list the agenda for the meeting.
+**What it does.** Finds what went live since a particular reader's last tour (the last 24 hours the first time) and turns it into a flat list of 3 to 8 stops: what is new in one sentence, a command to try that links to the screen, and a small picture that opens when clicked. The agent walks every stop on the live app first. It makes one HTML file, with a PDF beside it, to attach to an email. `/tour for the sprint demo` makes the same list the agenda for the meeting.
 
 **Why the pattern matters.** Teams using agents ship faster than their managers and clients can follow, and release notes are written for everyone and read by few. Trying a change produces better feedback than reading about it. Walking the tour first also catches broken links and wrong permissions before the reader does.
 

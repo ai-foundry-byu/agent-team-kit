@@ -1,14 +1,15 @@
-// Builds the tour as one file to attach to an email: a flat list of things to do, each opening to its picture.
+// Builds the tour as one file to attach to an email: a flat list. What is new, try it, see it.
 //   node page.mjs tour.json                      the page
 //   node page.mjs tour.json --pdf /path/to/app   the page and a PDF, using that project's Playwright
 // {
 //   "file": "choir-dues-tour", "title": "Tour what's new in Choir dues", "accent": "#1f4e79",
 //   "line": "4 stops, about 5 minutes. Sign in with your usual account.",
-//   "stops": [{ "do": "Record a check for Ina Cole", "url": "https://...", "new": "You can do this yourself now.",
+//   "stops": [{ "new": "You can record checks yourself.", "do": "Record a check for Ina Cole", "url": "https://...",
 //     "shots": [{ "file": "check.png", "alt": "What the picture shows" }] }],
 //   "also": ["changes with nothing to do"]
 // }
-// do: one command, starting with a verb. new: one short sentence on what changed. Leave shots out if the screen looks the same.
+// new: one short sentence on what changed. do: one command, starting with a verb. Leave shots out if the screen looks the same.
+// The first picture shows as a small one that opens in place. Its top left corner is what shows, so crop to the change.
 // For a sprint demo, also: "goal", "who" on each stop, "missed": [], "decide": [].
 import { createRequire } from 'node:module'
 import { readFileSync, statSync, writeFileSync } from 'node:fs'
@@ -41,8 +42,10 @@ const picture = p => {
   return `<img src="data:${type};base64,${readFileSync(file).toString('base64')}" alt="${e(p.alt)}">`
 }
 const row = (s, i) => {
-  const line = `<input type="checkbox" id="t${i}" aria-label="Done: ${e(s.do)}"><span class="n">${i + 1}</span><span class="say"><a href="${e(s.url)}" target="_blank" rel="noopener">${e(s.do)}</a><span class="new">${e(s.new)}${s.who ? ` <span class="who">${e(s.who)}</span>` : ''}</span></span>`
-  return s.shots?.length ? `<li><details><summary>${line}<span class="see">Picture</span></summary><div class="shots">${s.shots.map(picture).join('')}</div></details></li>` : `<li><div class="row">${line}</div></li>`
+  const line = `<input type="checkbox" id="t${i}" aria-label="Done: ${e(s.do)}"><span class="new">${e(s.new)}${s.who ? ` <span class="who">${e(s.who)}</span>` : ''}</span><span class="do"><a href="${e(s.url)}" target="_blank" rel="noopener">${e(s.do)}</a></span>`
+  if (!s.shots?.length) return `<li><div class="row">${line}</div></li>`
+  const [first, ...others] = s.shots.map(picture)
+  return `<li><details><summary>${line}<span class="see">${first}</span></summary>${others.length ? `<div class="others">${others.join('')}</div>` : ''}</details></li>`
 }
 const small = (title, a) => a?.length ? `<p class="small"><b>${title}</b> ${a.map(e).join(' ')}</p>` : ''
 
@@ -54,24 +57,26 @@ body{margin:0;background:#fff;color:#15181c;font:17px/1.45 "Avenir Next","Segoe 
 main{max-width:860px;margin:auto;padding:clamp(32px,7vw,80px) 24px 64px}
 h1{font-size:clamp(30px,5vw,42px);line-height:1.1;font-weight:600;letter-spacing:-.02em;margin:0;text-wrap:balance}
 .line{color:#59626b;margin:12px 0 0}.goal{margin:18px 0 0}
-ol{list-style:none;margin:34px 0 30px;padding:0;border-top:1px solid #d9dee2}li{border-bottom:1px solid #d9dee2}
-summary,.row{display:grid;grid-template-columns:22px 20px minmax(0,1fr) 76px;gap:14px;align-items:baseline;padding:17px 0}
-summary{list-style:none;cursor:pointer}summary::-webkit-details-marker{display:none}summary:hover .see{color:var(--a)}
-input{appearance:none;width:22px;height:22px;margin:0;border:1.5px solid #8f99a2;border-radius:6px;cursor:pointer;align-self:start;margin-top:3px;display:grid;place-items:center}
+.head,summary,.row{display:grid;grid-template-columns:22px minmax(0,1fr) minmax(0,1fr) 168px;gap:8px 26px}
+.head{margin-top:38px;padding-bottom:9px;color:#59626b;font-size:15px}.head :first-child{grid-column:2}
+ol{list-style:none;margin:0 0 30px;padding:0;border-top:1px solid #d9dee2}li{border-bottom:1px solid #d9dee2}
+summary,.row{padding:20px 0;align-items:start}summary{list-style:none;cursor:pointer}summary::-webkit-details-marker{display:none}
+input{appearance:none;width:22px;height:22px;margin:2px 0 0;border:1.5px solid #8f99a2;border-radius:6px;cursor:pointer;display:grid;place-items:center}
 input:hover{border-color:var(--a)}input:checked{background:var(--a);border-color:var(--a)}input:checked::after{content:"\\2713";color:#fff;font-size:14px;font-weight:700;line-height:1}
-.n{color:#59626b;font-variant-numeric:tabular-nums}
-.say{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px}
 a{color:var(--a);font-weight:600;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}a:hover{text-decoration-thickness:2px}
-.new{color:#3b444c}.who{color:#59626b;white-space:nowrap}.who::before{content:"("}.who::after{content:")"}
-input:checked~.say{opacity:.5}
-.see{text-align:right;color:#59626b;font-size:15px;white-space:nowrap}.see::after{content:"";display:inline-block;width:7px;height:7px;margin:0 3px 3px 9px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:rotate(45deg)}details[open] .see::after{transform:rotate(-135deg);margin-bottom:-1px}
-.shots{display:flex;flex-wrap:wrap;gap:16px;padding:4px 0 26px 70px}img{display:block;max-width:100%;max-height:520px;border:1px solid #d9dee2;border-radius:8px}
+.who{color:#59626b;white-space:nowrap}.who::before{content:"("}.who::after{content:")"}
+input:checked~*{opacity:.5}details[open] input:checked~.see{opacity:1}
+img{display:block;border:1px solid #cfd5da;border-radius:7px}
+.see img{width:168px;height:105px;object-fit:cover;object-position:left top;cursor:zoom-in}summary:hover .see img{border-color:var(--a)}
+details[open] .see{grid-column:2/-1;margin-top:10px}details[open] .see img,.others img{width:auto;height:auto;max-width:100%;max-height:560px;cursor:zoom-out}
+.others{display:flex;flex-wrap:wrap;gap:16px;padding:0 0 22px 48px}
 .small{margin:0 0 8px;color:#3b444c;font-size:16px}:focus-visible{outline:3px solid color-mix(in srgb,var(--a) 45%,#fff);outline-offset:3px}
-@media(max-width:640px){.say{grid-template-columns:minmax(0,1fr);gap:3px}summary,.row{gap:10px}.shots{padding-left:0}}
+@media(max-width:640px){.head{display:none}ol{margin-top:28px}summary,.row{grid-template-columns:22px minmax(0,1fr);gap:6px 14px}.do,.see{grid-column:2}.see{margin-top:6px}details[open] .see{grid-column:1/-1}.others{padding-left:0}}
 @page{size:letter;margin:.7in}
-@media print{*{print-color-adjust:exact;-webkit-print-color-adjust:exact}body{font-size:11.5pt}main{padding:0;max-width:none}h1{font-size:24pt}ol{margin:20px 0}summary,.row{padding:11px 0}.see{display:none}li{break-inside:avoid}.shots{padding:0 0 16px 70px}img{max-height:2.7in}.small{font-size:11pt}}
+@media print{*{print-color-adjust:exact;-webkit-print-color-adjust:exact}body{font-size:11.5pt}main{padding:0;max-width:none}h1{font-size:24pt}.head{margin-top:20px}ol{margin-bottom:20px}summary,.row{padding:12px 0}.head,summary,.row{grid-template-columns:22px minmax(0,1fr) minmax(0,1fr)}li{break-inside:avoid}details[open] .see img,.others img{max-height:2.7in}.head :last-child{display:none}.small{font-size:11pt}}
 </style></head><body><main>
 <h1>${e(d.title)}</h1><p class="line">${e(d.line)}</p>${d.goal ? `<p class="goal"><b>Sprint goal:</b> ${e(d.goal)}</p>` : ''}
+<div class="head"><span>What's new</span><span>Try it</span><span>See it</span></div>
 <ol>${stops.map(row).join('\n')}</ol>
 ${small('Not finished:', d.missed)}${small('To decide:', d.decide)}${small('Also changed:', d.also)}
 </main><script>{
