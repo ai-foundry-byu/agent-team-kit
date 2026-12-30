@@ -114,10 +114,10 @@ Call it `$ID`.
    decision, and the user approves it from a picture of the change, not from a
    code diff or a paragraph. Once the bug is verified real and you know the
    fix's shape (read enough code to know what you would change, change
-   nothing), STOP and run the [`changes`](../changes/SKILL.md) skill as a plan
-   (`/changes plan`). It picks the diffs that apply (Screen, Flow, Schema, Data)
-   and has the rules for each: one base, Today next to After, numbered changes,
-   what does not change.
+   nothing), STOP and draw the preview, titled "Proposed fix, not built yet".
+   Follow the drawing rules in the [`changes`](../changes/SKILL.md) skill
+   (sections 1 and 2) for the diffs that apply (Screen, Flow, Schema, Data):
+   one base, Today next to After, numbered changes, what does not change.
 
    Make the one the user would notice first, and a second when the hidden half is
    the bigger decision. No preview only for a change too small to picture (a

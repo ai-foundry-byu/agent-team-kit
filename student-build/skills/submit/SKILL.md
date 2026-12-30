@@ -32,7 +32,7 @@ both, explain what each side wanted and let the student decide.
 - If it adds or finishes a standard feature, update its line in `FOUNDATION.md`.
 
 **4. Make the "What changed" page** with the `changes` skill, and commit it. It covers what is different, for
-whom, what needs a careful look, and what was not tested. If a plan was approved, it says whether this is what
+whom, what needs a careful look, and what was not tested. If a mockup, spec or bug preview was approved, it says whether this is what
 was approved.
 
 **A Data diff stops here until the mentor has approved it,** however small. The pull request can open, marked as a

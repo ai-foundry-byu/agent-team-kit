@@ -1,9 +1,9 @@
 ---
 name: changes
-description: Show what a piece of work changes, as up to five diffs a person can judge without reading code. Screen (what people see), Flow (what happens behind it), Schema (tables, and who can see what), Data (real records) and Code. Works out which apply, draws Today next to After with numbered changes, and puts them on one "What changed" page. Use when the user says "/changes", "what changed?", "show me the change", "before and after", "process diff", "data diff", "schema diff", "UI diff", or "/changes plan" before coding, to approve a change first. Other skills use it too, such as submit, fix-bug and tour. For the plain code diff only, use the tool's own /diff.
+description: Show what a piece of work changes, as up to five diffs a person can judge without reading code. Screen (what people see), Flow (what happens behind it), Schema (tables, and who can see what), Data (real records) and Code. Works out which apply, draws Today next to After with numbered changes, and puts them on one "What changed" page. Use when the user says "/changes", "what changed?", "show me the change", "before and after", "process diff", "data diff", "schema diff", or "UI diff". Other skills use it too, such as submit, fix-bug and tour. For the plain code diff only, use the tool's own /diff.
 ---
 
-# changes, see what is different before you approve it
+# changes, show what changed
 
 A code diff shows what changed in the files. Most of the people who have to approve a change need to see what
 changed for them. This makes that visible.
@@ -11,7 +11,6 @@ changed for them. This makes that visible.
 | Typed | What to do |
 |---|---|
 | `/changes` | Work out which diffs apply to the work so far, and make the page |
-| `/changes plan` | The same, before any code is written, and wait for approval |
 | `/changes screen` | Only that one. Also `flow`, `schema`, `data` and `code` |
 
 This skill does not change the app, change a record, or send anything.
@@ -43,9 +42,8 @@ by file names and a few words, so read the change yourself and correct it.** Wat
 Code always applies. For the rest, say in one line why each was left out. A change too small to picture, such
 as a typo, needs only its line in "What changed".
 
-**For a plan,** there are no files yet. Read enough code to know what you would change, change nothing, and
-decide from that. If there is an approved preview from `fix-bug`, or a mockup and spec, use it. Do not draw it
-a second time.
+**It describes finished work.** To agree on something before it is built, use `mockup` and `spec`; `fix-bug` draws its own
+preview. If one of those was approved, start from its pictures. Do not draw them a second time.
 
 ## 2. Rules for every diff
 
@@ -92,12 +90,9 @@ Then, after the last code edit, run `node <this folder>/changes.mjs --save chang
 describes, so a later skill can tell whether the page is still true. Show the user the page, and say in two or
 three lines what matters most.
 
-**If there was an approved plan,** add a section, "Built as approved?", with one line per number: `matches`, or
-what is different and why. Get After from what was built, not from the plan. A difference goes to the user
+**If a mockup, spec or bug preview was approved,** add a section, "Built as approved?", with one line per number: `matches`, or
+what is different and why. Get After from what was built, not from what was approved. A difference goes to the user
 before anything is sent.
-
-**For a plan,** make the same page with "Not built yet" under the title. Then **stop and wait** for approval.
-Change the same page when they ask for something different, and write who approved it and when.
 
 ## Who uses this
 
