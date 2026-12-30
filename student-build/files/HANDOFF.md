@@ -10,6 +10,7 @@ Written by <mentor> for <team> on <date>. After this, the page belongs to the te
 - **Real users or real data yet?** <no | yes: who, since when>
 - **Who releases:** <the team, after a teammate approves | mentor only>
 - **How a release goes live:** <pushing a version tag | every merge to main | something else: what>
+- **Weekly tour:** <which day, and who receives it>
 - **Client calls:** <may they be recorded and used with an AI assistant? yes, who agreed and when | no | ask first>
 - **Confidentiality:** <what may not leave this repo, or go into an AI tool or a web search>
 

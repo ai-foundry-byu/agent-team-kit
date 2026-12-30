@@ -25,7 +25,8 @@ straight to `main`, this section wins.
    approval before it runs,** however small.
 6. Anyone on the team can release with the `release` skill, once a teammate has approved everything in it, unless
    `HANDOFF.md` names someone else. A release that changes the live database or real records goes to the mentor.
-7. Whoever releases it also makes the tour, with the `tour` skill.
+7. Once a week, whoever made the week's last release makes one tour of everything that went live, with the `tour` skill. It is
+   the week's update to the client. In a week a sprint ends, it is also what the team shows at the sprint demo.
 
 **Discussing the app**
 
