@@ -1,0 +1,312 @@
+#!/usr/bin/env python3
+"""Follow a live meeting: Wispr Flow transcript + screen snapshots, tied together.
+
+  call.py start NAME [--with "A,B"] [--every 10] [--display 1] [--no-snaps] [--room]
+  call.py follow [DIR]     print new lines within about 15 seconds (run under Monitor)
+  call.py snap [DIR]       take one snapshot now and print its path
+  call.py recent [MIN]     print the last MIN minutes (default 5)
+  call.py status           is it recording, what arrived last, how late Wispr runs
+  call.py resume [DIR]     restart the recorder after a crash
+  call.py stop [DIR]       end the call and write the final files
+  call.py check            is this Mac ready: Wispr Flow, its file format, screen pictures
+
+DIR defaults to the newest call. Everything stays in ~/calls on this Mac.
+Standard library only, macOS only. The transcript files are only ever read.
+
+Settings (environment variables, all optional):
+  LISTEN_ME      your first name, for your own lines (default: from your Mac account)
+  LISTEN_HOME    where calls are kept (default ~/calls)
+  LISTEN_SOURCE  folder of recordings, for a transcriber other than Wispr Flow.
+                 It needs <recording>/live.ndjson, one JSON object per line, appended live:
+                 {"id": "7", "text": "Hello", "startEpochMs": 0, "endEpochMs": 0,
+                  "speaker": {"source": "mic", "id": 1, "name": null}}
+                 source "mic" is you; anything else is the other side. Other lines are skipped.
+"""
+import datetime as dt, html, json, os, re, signal, subprocess, sys, time
+
+HOME = os.path.expanduser(os.environ.get("LISTEN_HOME", "~/calls"))
+SOURCE = os.path.expanduser(os.environ.get(
+    "LISTEN_SOURCE", "~/Library/Application Support/Wispr Flow/meetings"))
+MAX_HOURS = 4  # a forgotten recorder stops itself
+
+
+def my_name():
+    try:
+        full = subprocess.run(["id", "-F"], capture_output=True, text=True).stdout.split()
+        return os.environ.get("LISTEN_ME") or (full[0] if full else "Me")
+    except OSError: return os.environ.get("LISTEN_ME") or "Me"
+
+
+ME = my_name()
+
+
+def die(msg):
+    print(msg, file=sys.stderr); sys.exit(1)
+
+
+def load(d):
+    with open(f"{d}/call.json") as f: return json.load(f)
+
+
+def write(path, text):
+    tmp = f"{path}.{os.getpid()}.tmp"
+    with open(tmp, "w", encoding="utf-8") as f: f.write(text)
+    os.replace(tmp, path)
+
+
+def save(d, c): write(f"{d}/call.json", json.dumps(c, indent=1))
+
+
+def newest():
+    ds = [f"{HOME}/{n}" for n in os.listdir(HOME)] if os.path.isdir(HOME) else []
+    ds = [d for d in ds if os.path.exists(f"{d}/call.json")]
+    return max(ds, key=lambda d: load(d)["started"]) if ds else die("No calls yet.")
+
+
+def recordings(since, until):
+    """Wispr recordings touched during the call, oldest first. A restart makes a new one."""
+    out = []
+    for n in (os.listdir(SOURCE) if os.path.isdir(SOURCE) else []):
+        p = f"{SOURCE}/{n}/live.ndjson"
+        if os.path.exists(p) and os.path.getmtime(p) >= since \
+                and os.stat(f"{SOURCE}/{n}").st_birthtime <= until:
+            out.append(p)
+    return sorted(out, key=lambda p: os.stat(os.path.dirname(p)).st_birthtime)
+
+
+def rows(path):
+    with open(path, encoding="utf-8") as f:
+        for raw in f:
+            try: yield json.loads(raw)
+            except ValueError: pass  # half-written last line; the next read gets it
+
+
+def who(c, s):
+    n = s.get("id")
+    if c["room"]: return s.get("name") or f"Room speaker {n}"
+    if s.get("source") == "mic": return ME if n == 1 else f"{ME}'s mic, speaker {n}"
+    return s.get("name") or (c["with"][0] if len(c["with"]) == 1 else f"Other speaker {n}")
+
+
+def lines(c):
+    end, out = c.get("ended") or time.time() + 60, []
+    for p in recordings(c["since"], end):
+        for r in rows(p):
+            t = (r.get("startEpochMs") or 0) / 1000
+            if r.get("text") and c["since"] <= t <= end:
+                out.append((t, r["id"], who(c, r.get("speaker") or {}), r["text"].strip(),
+                            (r.get("endEpochMs") or t * 1000) / 1000))
+    return sorted(out)
+
+
+def snaps(d):
+    fs = sorted(f for f in os.listdir(d) if re.fullmatch(r"\d{8}-\d{6}s?\.jpg", f))
+    return [(dt.datetime.strptime(f[:15], "%Y%m%d-%H%M%S").timestamp(), f) for f in fs]
+
+
+def clock(t): return dt.datetime.fromtimestamp(t).strftime("%-I:%M:%S %p")
+
+
+def timeline(d, c):
+    ls, ss = lines(c), snaps(d)
+    title = c["name"] + ", " + dt.datetime.fromtimestamp(c["started"]).strftime("%B %-d, %Y")
+    parts = [(None, None)] + ss
+    md = [f"# {title}", "", "Rough live transcript. Each snapshot is followed by what was said until the next one.", ""]
+    h = ["<!doctype html><meta charset=utf-8><title>", html.escape(title), "</title><style>body{font:16px/1.5 system-ui;margin:24px auto;max-width:1400px;padding:0 16px}section{display:grid;grid-template-columns:3fr 2fr;gap:20px;padding:16px 0;border-top:1px solid #ddd}img{width:100%}time{color:#666;font-size:14px}p{margin:4px 0}</style><h1>", html.escape(title), "</h1><p>Rough live transcript. Each snapshot sits beside what was said until the next one.</p>"]
+    for i, (t, f) in enumerate(parts):
+        end = parts[i + 1][0] if i + 1 < len(parts) else float("inf")
+        said = [l for l in ls if (t or 0) <= l[0] < end]
+        if not f and not said: continue
+        md.append(f"## {clock(t)} | {d}/{f}" if f else "## Before the first snapshot")
+        md += [f"- [{clock(a)}] {w}: {x}" for a, _, w, x, _ in said] + [""]
+        pic = f'<a href="{f}"><img loading=lazy src="{f}" alt="Screen at {clock(t)}"></a><time>{clock(t)}</time>' if f else "Before the first snapshot"
+        h.append(f"<section><div>{pic}</div><div>" + "".join(
+            f"<p><time>{clock(a)}</time> <b>{html.escape(w)}:</b> {html.escape(x)}</p>" for a, _, w, x, _ in said) + "</div></section>")
+    write(f"{d}/timeline.md", "\n".join(md)); write(f"{d}/timeline.html", "".join(h))
+    return len(ls), len(ss)
+
+
+def thumb(path):
+    out = f"{path}.tiff"
+    subprocess.run(["sips", "-s", "format", "tiff", "-z", "90", "160", path, "--out", out],
+                   capture_output=True, timeout=20)
+    try:
+        with open(out, "rb") as f: return f.read()
+    finally:
+        if os.path.exists(out): os.remove(out)
+
+
+def same(a, b):
+    if not a or not b or len(a) != len(b): return False
+    return sum(abs(x - y) > 16 for x, y in zip(a, b)) / len(a) < 0.004
+
+
+def shoot(d, c, last=None, tag=""):
+    """One snapshot. Returns (path or None if the screen has not changed, its thumbnail)."""
+    p = f"{d}/{dt.datetime.now():%Y%m%d-%H%M%S}{tag}.jpg"
+    r = subprocess.run(["screencapture", "-x", "-D", str(c["display"]), "-t", "jpg", p],
+                       capture_output=True, text=True, timeout=20)
+    if not os.path.exists(p):
+        raise RuntimeError(r.stderr.strip() or "screencapture made no file")
+    small = thumb(p)
+    if last is not None and same(last, small):
+        os.remove(p); return None, last
+    subprocess.run(["sips", "-Z", "2000", "-s", "formatOptions", "60", p], capture_output=True, timeout=20)
+    return p, small
+
+
+def alive(d):
+    try:
+        with open(f"{d}/recorder.pid") as f: pid = int(f.read())
+        cmd = subprocess.run(["ps", "-p", str(pid), "-o", "command="], capture_output=True, text=True).stdout
+        return pid if "call.py" in cmd and d in cmd else None
+    except (OSError, ValueError): return None
+
+
+def record(d):
+    write(f"{d}/recorder.pid", str(os.getpid()))
+    last, built, stop = None, 0, time.time() + MAX_HOURS * 3600
+    while time.time() < stop:
+        c, t = load(d), time.time()
+        if c.get("ended"): return
+        if c["snaps"]:
+            try:
+                _, last = shoot(d, c, last)
+                if os.path.exists(f"{d}/snap-error.txt"): os.remove(f"{d}/snap-error.txt")
+            except Exception as e: write(f"{d}/snap-error.txt", str(e))
+        if t - built > 30:
+            try: timeline(d, c)
+            except Exception as e: print("timeline:", e, flush=True)
+            built = t
+        time.sleep(max(1, c["every"] - (time.time() - t)))
+    c = load(d); c["ended"] = time.time(); save(d, c); timeline(d, c)
+
+
+def spawn(d):
+    if alive(d): return
+    with open(f"{d}/recorder.log", "a") as log:
+        subprocess.Popen([sys.executable, os.path.abspath(__file__), "_record", d],
+                         stdin=subprocess.DEVNULL, stdout=log, stderr=log, start_new_session=True)
+
+
+def follow(d, gather=12):
+    """Check every 2 seconds; print unseen lines once the first has waited `gather` seconds. The seen list is on disk, so a re-run continues."""
+    p, warned, arrived, down = f"{d}/seen.json", 0, {}, False
+    seen = set(json.load(open(p))) if os.path.exists(p) else set()
+    quiet = time.time()
+    while True:
+        c = load(d)
+        new, now = [l for l in lines(c) if l[1] not in seen], time.time()
+        for l in new:
+            if l[1] not in arrived:
+                arrived[l[1]] = now
+                if now - quiet > 5 or len(arrived) > len(new):  # skip the backlog on joining
+                    with open(f"{d}/lag.txt", "a") as f: f.write(f"{now - l[4]:.0f}\n")
+        if new and (now - min(arrived[l[1]] for l in new) >= gather or c.get("ended") or not seen):
+            ss = snaps(d)
+            if ss: print(f"[screen {clock(ss[-1][0])}] {d}/{ss[-1][1]}")
+            prev = None
+            for t, i, w, x, _ in new:
+                print(f"{clock(t)} {w}: {x}" if w != prev else f"  {x}"); prev = w; seen.add(i)
+            write(p, json.dumps(sorted(seen))); quiet, warned = time.time(), 0
+        elif not new and not warned and time.time() - quiet > 240 and not c.get("ended"):
+            print("NOTE: no new words for 4 minutes. Either the call is over or Wispr stopped recording."); warned = 1
+        was, down = down, not c.get("ended") and not alive(d)
+        if down and not was:
+            print("NOTE: the recorder is not running. Run: call.py resume")
+        if os.path.exists(f"{d}/snap-error.txt") and not c.get("told"):
+            print("NOTE: snapshots are failing:", open(f"{d}/snap-error.txt").read()); c["told"] = True; save(d, c)
+        sys.stdout.flush()
+        if c.get("ended"): print("Call ended."); return
+        time.sleep(2)
+
+
+def start(a):
+    c = {"name": "Call", "with": [], "every": 10, "display": 1, "snaps": True, "room": False}
+    words = []
+    while a:
+        x = a.pop(0)
+        if x == "--with": c["with"] = [n.strip() for n in a.pop(0).split(",") if n.strip()]
+        elif x in ("--every", "--display"): c[x[2:]] = int(a.pop(0))
+        elif x == "--no-snaps": c["snaps"] = False
+        elif x == "--room": c["room"] = True
+        elif x.startswith("--"): die(f"Unknown option {x}")
+        else: words.append(x)
+    if words: c["name"] = " ".join(words)
+    c["started"] = c["since"] = time.time()
+    live = recordings(time.time() - 300, time.time())
+    if live:  # joined late: take the recording in progress from its beginning
+        first = next((r["startEpochMs"] for r in rows(live[-1]) if r.get("startEpochMs")), None)
+        if first: c["since"] = first / 1000
+    slug = re.sub(r"[^a-z0-9]+", "-", c["name"].lower()).strip("-") or "call"
+    os.makedirs(HOME, mode=0o700, exist_ok=True)
+    d = f"{HOME}/{dt.datetime.now():%Y-%m-%d-%H%M}-{slug}"
+    os.makedirs(d, mode=0o700); save(d, c); spawn(d)
+    print(d)
+    print(f"Wispr: recording, {len(lines(c))} lines so far." if live
+          else "Wispr: NOT recording yet. Start a meeting recording in Wispr Flow; it is picked up by itself.")
+
+
+def stop(d):
+    c = load(d)
+    if not c.get("ended"): c["ended"] = time.time(); save(d, c)
+    pid = alive(d)
+    if pid:
+        try: os.kill(pid, signal.SIGTERM)
+        except ProcessLookupError: pass
+    n, s = timeline(d, c)
+    print(f"{n} lines, {s} snapshots\n{d}/timeline.html")
+    for p in recordings(c["since"], c["ended"]):
+        r = p.replace("live.ndjson", "refined.ndjson")
+        print("Wispr's cleaned-up transcript:", r if os.path.exists(r) else f"not ready yet ({r})")
+
+
+def check():
+    ok = sys.platform == "darwin"
+    print("macOS:", "yes" if ok else "NO. This script needs macOS (screencapture, sips)")
+    if not ok: sys.exit(1)
+    print("Your lines will be labelled:", ME)
+    found = recordings(0, time.time())
+    if not os.path.isdir(SOURCE): ok = False; print("Transcripts: NO folder at", SOURCE)
+    elif not found: ok = False; print("Transcripts: folder found, no recordings yet. Record a short test meeting, then check again.")
+    else:
+        good = any(r.get("text") and r.get("id") is not None and r.get("startEpochMs") for r in rows(found[-1]))
+        ok = ok and good
+        print("Transcripts:", "readable" if good else f"newest one has no lines in the expected format ({found[-1]})")
+    os.makedirs(HOME, mode=0o700, exist_ok=True)
+    try:
+        p, _ = shoot(HOME, {"display": 1}, tag="s")
+        print("Picture taken:", p, "\n  Open it. If it shows only the wallpaper, allow Screen Recording for your terminal app"
+              "\n  in System Settings > Privacy & Security, restart the terminal, and delete the picture.")
+    except Exception as e: ok = False; print("Picture: FAILED:", e)
+    sys.exit(0 if ok else 1)
+
+
+def main(a):
+    cmd = a.pop(0) if a else "status"
+    if cmd == "start": return start(a)
+    if cmd == "_record": return record(a[0])
+    if cmd == "check": return check()
+    if cmd == "recent":
+        c = load(newest()); cut = time.time() - 60 * float(a[0] if a else 5)
+        for t, _, w, x, _ in lines(c):
+            if t >= cut: print(f"{clock(t)} {w}: {x}")
+        return
+    d = os.path.abspath(os.path.expanduser(a[0])) if a else newest()
+    if cmd == "follow": return follow(d)
+    if cmd == "stop": return stop(d)
+    if cmd == "snap": return print(shoot(d, load(d), tag="s")[0])
+    if cmd == "resume":
+        c = load(d); c.pop("ended", None); c.pop("told", None); save(d, c); spawn(d); return print(d)
+    if cmd == "status":
+        c = load(d); ls = lines(c)
+        print(d); print("recorder:", "running" if alive(d) else "stopped", "| lines:", len(ls), "| snapshots:", len(snaps(d)))
+        print("last heard:", clock(ls[-1][0]) if ls else "nothing yet")
+        if os.path.exists(f"{d}/lag.txt"):
+            v = sorted(int(x) for x in open(f"{d}/lag.txt").read().split())
+            print(f"Wispr delay after a line is spoken: usually {v[len(v) // 2]}s, worst {v[-1]}s ({len(v)} lines)")
+        return
+    die(__doc__)
+
+
+if __name__ == "__main__": main(sys.argv[1:])

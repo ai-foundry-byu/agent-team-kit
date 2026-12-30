@@ -13,6 +13,7 @@ It started as a fix for parallel agents colliding on ports, the database, and th
 | **Memory** | Preferences and project context that carry from one session to the next, and from one teammate to another | [`memory-pack/`](./memory-pack/README.md); `.claude/team-memory/`; [`/share-memory`](./skills/share-memory/SKILL.md) |
 | **Bug feedback loops** | A one-click in-app bug report that hands a coding agent everything it needs to fix the problem | [`FEEDBACK-LOOP-SPEC.md`](./docs/FEEDBACK-LOOP-SPEC.md); [`/fix-bug`](./skills/fix-bug/SKILL.md) |
 | **Sprint collaboration** | Developers and their agents plan a sprint from one inbox, then review card by card what shipped: the live page, a video, before and after screenshots, the release, and the diff | [`SPRINT-COLLABORATION-SPEC.md`](./docs/SPRINT-COLLABORATION-SPEC.md) |
+| **Live call cockpit** | Claude follows your meeting as it happens, researches and builds what comes up with background agents, and brings you the decisions | [`/listen`](./skills/listen/SKILL.md) (macOS and Wispr Flow) |
 | **Agents that test your app** | Agents click through your app like a user, critique the experience, and file what they find | [`/ux-critique`](./skills/ux-critique/SKILL.md); [`WALKS-AND-SWEEPS-SPEC.md`](./docs/WALKS-AND-SWEEPS-SPEC.md); [`CRAWLERS-SPEC.md`](./docs/CRAWLERS-SPEC.md); [`DRIVING-THE-APP.md`](./docs/DRIVING-THE-APP.md) |
 
 Also in the kit: spec-driven builds ([`/spec`](./skills/spec/SKILL.md), [`/build-spec`](./skills/build-spec/SKILL.md)), a release pipeline with a staging twin and release flags ([`RELEASE-PIPELINE.md`](./docs/RELEASE-PIPELINE.md)), "view as" any user ([`IMPERSONATION-SPEC.md`](./docs/IMPERSONATION-SPEC.md)), and hub-and-spokes for projects spread across folders ([`HUB-AND-SPOKES.md`](./docs/HUB-AND-SPOKES.md)).
@@ -106,6 +107,7 @@ agent-team-kit/
 │   ├── merge-worktree/           # cockpit-side: integrate a worker branch into main
 │   ├── spec/                     # freeze an exploration into a tagged, approvable spec + punch list
 │   ├── build-spec/               # work an approved spec's punch list; close each criterion by its verifier
+│   ├── listen/                   # follow a live call (transcript + screen) and work what comes up during it
 │   ├── share-memory/             # promote a personal memory into the shared team memory, scrubbed
 │   └── mockup/                   # high-fidelity throwaway mockups, edited from a frozen real surface
 │
@@ -239,6 +241,12 @@ Three skills that carry a feature from idea to verified code, with one human gat
 - [`build-spec`](./skills/build-spec/SKILL.md) works the punch list, one committed item at a time, and closes each criterion by its verifier: tests for `unit` and `structure`, and by default a short **check sheet** of clickable URLs the human drives for `walk` (or a walk runner, if the project has one and asks). It never rewords a criterion to make it pass. State lives in `punchlist.md`, so a fresh session or a worktree agent resumes cold.
 
 Editing a spec by hand is the cheapest iteration available, and it only exists before code does. That gate is the reason these are two skills.
+
+## Included: the live call cockpit
+
+[`listen`](./skills/listen/SKILL.md) turns a Claude Code session into the cockpit for a meeting you are in. It reads the live transcript [Wispr Flow](https://wisprflow.ai) writes on your Mac, takes a picture of the screen when it changes, and ties the two together. While you talk, background agents look up answers, find the cause of a bug someone is showing, draw a mockup, or build an agreed fix on a branch, and the session brings you one decision at a time. A spoken yes covers only throwaway work; releasing, sending, deleting and anything about access still need you to type it. It ends with notes: decisions, promises, open questions.
+
+It is personal rather than per project, so install it once: `cp -R skills/listen ~/.claude/skills/`, then `python3 ~/.claude/skills/listen/scripts/call.py check`. The stack is opinionated (macOS, Wispr Flow, Claude Code); another transcriber works if it can write the small file format described in the script. Tell the people on the call: recording rules differ by place, and some require everyone's consent.
 
 ## Included: impersonation ("View as")
 
