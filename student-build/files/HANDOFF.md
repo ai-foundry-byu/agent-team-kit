@@ -40,7 +40,7 @@ it is today.>
 The proof behind this page is in `receipts/`. Open `receipts/index.html`.
 
 ## Yours now
-**A practice change for each person,** used by `/start`. Tiny, real, and visible on the screen:
+**A practice change for each person,** used by `/onboard`. Tiny, real, and visible on the screen:
 1. <practice change>
 
 **First tasks,** three to five, smallest first, each with a line on what done looks like:

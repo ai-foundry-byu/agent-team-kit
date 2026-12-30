@@ -5,14 +5,14 @@ build on it well. It is the second of two packs. The first, [`initial-build/`](.
 the mentor makes the app they start from.
 
 **Students do not install it.** The mentor puts it in the project before the handoff, so it arrives with the
-code. Each student clones the project, opens it in their tool, and types `/start` (`$start` in Codex).
+code. Each student clones the project, opens it in their tool, and types `/onboard` (`$onboard` in Codex).
 
 ## What is in it
 
 | Part | What it does | Can it be skipped? |
 |---|---|---|
 | **Instructions** in `AGENTS.md`; `CLAUDE.md` points to it | How this team builds | Yes. It is guidance |
-| **Skills**: `start`, `submit`, `changes`, `spec`, `build-spec`, `mockup`, `database`, `fix-bug`, `regression-check`, `release`, `user-test`, `tour`, `learn-field`, `receipts`, `share-memory`, `listen` | The way to do each common job | Yes |
+| **Skills**: `onboard`, `submit`, `changes`, `spec`, `build-spec`, `mockup`, `database`, `fix-bug`, `regression-check`, `release`, `user-test`, `tour`, `learn-field`, `receipts`, `share-memory`, `listen` | The way to do each common job | Yes |
 | **Lessons** in `.claude/team-memory/` | Fourteen short ones, and the team adds its own | Yes |
 | **The guard**, before an agent runs a command | Stops commits and pushes to `main`, force pushes, skipped checks, and lost work | Yes, in a tool with no hooks |
 | **Checks before a push** | The project's tests, and a search for keys | Yes, on purpose |
