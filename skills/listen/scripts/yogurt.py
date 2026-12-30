@@ -19,6 +19,8 @@ HELPERS = [os.environ.get("YOGURT_MCP", ""),
            os.path.expandvars(r"%PROGRAMFILES%\Yogurt\resources\bin\yogurt-mcp.exe"),
            os.path.expanduser("~/.config/Yogurt/bin/yogurt-mcp")]
 
+CHANGED = ("Yogurt answered in a form this script does not know, probably after an update, so its words cannot be read live. "
+           "It is most likely still recording.")
 LATE = "Yogurt is recording but not transcribing live, so the words come after the call."
 
 
@@ -34,7 +36,7 @@ class Yogurt:
     """One conversation with Yogurt's helper: a line of JSON out, a line of JSON back."""
     def __init__(self):
         helper = next((h for h in HELPERS if h and os.path.exists(h)), None)
-        if not helper: raise RuntimeError("Yogurt is not installed where this looks. Set YOGURT_MCP to its yogurt-mcp helper.")
+        if not helper: raise RuntimeError("Yogurt is open, but its helper (yogurt-mcp) is not where it used to be, probably after an update. Set YOGURT_MCP to its path.")
         cmd = [sys.executable, helper] if helper.endswith(".py") else [helper]
         self.p = subprocess.Popen(cmd, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
                                   text=True, encoding="utf-8", bufsize=1)
@@ -72,7 +74,13 @@ class Yogurt:
         text = "".join(c.get("text", "") for c in r.get("content", []))
         try: got = json.loads(text)
         except ValueError: return text
-        return got if isinstance(got, dict) else text
+        if not isinstance(got, dict): return text
+        fits = isinstance(got.get("start"), str) and got.get("meeting_id") and isinstance(got.get("lines"), list) \
+            and isinstance(got.get("transcribing_live"), bool) and all(
+                isinstance(x, dict) and isinstance(x.get("is_me"), bool) and isinstance(x.get("text"), str) and "speaker" in x
+                and all(isinstance(x.get(k), (int, float)) for k in ("start_ms", "end_ms")) for x in got["lines"])
+        if not fits: raise RuntimeError(CHANGED)
+        return got
 
     def close(self):
         try: self.p.kill()
@@ -114,6 +122,7 @@ def once():
         if not m["transcribing_live"]: return True, LATE
         save(m, {}); return True, "Following"
     except RuntimeError as e: return False, str(e)
+    except Exception as e: return False, f"{CHANGED} ({type(e).__name__}: {e})"
     finally:
         if y: y.close()
 
@@ -132,8 +141,8 @@ def run(tell):
             if isinstance(m, str): say(m)
             elif not m["transcribing_live"]: say(LATE)
             else: save(m, seen); say("Following")
-        except RuntimeError as e:
-            say(str(e))
+        except Exception as e:  # never end silently: whatever went wrong, say it and try again
+            say(str(e) if isinstance(e, RuntimeError) else f"{CHANGED} ({type(e).__name__}: {e})")
             if y: y.close(); y = None
             time.sleep(5)
         time.sleep(1.5)
