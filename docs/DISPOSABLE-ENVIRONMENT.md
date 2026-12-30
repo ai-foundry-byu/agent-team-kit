@@ -186,7 +186,7 @@ readable **escape list**, each entry with a stated reason:
 
 - **admin / cross-tenant writes** (broadcasts, org/school config, deletions,
   support replies): they act on every tenant, not just you;
-- **impersonation / view-as**: they attribute your writes to a real user;
+- **impersonation**: they attribute your writes to a real user;
 - **LMS release / pushback**: writes grades into a real course (unblock only
   once the LMS target is genuinely ring-fenced);
 - **invites and support replies**: real email to a real person;

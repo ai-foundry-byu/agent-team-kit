@@ -10,7 +10,7 @@ It pairs with:
 - [`RELEASE-PIPELINE.md`](./RELEASE-PIPELINE.md): how a build reaches the twin (a release-candidate tag) and how the exact build the team tried is promoted to production.
 - [`RELEASE-FLAGS-SPEC.md`](./RELEASE-FLAGS-SPEC.md): what a flag can make safe in production, and what it cannot (anything that writes to the outside world). The second category is the twin's job.
 - [`FEEDBACK-LOOP-SPEC.md`](./FEEDBACK-LOOP-SPEC.md): a bug reported on the twin lands in production's inbox (section 11).
-- [`IMPERSONATION-SPEC.md`](./IMPERSONATION-SPEC.md): "view as" works on the twin exactly as on production, against copied people.
+- [`IMPERSONATION-SPEC.md`](./IMPERSONATION-SPEC.md): impersonation works on the twin exactly as on production, against copied people.
 
 Requirements carry IDs (`R1`, `R2`, ...) so a test, a review or a bug can cite one.
 
