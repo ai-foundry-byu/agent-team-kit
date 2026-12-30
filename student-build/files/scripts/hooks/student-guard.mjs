@@ -55,7 +55,7 @@ for (const c of parts) {
     stop("--no-verify skips the checks. Run node scripts/checks.mjs, read what failed, and fix the cause.");
   if (sub === "config" && /student-build\./.test(rest) && !/--get/.test(rest))
     stop("Only a person sets this, by typing it in their own terminal.");
-  if (sub === "config" && /core\.hooksPath/.test(rest) && !/--get/.test(rest) && !/\.githooks\b/.test(rest))
+  if (sub === "config" && /core\.hooksPath/.test(rest) && !/--get/.test(rest) && !/^(config\s+)?core\.hooksPath$/.test(rest.trim()) && !/\.githooks\b/.test(rest))
     stop("This would turn off the project's checks.");
 
   if (sub === "push") {

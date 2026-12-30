@@ -1,15 +1,15 @@
 ---
 name: regression-check
-description: Impact-analysis + behavior-test pass before finalizing a change, to catch regressions in OTHER features that share code with what you touched. Use when the user says "regression check", "/regression-check", "did I break anything", "check for regressions", or right before committing a change that touches shared/domain code (anything under src/lib/domains, src/lib/server, hooks.server.ts, a +page.server.ts action, or a component many routes import). Especially after changing a function with multiple callers.
+description: Impact-analysis + behavior-test pass before finalizing a change, to catch regressions in OTHER features that share code with what you touched. Use when the user says "regression check", "/regression-check", "did I break anything", "check for regressions", or right before committing a change that touches shared/domain code (server or business logic, a form or API handler, sign-in, or a component many pages use). Especially after changing a function with multiple callers.
 ---
 
 # regression-check, catch what you broke elsewhere
 
-Most regressions in this codebase come from one move: changing **shared code** (a
+Most regressions come from one move: changing **shared code** (a
 function many features funnel through) and only verifying the feature you were
-working on. The classic example: a guard added to `persistRubric` (the shared
-rubric-save chokepoint) fixed an import bug but silently broke the builder's
-"Start over", because both go through that one function.
+working on. A real example: a guard that refuses empty saves
+fixed an import bug and silently broke "Start over", because both go through the
+one save function.
 
 This skill is the disciplined pass that catches that. Run it BEFORE finalizing a
 change, not after the user reports a break.
@@ -17,9 +17,9 @@ change, not after the user reports a break.
 ## When it's worth running
 
 Run it when the change touches code other features depend on:
-- anything in `src/lib/domains/**` or `src/lib/server/**`
-- a `+page.server.ts` form action, `hooks.server.ts`, an API `+server.ts`
-- a component imported by several routes (e.g. `RubricSlot`, `RubricChatBuilder`, the grade surface)
+- business logic or server code that several features call
+- a form or API handler, sign-in, or code that runs on every request
+- a component used on several pages
 - a DB migration, an RLS policy, or a shared validation schema
 
 Skip it for leaf changes with no shared blast radius (a single page's copy, one
@@ -33,7 +33,7 @@ not categories.
 ### 1. Map the blast radius
 For each symbol you changed (function, action, schema, exported component):
 - Find every caller. Use the editor's find-references or:
-  `grep -rn "<symbolName>" src --include='*.ts' --include='*.svelte'`
+  `git grep -n "<symbolName>"`
 - For a function whose signature or behavior changed, walk callers up to the UI:
   who calls it, and who calls them, until you reach a user-facing feature.
 
@@ -65,11 +65,10 @@ an implementation test. "Start over empties the rubric and it stays empty on
 reload" is a behavior test, that's the one that catches the regression.
 
 Pick the cheapest layer that still exercises the real path:
-- **Unit** (`*.test.ts` next to source) for pure logic, fast, preferred.
+- **Unit** for pure logic, fast, preferred.
 - **Integration** for a feature flow through real code (action/persist/db with a
   mock or test client), the sweet spot for shared-code changes.
-- **E2E** (`tests/*.spec.ts`, Playwright) for a full UI→server→DB journey, tagged
-  `@critical` if it's a must-never-break path. Slower; reserve for the few flows
+- **End to end** (a browser test) for a full journey from the screen to the database. Slower; reserve for the few flows
   that justify it.
 
 For flagged code, the tests cover both states: the feature with the flag on,
@@ -80,8 +79,9 @@ Add the missing test(s). If a behavior genuinely can't be tested cheaply, say so
 explicitly rather than skipping silently.
 
 ### 4. Run the nets
-- `pnpm check` (typecheck + svelte) and `pnpm test` (unit), always.
-- If you touched a `@critical` E2E path: `pnpm test:e2e:critical`.
+- Always the project's own checks: `node scripts/checks.mjs --ci` where the student pack is installed, otherwise
+  the commands in CLAUDE.md, AGENTS.md or `package.json`.
+- If you touched a journey that has a browser test, run that too.
 - Report what ran and what passed. If something's red, it's a finding, not noise.
 
 ## Output

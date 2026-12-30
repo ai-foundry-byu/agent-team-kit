@@ -58,9 +58,22 @@ const MIGRATION = /(^|\/)(migrations?|migrate)\/|\.sql$|schema\.(prisma|rb|ts|js
 const SCREEN = /\.(svelte|vue|tsx|jsx|astro|html|erb|hbs|ejs|css|scss|sass|less)$|(^|\/)(public|static)\/.*\.(svg|png|jpe?g|webp)$/i;
 const CODE = /\.(m?[jt]sx?|cjs|py|rb|go|rs|java|kt|swift|php|cs|sh|svelte|vue)$/i;
 const ROWS = /^\s*(update\s+[\w."]+\s+set|insert\s+into|delete\s+from|truncate|merge\s+into)\b|\bdrop\s+(table|column)\b/im;
+// Many small apps keep their tables and pages in ordinary code files.
+const TABLES = /\b(create\s+(unique\s+)?(table|index)|alter\s+table)\b/i, NEAR_TABLE = /\bcreate\s+table\b/i, COLUMN = /^\s*["'`]?\w+["'`]?\s+(text|integer|int|bigint|real|numeric|boolean|uuid|jsonb?|date|timestamp\w*|varchar|char|blob)\b(?!\s*[:=(]\s*[^)\d])/im;
+const MARKUP = /<(a|b|body|button|dd|div|dl|dt|fieldset|footer|form|h[1-6]|header|img|input|label|li|main|nav|ol|option|p|section|select|small|span|strong|summary|svg|table|tbody|td|textarea|th|tr|ul)(\s[^<]*)?>/i;
 const RULES = /\b(create|alter|drop)\s+policy\b|row level security|^\s*(grant|revoke)\s/im;
 const ACCESS = /(^|[/_.-])(auth\w*|permissions?|roles?|polic(y|ies)|middleware|session|login|sign-?in|access)([/_.-]|$)/i;
 const OUTSIDE = /\b(sendMail|sendEmail|resend|twilio|stripe|webhook)\b|payment/i;
+
+// The project's own list of files that need a named approver. The last matching line wins, as on GitHub.
+const owners = ["CODEOWNERS", ".github/CODEOWNERS", "docs/CODEOWNERS"].filter((f) => fs.existsSync(f)).slice(-1)
+  .flatMap((f) => fs.readFileSync(f, "utf8").split("\n")).map((l) => l.replace(/#.*/, "").trim().split(/\s+/)).filter((p) => p[0])
+  .map(([p, ...who]) => {
+    const deep = !p.replace(/\/$/, "").includes("/");
+    const re = p.replace(/^\//, "").replace(/\/$/, "").replace(/[.+^${}()|[\]\\]/g, "\\$&").replace(/\*\*\/|\*\*|\*|\?/g, (m) => ({ "**/": "(.*/)?", "**": ".*", "*": "[^/]*", "?": "[^/]" })[m]);
+    return { re: new RegExp(`^${deep ? "(.*/)?" : ""}${re}${p.endsWith("/") ? "/" : "(/|$)"}`), who: p === "*" ? [] : who };
+  });
+const approver = (f) => owners.filter((o) => o.re.test(f)).at(-1)?.who.join(" ") || "";
 
 const added = (c) => (c.untracked ? fs.readFileSync(c.file, "utf8") : git("diff", "--no-renames", "--unified=0", base, "--", c.file).split("\n").filter((l) => l[0] === "+" && !l.startsWith("+++")).map((l) => l.slice(1)).join("\n"));
 const why = { screen: [], flow: [], schema: [], data: [], code: [] }, look = [];
@@ -68,11 +81,13 @@ for (const c of list) {
   why.code.push(c.file);
   if (TEST.test(c.file) || WORDS.test(c.file) || LOCK.test(c.file)) continue;
   const text = c.add < 20000 ? added(c) : "";
-  const sql = MIGRATION.test(c.file);
+  const code = CODE.test(c.file) && !SCREEN.test(c.file), whole = code && fs.existsSync(c.file) ? fs.readFileSync(c.file, "utf8") : "";
+  const sql = MIGRATION.test(c.file) || (code && (TABLES.test(text) || (NEAR_TABLE.test(whole) && COLUMN.test(text))));
   if (sql) why.schema.push(c.file);
-  if ((sql && ROWS.test(text)) || /backfill|data-changes\//i.test(c.file)) why.data.push(c.file), look.push(`${c.file}: adds, changes or removes records`);
-  if (SCREEN.test(c.file)) why.screen.push(c.file);
-  if (!sql && CODE.test(c.file) && (!SCREEN.test(c.file) || /\b(fetch|onsubmit|action=|use server|mutate|insert|update|delete)\b/i.test(text))) why.flow.push(c.file);
+  if ((MIGRATION.test(c.file) && ROWS.test(text)) || /backfill|data-changes\//i.test(c.file)) why.data.push(c.file), look.push(`${c.file}: adds, changes or removes records`);
+  if (SCREEN.test(c.file) || (code && MARKUP.test(text))) why.screen.push(c.file);
+  if (!MIGRATION.test(c.file) && CODE.test(c.file) && (!SCREEN.test(c.file) || /\b(fetch|onsubmit|action=|use server|mutate|insert|update|delete)\b/i.test(text))) why.flow.push(c.file);
+  if (approver(c.file)) look.push(`${c.file}: needs ${approver(c.file)} to approve`);
   if (RULES.test(text) || ACCESS.test(c.file)) look.push(`${c.file}: who can see or do what`);
   if (OUTSIDE.test(text)) look.push(`${c.file}: money, or messages to real people`);
   if (/^(\.github|\.githooks)\//.test(c.file) || /(^|\/)(package\.json|requirements\.txt|pyproject\.toml|Gemfile|go\.mod)$/.test(c.file)) look.push(`${c.file}: outside packages, or how the project is checked`);
@@ -81,7 +96,7 @@ const sum = (k) => list.reduce((n, c) => n + c[k], 0);
 console.log(`${list.length} file${list.length === 1 ? "" : "s"} · +${sum("add")} −${sum("del")} · since ${from} (${base.slice(0, 7)})\n`);
 for (const [k, f] of Object.entries(why)) console.log(`${k.padEnd(7)} ${f.length ? `yes   ${f.slice(0, 6).join(", ")}${f.length > 6 ? `, and ${f.length - 6} more` : ""}` : "no"}`);
 if (look.length) console.log(`\nCareful look\n${look.map((l) => `  ${l}`).join("\n")}`);
-console.log("\nThis is sorted by file name and a few words in the code. Read the change before you trust it.");
+console.log("\nThis is sorted by file name and a few words in the code, so a no can be wrong. Read the change before you trust it.");
 
 if ("save" in opt) {
   if (!opt.save) { console.error("Name the folder: --save changes/<name>"); process.exit(1); }

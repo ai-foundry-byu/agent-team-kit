@@ -88,7 +88,7 @@ Keep the pictures small: crop to the part that changed.
 
 Write it for someone who does not read code. No file names above "Careful look".
 
-Then run `node <this folder>/changes.mjs --save changes/<date>-<short-name>`. It records the files the page
+Then, after the last code edit, run `node <this folder>/changes.mjs --save changes/<date>-<short-name>`. It records the files the page
 describes, so a later skill can tell whether the page is still true. Show the user the page, and say in two or
 three lines what matters most.
 
