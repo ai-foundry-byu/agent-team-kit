@@ -141,12 +141,12 @@ Find the app's shape. Many apps are a mix: use each row for the part it fits.
 |  Sam Whitaker      Student        |   a name, and what they are
 |  Reset demo data                  |
 |-----------------------------------|
-|  Settings    Feedback    Sign out |
+|  ...                              |   whatever the menu already holds
 |-----------------------------------|
 |  (A)  Alex Lane                ^  |   the account row that opened it
 ```
 
-The check marks who you are now. More than about six cast members: show the main ones and **All demo people**. Not an admin feature, not a setting. A person with one real account and a person with several see the same menu; real accounts come first, demo people after.
+**Demo mode adds only its own section.** Everything else in the menu, and everything elsewhere in the rail, stays where the app already has it. The check marks who you are now. More than about six cast members: show the main ones and **All demo people**. Not an admin feature, not a setting. A person with one real account and a person with several see the same menu; real accounts come first, demo people after.
 
 **R20. On empty screens.** A new person's empty page offers "See this with sample data" beside the button that creates the first real item. This is where the demo helps a new customer most.
 
