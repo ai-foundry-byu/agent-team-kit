@@ -2,8 +2,8 @@
 //   node --test tests/harness.test.mjs
 import test from "node:test";
 import assert from "node:assert/strict";
-import { spawnSync } from "node:child_process";
-import { mkdtempSync, mkdirSync, writeFileSync, chmodSync, readFileSync, existsSync, readdirSync, realpathSync } from "node:fs";
+import { spawn, spawnSync } from "node:child_process";
+import { mkdtempSync, mkdirSync, writeFileSync, chmodSync, readFileSync, existsSync, readdirSync, realpathSync, cpSync, statSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, delimiter } from "node:path";
 
@@ -138,7 +138,7 @@ test("foundry sets itself up, opens only on a Team account, and each account sta
   run("git", ["-C", mine, "config", "--unset", "student-build.role"]);
 
   // The first day, interrupted. The GitHub invitation is not accepted yet, so the download fails.
-  writeFileSync(join(bin, "gh.mjs"), 'import { spawnSync } from "node:child_process"; const a = process.argv.slice(2); if (a[0] === "api") console.log(JSON.stringify({ login: "sam", id: 7, name: "Sam" })); if (a[0] === "repo") process.exit(process.env.INVITED ? spawnSync("git", ["clone", "-q", process.env.INVITED, a[3]]).status : 1);');
+  writeFileSync(join(bin, "gh.mjs"), 'import { spawn, spawnSync } from "node:child_process"; const a = process.argv.slice(2); if (a[0] === "api") console.log(JSON.stringify({ login: "sam", id: 7, name: "Sam" })); if (a[0] === "repo") process.exit(process.env.INVITED ? spawnSync("git", ["clone", "-q", process.env.INVITED, a[3]]).status : 1);');
   if (win) writeFileSync(join(bin, "gh.cmd"), `@"${process.execPath}" "${join(bin, "gh.mjs")}" %*\r\n`);
   else { writeFileSync(join(bin, "gh"), `#!/bin/sh\nexec "${process.execPath}" "${join(bin, "gh.mjs")}" "$@"\n`); chmodSync(join(bin, "gh"), 0o755); }
   r = f(["start", "team/bikes"]); assert.equal(r.code, 1, r.out); assert.match(r.out, /team\/bikes\/invitations/); assert.match(r.out, /type: foundry/);
@@ -230,6 +230,54 @@ test("the skills agree: each says what comes before and after, and every command
   for (const old of [/ai-foundry-byu\/agent-team-kit/, /changes\/flow|\(\.\/flow\.md/, /\bFlow diff/, /[Oo]ffer to split/, /approves the release/, /release needs a teammate/]) assert.doesNotMatch(all, old);
 });
 const PLACES = new Set([]);
+
+// A stand-in for Yogurt's helper. Two lines are there at the start, and one more is said every 5 seconds.
+const YOGURT = `import datetime, json, os, sys, time
+born = os.path.join(os.path.dirname(__file__), "born")
+if not os.path.exists(born): open(born, "w").close()
+start = os.path.getmtime(born)
+said = ["Can we look at the café page?", "Sure → it is slow today.", "I will send a draft on Friday.", "Thank you.", "One more thing.", "The list needs a search."]
+for raw in sys.stdin:
+    m = json.loads(raw)
+    if "id" not in m: continue
+    r = {"serverInfo": {"name": "yogurt"}}
+    if m["method"] == "tools/call":
+        n = min(len(said), 2 + int((time.time() - start) / 5))
+        r = {"content": [{"type": "text", "text": json.dumps({"meeting_id": "m1", "start": datetime.datetime.fromtimestamp(start, datetime.timezone.utc).isoformat().replace("+00:00", "Z"), "transcribing_live": True,
+             "lines": [{"start_ms": i * 5000, "end_ms": i * 5000 + 900, "speaker": "Me" if i % 2 == 0 else "Them", "is_me": i % 2 == 0, "text": t} for i, t in enumerate(said[:n])]})}]}
+    print(json.dumps({"jsonrpc": "2.0", "id": m["id"], "result": r}), flush=True)
+`;
+test("listen follows a call from start to stop, and carries on after a crash", async () => {
+  const win = process.platform === "win32", dir = join(base, "listen here"), calls = join(base, "my calls"), wait = (ms) => new Promise((r) => setTimeout(r, ms));
+  cpSync(join(kit, "skills", "listen", "scripts"), dir, { recursive: true }); writeFileSync(join(dir, "stand_in.py"), YOGURT);
+  // Windows has a python3 that only opens the Store, so ask each name for its version.
+  const [py, ...first] = (win ? [["py", "-3"], ["python"], ["python3"]] : [["python3"]]).find(([c, ...a]) => /^Python 3/.test(run(c, [...a, "--version"]).out)) ?? assert.fail("no Python");
+  const e = { ...env, LISTEN_HOME: calls, LISTEN_ME: "Sam", LISTEN_APP: "yogurt", YOGURT_MCP: join(dir, "stand_in.py") }, args = [...first, "-u", join(dir, "call.py")];
+  const call = (...a) => { const r = run(py, [...args, ...a], { env: e }); assert.equal(r.code, 0, `${a.join(" ")}\n${r.out}`); return r.out; };
+  const until = async (what, yes) => { for (const end = Date.now() + 40000; !yes(); await wait(300)) assert.ok(Date.now() < end, `waited for ${what}\n${heard}`); };
+  let heard = "", folder;
+  try {
+    // Pictures only on Windows: a Mac asks a person to allow them first.
+    const began = call("start", "Shop review", "--with", "Alex", "--every", "2", ...(win ? [] : ["--no-snaps"]));
+    folder = began.split(/\r?\n/)[0]; assert.match(began, /Yogurt: recording, 2 lines so far/); if (win) assert.doesNotMatch(folder, /\\/);
+    const follow = spawn(py, [...args, "follow"], { env: e }); let ended = false;
+    follow.stdout.setEncoding("utf8").on("data", (t) => (heard += t)); follow.stderr.on("data", (t) => (heard += t)); follow.on("close", () => (ended = true));
+    await until("the first lines", () => /M Sam: Can we look at the café page\?/.test(heard) && /M Alex: Sure → it is slow today\./.test(heard));
+    await until("a line said later", () => /Sam: I will send a draft on Friday\./.test(heard));
+    assert.match(call("status"), /recorder: running \| lines: [3-6]/); assert.match(call("recent"), /^\d{1,2}:\d\d:\d\d [AP]M Sam: Can we/m);
+    if (win) {
+      const p = call("snap").trim(), jpg = readFileSync(p); assert.equal(jpg.readUInt16BE(0), 0xffd8); assert.ok(statSync(p).size > 2000);
+      await until("a picture by itself", () => readdirSync(folder).some((f) => /^\d{8}-\d{6}\.jpg$/.test(f)));
+    }
+    process.kill(Number(readFileSync(join(folder, "recorder.pid"), "utf8")), "SIGKILL");
+    await until("the crash to be noticed", () => /the recorder is not running/.test(heard)); assert.match(call("status"), /recorder: stopped/);
+    call("resume"); await until("the recorder", () => /recorder: running/.test(call("status")));
+    assert.match(call("stop"), /^[3-6] lines, \d+ snapshots/); await until("the end", () => ended); assert.match(heard, /Call ended\./);
+    assert.doesNotMatch(heard, /Traceback|snapshots are failing/); assert.match(call("status"), /recorder: stopped/);
+    const line = readFileSync(join(folder, "timeline.md"), "utf8"); assert.match(line, /^# Shop review, [A-Z][a-z]+ \d{1,2}, \d{4}$/m); assert.match(line, /Alex: Sure → it is slow today\./);
+    assert.equal(readFileSync(join(folder, "recorder.log"), "utf8"), "");
+  } finally { if (folder) run(py, [...args, "stop"], { env: e }); }
+});
 
 test("a new project is private, clean and closed to everyone else before anything is sent", () => {
   const win = process.platform === "win32", bin = join(base, "bin2"), log = join(base, "calls.txt"), src = join(base, "house"), far = join(base, "house.git");
