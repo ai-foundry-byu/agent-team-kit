@@ -47,7 +47,9 @@ straight to `main`, this section wins.
 
 - Proof goes in `receipts/`. When you research, test or decide something the project will rely on, save it with
   the `receipts` skill and cite its number. Mark anything else as a guess.
-- Synthetic data only, on your own computer and in every test. Never real client data.
+- Synthetic data by default. Real data comes onto a computer only when the work needs it, such as a bug that shows up only with one real
+  record, and the mentor has agreed. Take only the records needed and delete them afterward. Real data never goes in git, a demo, a
+  screenshot or an automated test.
 - No password, key or token in the code, the chat, a screenshot or a commit. They live in `.env.local`, which git
   ignores. When the code needs a new one, add its name, with no value, to `.env.example` in the same change (or take the `#` off, if it is already listed there), and
   say so when you send it, so teammates know to get it. Hand keys over in person with `node scripts/keys.mjs share`.

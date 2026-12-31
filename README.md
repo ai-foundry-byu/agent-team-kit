@@ -50,7 +50,8 @@ type in Claude Code that knows how that step is done here.
 
 1. **Sign first.** Nobody sees a client's material before signing that client's terms.
 2. **Client work happens in `foundry`,** on the Foundry's Claude account, never on a personal one.
-3. **Synthetic data only,** on your computer and in every test. A client's files never go in the repository.
+3. **Synthetic data by default.** Real data comes onto a computer only when the work needs it and the professor has agreed. It never goes in the
+   repository, a demo, a screenshot or an automated test, and it is deleted when the work is done.
 4. **No password or key** in the code, the chat, a screenshot or a commit.
 5. **Nobody on the team commits to `main`.** Each piece of work has its own branch and goes out with `/open-pr`.
 6. **One person who did not write a change approves it.** The professor's own changes are the exception.

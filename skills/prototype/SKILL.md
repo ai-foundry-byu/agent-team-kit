@@ -143,7 +143,7 @@ Run `/user-test`. Then `/handoff`.
 
 ## Rules
 
-- **Synthetic data only.** Read the confidentiality terms before anything goes into a search, a shared
+- **Synthetic data by default.** Real data only when the work needs it and the user agrees, and never in git, a demo or a test. Read the confidentiality terms before anything goes into a search, a shared
   repository or another tool.
 - **Going live is the user's decision,** each time, once anyone outside the team can see it.
 - **Say what is simulated,** on the screen and in the notes, as you build it.
