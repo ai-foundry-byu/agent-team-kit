@@ -1,7 +1,7 @@
 # Builder-Consultant Harness
 
-**How a professor and a student team build real software together with Claude Code.** The professor builds a first version in a day or two.
-Students join it with one pasted line, then build, review and release from there. Each step has a skill: a command you
+**How AI Foundry teams build real software together with Claude Code.** One person builds a first version in a day or two. The rest of
+the team joins it with one pasted line, then everyone builds, reviews and releases from there. Each step has a skill: a command you
 type in Claude Code that knows how that step is done here.
 
 ![The skills as a loop. The first time: discuss, prototype, handoff, join the team, build. Every time after: discuss, build, send, review, release, tour, and back to discuss.](./docs/skills-loop.svg)
@@ -11,7 +11,7 @@ type in Claude Code that knows how that step is done here.
 | You are | Start with |
 |---|---|
 | **A student joining an app** | The one line your professor sends you. It sets up your computer, downloads the app and starts [`/onboard`](./student-build/skills/onboard/SKILL.md). [What to expect](./student-build/README.md) |
-| **A professor or lead starting an app** | [`/prototype`](./skills/prototype/SKILL.md), then [`/handoff`](./skills/handoff/SKILL.md) when it is ready for a team. [The method](./docs/CALL-TO-PROTOTYPE.md) |
+| **Anyone starting an app** | [`/prototype`](./skills/prototype/SKILL.md), then [`/handoff`](./skills/handoff/SKILL.md) when it is ready for a team. [The method](./docs/CALL-TO-PROTOTYPE.md) |
 | **A developer with an app already** | [New app or existing app](./docs/NEW-OR-EXISTING.md), then [how to install the harness](./docs/ADOPT.md) |
 
 ## How it works
@@ -19,7 +19,7 @@ type in Claude Code that knows how that step is done here.
 ### The first time
 
 1. **Discuss.** `/listen` follows the first call and keeps the notes. Everyone on the call agrees to it first.
-2. **Prototype.** The professor runs `/prototype`. It learns the client's field, then builds one job from start to finish on synthetic
+2. **Prototype.** Whoever starts the app runs `/prototype`. It learns the client's field, then builds one job from start to finish on synthetic
    data. It keeps a list of the standard features, such as sign-in and the feedback button, so none is forgotten.
 3. **Hand off.** `/handoff` adds the student pack, writes the handoff page and the first tasks, and has a fresh agent start from a clean
    copy to prove that a newcomer can.
@@ -71,47 +71,47 @@ One person, never two, and never the author. Use the first row that fits. The pr
 
 **Every team uses these**
 
-| Skill | What it does | Who |
-|---|---|---|
-| [`/handoff`](./skills/handoff/SKILL.md) | Gets an app ready so a team can start without asking the person who built it | Professor |
-| [`/onboard`](./student-build/skills/onboard/SKILL.md) | Takes a student from two invitations to a first merged change, once for each computer | Each student |
-| [`/open-pr`](./student-build/skills/open-pr/SKILL.md) | Checks finished work, shows what changed, and sends it to its reviewer. Also answers their comments | Everyone |
-| [`/review-pr`](./student-build/skills/review-pr/SKILL.md) | Helps you judge a teammate's change by using it, and drafts your comments | Everyone |
-| [`/release`](./skills/release/SKILL.md) | Puts merged work live, with release notes, and confirms the right version is running | Professor, or the team with the trust switch on |
+| Skill | What it does |
+|---|---|
+| [`/handoff`](./skills/handoff/SKILL.md) | Gets an app ready so a team can start without asking the person who built it |
+| [`/onboard`](./student-build/skills/onboard/SKILL.md) | Takes a student from two invitations to a first merged change, once for each computer |
+| [`/open-pr`](./student-build/skills/open-pr/SKILL.md) | Checks finished work, shows what changed, and sends it to its reviewer. Also answers their comments |
+| [`/review-pr`](./student-build/skills/review-pr/SKILL.md) | Helps you judge a teammate's change by using it, and drafts your comments |
+| [`/release`](./skills/release/SKILL.md) | Puts merged work live, with release notes, and confirms the right version is running |
 
 **How we usually work**
 
-| Skill | What it does | Who |
-|---|---|---|
-| [`/listen`](./skills/listen/SKILL.md) | Follows a call, or you alone walking the app, and turns what is said into notes, research and first fixes | Everyone |
-| [`/prototype`](./skills/prototype/SKILL.md) | Builds the first working version in a day or two, with the standard features tracked | Professor |
-| [`/mockup`](./skills/mockup/SKILL.md) | Shows how a change will look, on a copy of the real screen, before any code is written | Everyone |
-| [`/spec`](./skills/spec/SKILL.md) | Writes down what was decided and what done means, then stops for approval | Everyone |
-| [`/build-spec`](./skills/build-spec/SKILL.md) | Builds an approved spec one item at a time, and proves each requirement is met | Everyone |
-| [`/fix-bug`](./skills/fix-bug/SKILL.md) | Proves a reported bug is real, shows you the fix, then builds and tests it | Everyone |
-| [`/tour`](./skills/tour/SKILL.md) | Takes one person through what is new: a short video, then things to try | Everyone |
+| Skill | What it does |
+|---|---|
+| [`/listen`](./skills/listen/SKILL.md) | Follows a call, or you alone walking the app, and turns what is said into notes, research and first fixes |
+| [`/prototype`](./skills/prototype/SKILL.md) | Builds the first working version in a day or two, with the standard features tracked |
+| [`/mockup`](./skills/mockup/SKILL.md) | Shows how a change will look, on a copy of the real screen, before any code is written |
+| [`/spec`](./skills/spec/SKILL.md) | Writes down what was decided and what done means, then stops for approval |
+| [`/build-spec`](./skills/build-spec/SKILL.md) | Builds an approved spec one item at a time, and proves each requirement is met |
+| [`/fix-bug`](./skills/fix-bug/SKILL.md) | Proves a reported bug is real, shows you the fix, then builds and tests it |
+| [`/tour`](./skills/tour/SKILL.md) | Takes one person through what is new: a short video, then things to try |
 
 **These run inside the others,** so you rarely type them
 
-| Skill | What it does | Who |
-|---|---|---|
-| [`/learn-field`](./skills/learn-field/SKILL.md) | Learns the client's line of work from start to finish before anything is built for it | Professor |
-| [`/database`](./skills/database/SKILL.md) | Changes tables, permissions and stored records. The live database changes only in a release, except for a fix the owner makes by hand | Everyone |
-| [`/regression-check`](./skills/regression-check/SKILL.md) | Finds what else a change could have broken, and adds tests that would catch it | Everyone |
-| [`/changes`](./skills/changes/SKILL.md) | Shows what changed as Today next to After, for people who do not read code | Everyone |
-| [`/receipts`](./skills/receipts/SKILL.md) | Keeps proof of what was read, tested and decided, so anyone can check it later | Everyone |
+| Skill | What it does |
+|---|---|
+| [`/learn-field`](./skills/learn-field/SKILL.md) | Learns the client's line of work from start to finish before anything is built for it |
+| [`/database`](./skills/database/SKILL.md) | Changes tables, permissions and stored records. The live database changes only in a release, except for a fix the owner makes by hand |
+| [`/regression-check`](./skills/regression-check/SKILL.md) | Finds what else a change could have broken, and adds tests that would catch it |
+| [`/changes`](./skills/changes/SKILL.md) | Shows what changed as Today next to After, for people who do not read code |
+| [`/receipts`](./skills/receipts/SKILL.md) | Keeps proof of what was read, tested and decided, so anyone can check it later |
 
 **There when you need them**
 
-| Skill | What it does | Who |
-|---|---|---|
-| [`/user-test`](./skills/user-test/SKILL.md) | Sends agents to do real people's jobs in the app, fixes what is clearly broken, and reports the rest | Everyone |
-| [`/share-memory`](./skills/share-memory/SKILL.md) | Moves a lesson from your own Claude memory into the project, so the team's agents know it too | Everyone |
-| [`/stage`](./skills/stage/SKILL.md) | Puts a build on a private copy of the live app, where customers cannot see it | Professor |
-| [`/promote`](./skills/promote/SKILL.md) | Releases exactly the build that was tried on staging | Professor |
-| [`/merge-worktree`](./skills/merge-worktree/SKILL.md) | Brings one agent's separate copy of the work back into the main one | Professor |
-| [`/remove-flag`](./skills/remove-flag/SKILL.md) | Removes a feature's on/off switch from the code once everyone has the feature | Professor |
-| [`/userflow-map`](./skills/userflow-map/SKILL.md) | Keeps a map of every screen and how people move between them | Professor |
+| Skill | What it does |
+|---|---|
+| [`/user-test`](./skills/user-test/SKILL.md) | Sends agents to do real people's jobs in the app, fixes what is clearly broken, and reports the rest |
+| [`/share-memory`](./skills/share-memory/SKILL.md) | Moves a lesson from your own Claude memory into the project, so the team's agents know it too |
+| [`/stage`](./skills/stage/SKILL.md) | Puts a build on a private copy of the live app, where customers cannot see it |
+| [`/promote`](./skills/promote/SKILL.md) | Releases exactly the build that was tried on staging |
+| [`/merge-worktree`](./skills/merge-worktree/SKILL.md) | Brings one agent's separate copy of the work back into the main one |
+| [`/remove-flag`](./skills/remove-flag/SKILL.md) | Removes a feature's on/off switch from the code once everyone has the feature |
+| [`/userflow-map`](./skills/userflow-map/SKILL.md) | Keeps a map of every screen and how people move between them |
 
 [The skills reference](./docs/SKILLS.md) says what each one leaves for the next.
 

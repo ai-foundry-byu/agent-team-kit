@@ -2,7 +2,7 @@
 
 What a student team gets when a mentor hands them an app: the rules, skills, lessons and checks they need to
 build on it well. It is the second of two packs. The first, [`prototype/`](../prototype/README.md), is how
-the mentor makes the app they start from.
+the first version gets built.
 
 **Students do not install it.** The mentor puts it in the project before the handoff, so it arrives with the
 code. Each student accepts two invitations (the Claude Team and the GitHub

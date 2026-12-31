@@ -7,8 +7,8 @@ of each session and says what is due. `/handoff` will not finish while a status 
 **The hard part:** <one line>
 
 The files in the last column are in this project's `docs/`, or in the
-[Builder-Consultant Harness](https://github.com/ai-foundry-byu/agent-team-kit). `/prototype` and `/handoff` are the
-mentor's skills.
+[Builder-Consultant Harness](https://github.com/ai-foundry-byu/agent-team-kit). `/prototype` and `/handoff` are
+for whoever builds the first version.
 
 - **done**: you have used it on the running app, and on the live one once there is one. Say how it was checked.
 - **not yet**: it is wanted. Name the task, so it becomes someone's.

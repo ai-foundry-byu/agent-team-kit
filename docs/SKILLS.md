@@ -32,8 +32,8 @@ The first column is the usual order. **6,N** is sixth the first time, then again
 | Order | Skill | Who | When | Leaves | Read by |
 |---|---|---|---|---|---|
 | 1,N | `listen` on a call, `listen solo` alone | **P L S** | Before the first build, and any time you discuss or improve the app. Everyone on a call agrees first | Notes and findings | `prototype`, `mockup`, `spec`, `build-spec`, `fix-bug` |
-| 2, 3 | `prototype`, which runs `learn-field` | **P** | The first two days | `field/FIELD.md`, `FOUNDATION.md` | `mockup`, `user-test`, `handoff` |
-| 4 | `handoff` | **P** | Ready for a team | `HANDOFF.md` | `onboard` |
+| 2, 3 | `prototype`, which runs `learn-field` | **P L S**, whoever starts the app | The first two days | `field/FIELD.md`, `FOUNDATION.md` | `mockup`, `user-test`, `handoff` |
+| 4 | `handoff` | **P L S**, whoever built it | Ready for a team | `HANDOFF.md` | `onboard` |
 | 5 | `onboard` | **L S** | Once per computer | Their first merged change | |
 | 6,N | `mockup`, which also makes clickable prototypes | P **L S** | A new feature or screen | The approved mockup | `spec` |
 | 7,N | `spec` | P **L S** | The look is agreed | The approved spec | `build-spec`, `changes` |
