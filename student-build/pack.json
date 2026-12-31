@@ -1,6 +1,6 @@
 {
-  "version": "1.7.0",
-  "skills": ["spec", "build-spec", "mockup", "database", "changes", "fix-bug", "regression-check", "release", "user-test", "tour", "learn-field", "receipts", "share-memory", "listen"],
+  "version": "1.8.0",
+  "skills": ["spec", "build-spec", "mockup", "prototype", "database", "changes", "fix-bug", "regression-check", "release", "user-test", "tour", "learn-field", "receipts", "share-memory", "listen"],
   "packSkills": ["onboard", "open-pr", "review-pr"],
   "docs": [
     "FEEDBACK-LOOP-SPEC.md", "SIDEBAR-SPEC.md", "DEMO-MODE-SPEC.md", "IMPERSONATION-SPEC.md",

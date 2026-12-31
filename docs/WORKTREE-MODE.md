@@ -42,7 +42,7 @@ The model is two kinds of terminal:
 Source the kit's shell functions once (they wrap Claude Code's native `--worktree` support):
 
 ```bash
-echo 'source /path/to/agent-team-kit/worktree-commands.sh' >> ~/.zshrc   # (or ~/.bashrc)
+echo 'source /path/to/builder-consultant-harness/worktree-commands.sh' >> ~/.zshrc   # (or ~/.bashrc)
 ```
 
 Then:

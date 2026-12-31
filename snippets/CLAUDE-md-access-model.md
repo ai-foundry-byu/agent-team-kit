@@ -1,4 +1,4 @@
-<!-- agent-team-kit snippet. Paste into CLAUDE.md for any app where what people
+<!-- Builder-Consultant Harness snippet. Paste into CLAUDE.md for any app where what people
 see or may do depends on who they are or what their organisation has. Fill in
 every <...> with this project's real names, so an agent never has to invent a
 role check. Delete a line the project genuinely does not have.

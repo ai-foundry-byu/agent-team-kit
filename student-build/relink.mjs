@@ -10,7 +10,7 @@ import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
 const KIT = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
-const WEB = "https://github.com/ai-foundry-byu/agent-team-kit/blob/main/";
+const WEB = "https://github.com/ai-foundry-byu/builder-consultant-harness/blob/main/";
 const P = path.posix;
 
 /** text of `from` (its path in the kit) as it should read at `to` (its path in the project). */

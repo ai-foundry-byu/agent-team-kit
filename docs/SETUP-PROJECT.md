@@ -7,9 +7,9 @@ The full step-by-step for all three situations is in [`ADOPT.md`](./ADOPT.md): t
 From your project root, after committing your working tree (so you can review what's added):
 
 ```bash
-gh repo clone ai-foundry-byu/agent-team-kit /tmp/agent-team-kit
-/tmp/agent-team-kit/install.sh "$PWD"
-rm -rf /tmp/agent-team-kit
+gh repo clone ai-foundry-byu/builder-consultant-harness /tmp/builder-consultant-harness
+/tmp/builder-consultant-harness/install.sh "$PWD"
+rm -rf /tmp/builder-consultant-harness
 ```
 
 The kit is run *against* your repo, not nested inside it. `install.sh` is idempotent and safe on a built-out repo, and never touches your source. What it installs:

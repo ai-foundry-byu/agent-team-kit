@@ -1,14 +1,14 @@
 # One line takes a student from any Windows 10 or 11 computer to their project, open in Claude Code on the Foundry's account.
 # In PowerShell:
 #
-#   & ([scriptblock]::Create((irm https://raw.githubusercontent.com/ai-foundry-byu/agent-team-kit/main/start.ps1))) <owner/repo>
+#   & ([scriptblock]::Create((irm https://raw.githubusercontent.com/ai-foundry-byu/builder-consultant-harness/main/start.ps1))) <owner/repo>
 #
 # Installs only what is missing, with Windows' own installer (winget). Windows may ask to allow each one. Safe to run again.
 param([string]$Repo = "")
 $ErrorActionPreference = "Stop"
 $ProgressPreference = "SilentlyContinue"
 [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12
-$Raw = if ($env:HARNESS_RAW) { $env:HARNESS_RAW } else { "https://raw.githubusercontent.com/ai-foundry-byu/agent-team-kit/main" }
+$Raw = if ($env:HARNESS_RAW) { $env:HARNESS_RAW } else { "https://raw.githubusercontent.com/ai-foundry-byu/builder-consultant-harness/main" }
 $Bin = Join-Path $env:USERPROFILE ".local\bin"
 function Quit($m) { throw "STOP  $m Then paste the same line again. It picks up where it left off." }
 function Has($name) { [bool](Get-Command $name -CommandType Application -ErrorAction SilentlyContinue) }

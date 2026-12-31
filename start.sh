@@ -1,11 +1,11 @@
 #!/bin/bash
 # One line takes a student from any Mac (or Linux) to their project, open in Claude Code on the Foundry's account:
 #
-#   bash -c "$(curl -fsSL https://raw.githubusercontent.com/ai-foundry-byu/agent-team-kit/main/start.sh)" -- <owner/repo>
+#   bash -c "$(curl -fsSL https://raw.githubusercontent.com/ai-foundry-byu/builder-consultant-harness/main/start.sh)" -- <owner/repo>
 #
 # Installs only what is missing, in the home folder, from each tool's own site. Safe to run again.
 set -euo pipefail
-RAW="${HARNESS_RAW:-https://raw.githubusercontent.com/ai-foundry-byu/agent-team-kit/main}"
+RAW="${HARNESS_RAW:-https://raw.githubusercontent.com/ai-foundry-byu/builder-consultant-harness/main}"
 REPO="${1:-}"; BIN="$HOME/.local/bin"; NODE="$HOME/.local/share/foundry-node"
 stop() { printf '\nSTOP  %s\n      Then paste the same line again. It picks up where it left off.\n' "$1" >&2; exit 1; }
 trap 'printf "\nThat step did not finish. Check the internet connection, then paste the same line again.\n" >&2' ERR

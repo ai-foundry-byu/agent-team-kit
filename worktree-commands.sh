@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-# agent-team-kit, convenience commands for launching NAMED Claude Code sessions.
+# builder-consultant-harness, convenience commands for launching NAMED Claude Code sessions.
 #
 # Source this from your shell rc so the functions are always available:
-#   echo 'source /path/to/agent-team-kit/worktree-commands.sh' >> ~/.zshrc
+#   echo 'source /path/to/builder-consultant-harness/worktree-commands.sh' >> ~/.zshrc
 # (or paste the functions in). Works in bash and zsh.
 #
 # Every launcher does three things that matter when juggling many agents:

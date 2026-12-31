@@ -1,7 +1,7 @@
 # Student build pack
 
 What a student team gets when a mentor hands them an app: the rules, skills, lessons and checks they need to
-build on it well. It is the second of two packs. The first, [`prototype/`](../prototype/README.md), is how
+build on it well. It is the second of two packs. The first, [`initial-build/`](../initial-build/README.md), is how
 the first version gets built.
 
 **Students do not install it.** The mentor puts it in the project before the handoff, so it arrives with the
@@ -11,13 +11,13 @@ repository) and pastes one line, once. It works from any folder, on a computer w
 On a Mac, in Terminal:
 
 ```
-bash -c "$(curl -fsSL https://raw.githubusercontent.com/ai-foundry-byu/agent-team-kit/main/start.sh)" -- <owner/repo>
+bash -c "$(curl -fsSL https://raw.githubusercontent.com/ai-foundry-byu/builder-consultant-harness/main/start.sh)" -- <owner/repo>
 ```
 
 On Windows, in PowerShell:
 
 ```
-& ([scriptblock]::Create((irm https://raw.githubusercontent.com/ai-foundry-byu/agent-team-kit/main/start.ps1))) <owner/repo>
+& ([scriptblock]::Create((irm https://raw.githubusercontent.com/ai-foundry-byu/builder-consultant-harness/main/start.ps1))) <owner/repo>
 ```
 
 It installs what is missing, signs them in, downloads the project and opens it in Claude Code, where `/onboard` starts by itself. If it is
@@ -47,7 +47,7 @@ their own copy, with `git config student-build.role mentor`.
 | Part | What it does | Can it be skipped? |
 |---|---|---|
 | **Instructions** in `AGENTS.md`; `CLAUDE.md` points to it | How this team builds | Yes. It is guidance |
-| **Skills**: `onboard`, `open-pr`, `review-pr`, `changes`, `spec`, `build-spec`, `mockup`, `database`, `fix-bug`, `regression-check`, `release`, `user-test`, `tour`, `learn-field`, `receipts`, `share-memory`, `listen` | The way to do each common job | Yes |
+| **Skills**: `onboard`, `open-pr`, `review-pr`, `changes`, `spec`, `build-spec`, `mockup`, `prototype`, `database`, `fix-bug`, `regression-check`, `release`, `user-test`, `tour`, `learn-field`, `receipts`, `share-memory`, `listen` | The way to do each common job | Yes |
 | **Lessons** in `.claude/team-memory/` | Fourteen short ones, and the team adds its own | Yes |
 | **The guard**, before an agent runs a command | Stops commits and pushes to `main`, force pushes, skipped checks, and lost work | Yes, in a tool with no hooks |
 | **Checks before a push** | The project's tests, and a search for keys | Yes, on purpose |

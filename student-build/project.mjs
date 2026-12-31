@@ -115,5 +115,5 @@ if (args[0] === "access") {
   }
   invite(name, team);
   if (!GO) console.log("\nNothing was changed. Add --go to do it.");
-  else console.log(`\nNext: /handoff in the project. Then send the team this, with the invitation link above:\n\nMac, in Terminal:\nbash -c "$(curl -fsSL https://raw.githubusercontent.com/ai-foundry-byu/agent-team-kit/main/start.sh)" -- ${repo}\n\nWindows, in PowerShell:\n& ([scriptblock]::Create((irm https://raw.githubusercontent.com/ai-foundry-byu/agent-team-kit/main/start.ps1))) ${repo}`);
+  else console.log(`\nNext: /handoff in the project. Then send the team this, with the invitation link above:\n\nMac, in Terminal:\nbash -c "$(curl -fsSL https://raw.githubusercontent.com/ai-foundry-byu/builder-consultant-harness/main/start.sh)" -- ${repo}\n\nWindows, in PowerShell:\n& ([scriptblock]::Create((irm https://raw.githubusercontent.com/ai-foundry-byu/builder-consultant-harness/main/start.ps1))) ${repo}`);
 } else { console.error("See the top of this file: new client|product <name>, invite <repo> <people>, protect <repo>, access"); process.exit(1); }

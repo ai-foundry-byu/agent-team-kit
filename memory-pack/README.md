@@ -68,7 +68,7 @@ into `-`. From the project you want to seed:
 ```sh
 DEST="$HOME/.claude/projects/$(pwd | sed 's#[^A-Za-z0-9]#-#g')/memory"
 mkdir -p "$DEST"
-cp /path/to/agent-team-kit/memory-pack/*.md "$DEST"/
+cp /path/to/builder-consultant-harness/memory-pack/*.md "$DEST"/
 rm -f "$DEST/README.md" "$DEST/TEAM-MEMORY-README.md"
 # MEMORY.md was just overwritten if one existed: restore yours and append the
 # pack's lines instead if so.

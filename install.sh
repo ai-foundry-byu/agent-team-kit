@@ -1,5 +1,5 @@
 #!/bin/sh
-# install.sh, wire the agent-team-kit into a project (new OR existing).
+# install.sh, wire the builder-consultant-harness into a project (new OR existing).
 #
 #   ./install.sh /path/to/project
 #
@@ -73,18 +73,18 @@ elif grep -qxF '.claude/' "$GI"; then
   echo "    '.claude/*' and add '!.claude/settings.json' + '!.claude/skills/'"
   echo "    (see snippets/gitignore-additions.txt). Left untouched to avoid clobbering."
 else
-  printf '\n# agent-team-kit: share hook wiring + skills; personal config in settings.local.json\n.claude/*\n!.claude/settings.json\n!.claude/skills/\n' >> "$GI"
+  printf '\n# builder-consultant-harness: share hook wiring + skills; personal config in settings.local.json\n.claude/*\n!.claude/settings.json\n!.claude/skills/\n' >> "$GI"
   echo "[ok] appended .claude share rules to .gitignore"
 fi
 
 # 3b. .gitignore, ignore the mockups scratch dir (out of code search + commits).
 if ! grep -qxF '.mockups/' "$GI"; then
-  printf '\n# agent-team-kit: high-fidelity design mockups (gitignored; out of code search + commits)\n.mockups/\n' >> "$GI"
+  printf '\n# builder-consultant-harness: high-fidelity design mockups (gitignored; out of code search + commits)\n.mockups/\n' >> "$GI"
   echo "[ok] added .mockups/ to .gitignore"
 fi
 # 3c. .gitignore, ignore per-feature specs written by /spec (disposable, like mockups).
 if ! grep -qxF '.specs/' "$GI"; then
-  printf '\n# agent-team-kit: per-feature specs + punch lists from /spec (gitignored; disposable)\n.specs/\n' >> "$GI"
+  printf '\n# builder-consultant-harness: per-feature specs + punch lists from /spec (gitignored; disposable)\n.specs/\n' >> "$GI"
   echo "[ok] added .specs/ to .gitignore"
 fi
 

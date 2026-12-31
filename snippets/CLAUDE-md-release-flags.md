@@ -1,4 +1,4 @@
-<!-- agent-team-kit snippet. Paste into CLAUDE.md once the project has release
+<!-- Builder-Consultant Harness snippet. Paste into CLAUDE.md once the project has release
 flags (docs/RELEASE-FLAGS-SPEC.md). Replace the <...> placeholders. -->
 ## Release flags (feature by audience)
 

@@ -4,14 +4,14 @@
 the team joins it with one pasted line, then everyone builds, reviews and releases from there. Each step has a skill: a command you
 type in Claude Code that knows how that step is done here.
 
-![The skills as a loop. The first time: discuss, prototype, handoff, join the team, build. Every time after: discuss, build, send, review, release, tour, and back to discuss.](./docs/skills-loop.svg)
+![The skills as a loop. The first time: discuss, initial build, handoff, join the team, build. Every time after: discuss, build, send, review, release, tour, and back to discuss.](./docs/skills-loop.svg)
 
 ## Where do you start?
 
 | You are | Start with |
 |---|---|
 | **A student joining an app** | The one line your professor sends you. It sets up your computer, downloads the app and starts [`/onboard`](./student-build/skills/onboard/SKILL.md). [What to expect](./student-build/README.md) |
-| **Anyone starting an app** | [`/prototype`](./skills/prototype/SKILL.md), then [`/handoff`](./skills/handoff/SKILL.md) when it is ready for a team. [The method](./docs/CALL-TO-PROTOTYPE.md) |
+| **Anyone starting an app** | [`/initial-build`](./skills/initial-build/SKILL.md), then [`/handoff`](./skills/handoff/SKILL.md) when it is ready for a team. [The method](./docs/CALL-TO-PROTOTYPE.md) |
 | **A developer with an app already** | [New app or existing app](./docs/NEW-OR-EXISTING.md), then [how to install the harness](./docs/ADOPT.md) |
 
 ## How it works
@@ -19,7 +19,7 @@ type in Claude Code that knows how that step is done here.
 ### The first time
 
 1. **Discuss.** `/listen` follows the first call and keeps the notes. Everyone on the call agrees to it first.
-2. **Prototype.** Whoever starts the app runs `/prototype`. It learns the client's field, then builds one job from start to finish on synthetic
+2. **Initial build.** Whoever starts the app runs `/initial-build`. It learns the client's field, then builds one job from start to finish on synthetic
    data. It keeps a list of the standard features, such as sign-in and the feedback button, so none is forgotten.
 3. **Hand off.** `/handoff` adds the student pack, writes the handoff page and the first tasks, and has a fresh agent start from a clean
    copy to prove that a newcomer can.
@@ -30,7 +30,7 @@ type in Claude Code that knows how that step is done here.
 ### Every time after
 
 1. **Discuss** what to do next, with `/listen` on a call or `/listen solo` while you walk the app alone.
-2. **Build.** For something new: `/mockup` to agree on the look, `/spec` to agree on what done means, `/build-spec` to build it. For something
+2. **Build.** For something new: `/mockup` or a clickable `/prototype` to agree on the look, `/spec` to agree on what done means, `/build-spec` to build it. For something
    broken: `/fix-bug`, which shows you the fix before building it.
 3. **Send.** `/open-pr` runs the checks, shows what changed as Today next to After, and asks the one person who reviews it.
 4. **Review.** `/review-pr` helps that person use the change and try to break it. They decide. It never approves for them.
@@ -67,7 +67,7 @@ One person, never two, and never the author. Use the first row that fits. The pr
 | **Anything else** | The teammate | The teammate |
 | **A release.** Everything in it was approved when it merged | Nobody. The professor does it | Nobody. Anyone on the team does it |
 
-## All 24 skills
+## All 25 skills
 
 **Every team uses these**
 
@@ -84,8 +84,9 @@ One person, never two, and never the author. Use the first row that fits. The pr
 | Skill | What it does |
 |---|---|
 | [`/listen`](./skills/listen/SKILL.md) | Follows a call, or you alone walking the app, and turns what is said into notes, research and first fixes |
-| [`/prototype`](./skills/prototype/SKILL.md) | Builds the first working version in a day or two, with the standard features tracked |
+| [`/initial-build`](./skills/initial-build/SKILL.md) | Builds the first working version in a day or two, with the standard features tracked |
 | [`/mockup`](./skills/mockup/SKILL.md) | Shows how a change will look, on a copy of the real screen, before any code is written |
+| [`/prototype`](./skills/prototype/SKILL.md) | Makes a clickable version of an idea, across several screens, to react to before building it |
 | [`/spec`](./skills/spec/SKILL.md) | Writes down what was decided and what done means, then stops for approval |
 | [`/build-spec`](./skills/build-spec/SKILL.md) | Builds an approved spec one item at a time, and proves each requirement is met |
 | [`/fix-bug`](./skills/fix-bug/SKILL.md) | Proves a reported bug is real, shows you the fix, then builds and tests it |
@@ -138,7 +139,7 @@ The shared library is being tried on one client first. [The details](./docs/WHER
 |---|---|
 | Install the harness in an app you have | [`ADOPT.md`](./docs/ADOPT.md) |
 | See what a student team receives | [The student pack](./student-build/README.md) |
-| See how a first version is built | [The prototype pack](./prototype/README.md) |
+| See how the initial build works | [The initial build pack](./initial-build/README.md) |
 | Run several agents at once, or find any file here | [Running many agents, setup, and the full reference](./docs/PARALLEL-AGENTS.md) |
 | Know what the automatic checks stop | [`HOOKS.md`](./docs/HOOKS.md) |
 | Add one feature to your own app | A build spec, written for a coding agent to follow: [sign-in](./docs/SIGN-IN-SPEC.md), [feedback button](./docs/FEEDBACK-LOOP-SPEC.md), [demo mode](./docs/DEMO-MODE-SPEC.md), [View as](./docs/IMPERSONATION-SPEC.md), [sidebar](./docs/SIDEBAR-SPEC.md), [release flags](./docs/RELEASE-FLAGS-SPEC.md), [staging](./docs/STAGING-TWIN-SPEC.md), [sprint planning](./docs/SPRINT-COLLABORATION-SPEC.md) |

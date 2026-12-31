@@ -32,16 +32,16 @@ From inside your project's root:
 
 ```bash
 # Clone the kit to a scratch dir OUTSIDE your repo, install into your repo, clean up.
-gh repo clone ai-foundry-byu/agent-team-kit /tmp/agent-team-kit
-/tmp/agent-team-kit/install.sh "$PWD"
-rm -rf /tmp/agent-team-kit
+gh repo clone ai-foundry-byu/builder-consultant-harness /tmp/builder-consultant-harness
+/tmp/builder-consultant-harness/install.sh "$PWD"
+rm -rf /tmp/builder-consultant-harness
 ```
 
 Prefer to keep it around for updates? Clone it once to a permanent spot and re-run its installer against any project:
 
 ```bash
-gh repo clone ai-foundry-byu/agent-team-kit ~/tools/agent-team-kit      # once
-~/tools/agent-team-kit/install.sh /path/to/any/project           # any time
+gh repo clone ai-foundry-byu/builder-consultant-harness ~/tools/Builder-Consultant Harness      # once
+~/tools/builder-consultant-harness/install.sh /path/to/any/project           # any time
 ```
 
 Either way, the kit's own `.git` never enters your repo. The installer **copies into logical locations in YOUR repo**:

@@ -1,14 +1,14 @@
 #!/usr/bin/env node
 /**
  * Read a project's FOUNDATION.md.
- *   node prototype/check.mjs <project>            what is due next
- *   node prototype/check.mjs <project> --handoff  exit 1 if anything is unanswered
+ *   node initial-build/check.mjs <project>            what is due next
+ *   node initial-build/check.mjs <project> --handoff  exit 1 if anything is unanswered
  */
 import { readFileSync, existsSync } from "node:fs";
 import { join, resolve } from "node:path";
 const args = process.argv.slice(2);
 const f = join(resolve(args.find((a) => !a.startsWith("--")) || "."), "FOUNDATION.md");
-if (!existsSync(f)) { console.error(`${f} is missing. Copy it from the kit's prototype/.`); process.exit(1); }
+if (!existsSync(f)) { console.error(`${f} is missing. Copy it from the harness's initial-build/.`); process.exit(1); }
 const text = readFileSync(f, "utf8");
 let stage = "";
 const rows = [], bad = [];

@@ -216,7 +216,7 @@ test("the skills agree: each says what comes before and after, and every command
   for (const d of dirs) {
     const text = readFileSync(join(d, "SKILL.md"), "utf8"), name = d.split(/[\\/]/).pop();
     assert.match(text, new RegExp(`^name: ${name}$`, "m"));
-    if (name !== "initial-build") { assert.match(text, /^\*\*Before this:\*\* /m, name); assert.match(text, /^\*\*After this:\*\* /m, name); }
+    assert.match(text, /^\*\*Before this:\*\* /m, name); assert.match(text, /^\*\*After this:\*\* /m, name);
     for (const [line] of text.matchAll(/^\*\*(?:Before|After) this:\*\* .*$/gm)) for (const [, n] of line.matchAll(/`\/?([a-z-]+)`/g)) assert.ok(names.has(n) || n === "main", `${name} names ${n}`);
     for (const f of walk(d)) {
       const t = readFileSync(f, "utf8");
@@ -226,8 +226,8 @@ test("the skills agree: each says what comes before and after, and every command
     }
   }
   assert.deepEqual(wrong, []);
-  const all = dirs.flatMap(walk).filter((f) => !f.includes("initial-build")).map((f) => readFileSync(f, "utf8")).join("\n");
-  for (const old of [/\/initial-build/, /changes\/flow|\(\.\/flow\.md/, /\bFlow diff/, /[Oo]ffer to split/, /approves the release/, /release needs a teammate/]) assert.doesNotMatch(all, old);
+  const all = dirs.flatMap(walk).map((f) => readFileSync(f, "utf8")).join("\n");
+  for (const old of [/ai-foundry-byu\/agent-team-kit/, /changes\/flow|\(\.\/flow\.md/, /\bFlow diff/, /[Oo]ffer to split/, /approves the release/, /release needs a teammate/]) assert.doesNotMatch(all, old);
 });
 const PLACES = new Set([]);
 

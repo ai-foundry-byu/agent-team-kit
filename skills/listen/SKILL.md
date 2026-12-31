@@ -143,7 +143,7 @@ picture, and the line in the notes.
 
 | What came out of it | Goes to |
 |---|---|
-| A new app or client | `prototype`, which runs `learn-field` first |
+| A new app or client | `initial-build`, which runs `learn-field` first |
 | A new screen, or "what if it looked like..." | `mockup`. During the call if they are still talking about it |
 | A feature people agreed on, too big to build from memory | `spec` |
 | A go-ahead, or a change, on a spec that is already approved | Update the spec, get a yes on that line, then `build-spec` |

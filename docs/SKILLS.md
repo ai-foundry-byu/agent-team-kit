@@ -1,6 +1,6 @@
 # Skills reference
 
-The kit bundles twenty-one skills (under `skills/`) as worked examples: `build-spec`, `changes`, `database`, `prototype`, `fix-bug`, `handoff`, `learn-field`, `listen`, `merge-worktree`, `mockup`, `promote`, `release`, `receipts`, `regression-check`, `remove-flag`, `share-memory`, `spec`, `stage`, `tour`, `user-test` and `userflow-map`. (`initial-build` is the old name of `prototype`, and only points to it.) Most come from the real project they were built in, so their *specifics* are project-bound (table names, file paths, the deploy host) while the *patterns* generalize; `merge-worktree` is kit-native (worktree-mode integration), and `spec`, `build-spec`, `mockup` and `share-memory` have been generalized to drop in as-is, taking project commands from your CLAUDE.md. They are here to show the kinds of skill an AI-native team should write for itself. Treat the project-specific paths inside them as placeholders to adapt.
+The kit bundles twenty-two skills (under `skills/`) as worked examples: `build-spec`, `changes`, `database`, `initial-build`, `fix-bug`, `handoff`, `learn-field`, `listen`, `merge-worktree`, `mockup`, `promote`, `prototype`, `release`, `receipts`, `regression-check`, `remove-flag`, `share-memory`, `spec`, `stage`, `tour`, `user-test` and `userflow-map`. Most come from the real project they were built in, so their *specifics* are project-bound (table names, file paths, the deploy host) while the *patterns* generalize; `merge-worktree` is kit-native (worktree-mode integration), and `spec`, `build-spec`, `mockup` and `share-memory` have been generalized to drop in as-is, taking project commands from your CLAUDE.md. They are here to show the kinds of skill an AI-native team should write for itself. Treat the project-specific paths inside them as placeholders to adapt.
 
 ## What a skill is, and why it matters for a team
 
@@ -21,7 +21,7 @@ Below, each example, what it does, why the pattern is valuable, and what is proj
 Each one leaves something the next one reads. That is how they know about each other. The first time runs across
 the top. After that, the work goes around the loop.
 
-![The skills as a loop: discuss, build, send, review, release, tour, and back to discuss. The first time only, discuss leads to prototype, handoff and join the team.](skills-loop.svg)
+![The skills as a loop: discuss, build, send, review, release, tour, and back to discuss. The first time only, discuss leads to initial build, handoff and join the team.](skills-loop.svg)
 
 **P** is the professor, mentor or owner. **L** is the team lead (Senior PM). **S** is a student or developer (PM, or
 FDE, a forward deployed engineer, on client work). Bold means they usually run it; plain means they can. **L** and
@@ -31,11 +31,11 @@ The first column is the usual order. **6,N** is sixth the first time, then again
 
 | Order | Skill | Who | When | Leaves | Read by |
 |---|---|---|---|---|---|
-| 1,N | `listen` on a call, `listen solo` alone | **P L S** | Before the first build, and any time you discuss or improve the app. Everyone on a call agrees first | Notes and findings | `prototype`, `mockup`, `spec`, `build-spec`, `fix-bug` |
-| 2, 3 | `prototype`, which runs `learn-field` | **P L S**, whoever starts the app | The first two days | `field/FIELD.md`, `FOUNDATION.md` | `mockup`, `user-test`, `handoff` |
+| 1,N | `listen` on a call, `listen solo` alone | **P L S** | Before the first build, and any time you discuss or improve the app. Everyone on a call agrees first | Notes and findings | `initial-build`, `mockup`, `spec`, `build-spec`, `fix-bug` |
+| 2, 3 | `initial-build`, which runs `learn-field` | **P L S**, whoever starts the app | The first two days | `field/FIELD.md`, `FOUNDATION.md` | `mockup`, `user-test`, `handoff` |
 | 4 | `handoff` | **P L S**, whoever built it | Ready for a team | `HANDOFF.md` | `onboard` |
 | 5 | `onboard` | **L S** | Once per computer | Their first merged change | |
-| 6,N | `mockup`, which also makes clickable prototypes | P **L S** | A new feature or screen | The approved mockup | `spec` |
+| 6,N | `mockup` for one screen, `prototype` for several to click through | P **L S** | A new feature or screen | The approved mockup | `spec` |
 | 7,N | `spec` | P **L S** | The look is agreed | The approved spec | `build-spec`, `changes` |
 | 8,N | `build-spec` | P **L S** | The spec is approved | A finished feature | `open-pr` |
 | N | or `fix-bug`, which shows you the fix before coding it | P **L S** | Someone reported a problem | A finished fix | `open-pr` |
@@ -116,9 +116,9 @@ one door, the release, lets everyone move fast behind it.
 
 ---
 
-## `prototype` and `handoff`, a first version a team can take over
+## `initial-build` and `handoff`, a first version a team can take over
 
-**What they do.** `prototype` runs the method from a first call to a prototype, and brings in the standard features (sign-in, synthetic data, release notes, feedback, demo mode) when each is cheapest to add. It tracks them in `FOUNDATION.md`. `handoff` gives every unanswered feature an answer, puts in the [student build pack](../student-build/README.md), writes the handoff page, and has a newcomer try to start from a fresh copy.
+**What they do.** `initial-build` runs the method from a first call to a prototype, and brings in the standard features (sign-in, synthetic data, release notes, feedback, demo mode) when each is cheapest to add. It tracks them in `FOUNDATION.md`. `handoff` gives every unanswered feature an answer, puts in the [student build pack](../student-build/README.md), writes the handoff page, and has a newcomer try to start from a fresh copy.
 
 **Why the pattern matters.** Everyone means to add the feedback loop and never decides not to. A page where each feature is done, not yet with a task, or not needed with a reason makes leaving something out a decision.
 

@@ -118,7 +118,7 @@ now" in `HANDOFF.md`, beginning with the `spec` skill if it is more than a small
 The kit improves. To bring in the latest, on a branch:
 
 ```
-git clone --depth 1 https://github.com/ai-foundry-byu/agent-team-kit <a temporary folder>
+git clone --depth 1 https://github.com/ai-foundry-byu/builder-consultant-harness <a temporary folder>
 node <that folder>/student-build/install.mjs .
 ```
 

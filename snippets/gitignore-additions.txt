@@ -1,4 +1,4 @@
-# ===== agent-team-kit =====
+# ===== builder-consultant-harness =====
 #
 # If your .gitignore has a blanket `.claude/` line, REPLACE it with the three
 # lines below. They ignore .claude/ by default but re-include the shared hook

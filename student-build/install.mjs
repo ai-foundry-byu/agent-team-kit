@@ -128,7 +128,7 @@ if (args.includes("--only")) {
   unhook();
   // Links to what was just removed go to GitHub.
   for (const f of has(at("docs")) ? walk(at("docs")).filter((f) => f.endsWith(".md")) : []) {
-    const now = read(f), next = now.replace(/\]\(\.\.\/\.claude\/(skills\/[^)\s]+)\)/g, (all, s) => (has(at(".claude", s.split("#")[0])) || !has(path.join(KIT, s.split("#")[0])) ? all : `](https://github.com/ai-foundry-byu/agent-team-kit/blob/main/${s})`));
+    const now = read(f), next = now.replace(/\]\(\.\.\/\.claude\/(skills\/[^)\s]+)\)/g, (all, s) => (has(at(".claude", s.split("#")[0])) || !has(path.join(KIT, s.split("#")[0])) ? all : `](https://github.com/ai-foundry-byu/builder-consultant-harness/blob/main/${s})`));
     if (next !== now) fs.writeFileSync(f, next);
   }
 }

@@ -5,7 +5,7 @@ description: Send agents to use the app as specific people, each with a real job
 
 # user-test, agents that use the app as its users
 
-**Before this:** a version that runs. `prototype` runs this near its end.
+**Before this:** a version that runs. `initial-build` runs this near its end.
 **After this:** `handoff` the first time. Later, `fix-bug` for what it finds.
 
 A persona used to be a slide: a stock photo, a name, some facts and a goal. Here a persona is an agent

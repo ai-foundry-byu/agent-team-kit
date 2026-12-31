@@ -69,13 +69,13 @@ Agents are separate processes. Current Claude Code lets one session send another
 ## What's in here (repository map)
 
 ```
-agent-team-kit/
+builder-consultant-harness/
 ├── README.md                     # the workflow, who approves, every skill, where to start
 ├── install.sh                    # wire the kit into a project (idempotent, brownfield-safe)
 ├── bootstrap.sh                  # a collaborator's one-time local setup (run after cloning)
 ├── worktree-commands.sh          # shell launchers: cs / wt / cockpit / wtls (named, remote-control)
 │
-├── prototype/                    # pack 1: build a first version in a day or two, with the standard features in it
+├── initial-build/                    # pack 1: build a first version in a day or two, with the standard features in it
 │   ├── FOUNDATION.md             # copied into the project: each standard feature is done, not yet, or not needed
 │   └── check.mjs                 # what is due next, and what is still unanswered
 ├── student-build/                # pack 2: what a student team receives with the app
@@ -121,7 +121,7 @@ agent-team-kit/
 │   ├── changes/                  # what changed, as screen, app logic, schema, data and code diffs, on one page
 │   ├── regression-check/         # impact analysis + behavior tests on shared-code changes
 │   ├── fix-bug/                  # load an in-app bug report from the DB and fix it
-│   ├── prototype/                # build a first version, bringing in each standard feature when it is cheapest
+│   ├── initial-build/                # build a first version, bringing in each standard feature when it is cheapest
 │   ├── handoff/                  # get an app ready for a team, and prove a newcomer can start
 │   ├── learn-field/              # learn an unfamiliar field: ride one case, map seven areas, check it, name the hard part
 │   ├── receipts/                 # proof of what was read, watched, tested or decided, numbered and kept
@@ -133,6 +133,7 @@ agent-team-kit/
 │   ├── build-spec/               # work an approved spec's punch list; close each criterion by its verifier
 │   ├── listen/                   # two modes: follow a live call and work what comes up, or follow you walking your app solo
 │   ├── share-memory/             # promote a personal memory into the shared team memory, scrubbed
+│   ├── prototype/                # a clickable version across several screens, before building
 │   └── mockup/                   # high-fidelity throwaway mockups, edited from a frozen real surface
 │
 ├── snippets/                     # fragments you paste into a project
@@ -191,15 +192,15 @@ Two steps: **install once** (identical for both modes), then **pick your lane** 
 The kit runs *against* your repo, not nested inside it. From your project root (commit first, so you can review the diff):
 
 ```bash
-gh repo clone ai-foundry-byu/agent-team-kit /tmp/agent-team-kit
-/tmp/agent-team-kit/install.sh "$PWD"
-rm -rf /tmp/agent-team-kit
+gh repo clone ai-foundry-byu/builder-consultant-harness /tmp/builder-consultant-harness
+/tmp/builder-consultant-harness/install.sh "$PWD"
+rm -rf /tmp/builder-consultant-harness
 ```
 
 Idempotent and brownfield-safe: it copies the hooks, skills, and launchers in; appends the `.gitignore` + `CLAUDE.md` sections (guarded); sets `core.hooksPath`; and never touches your source. Then:
 
 - **Customize for your stack** if you're not on Supabase + pnpm: `SCHEMA_RE`/`PSQL_DDL_RE` in `bash-guard.mjs`, the pool/`RESERVED_PORT`/`START_HINT` in `dev-port.mjs`, the migrations path in `post-merge`, and `CHECK_CMD`/`TEST_CMD` in `.githooks/pre-push` (they default to `pnpm -s check` and `pnpm -s test`, so on an npm or yarn project every push is blocked until you change them). The file-size guard's `isGoverned` in `file-size-budget.mjs` only covers files under `src/`, and `arch-check.mjs` scans `src/` when given no files; in a layout without `src/` (a default Next.js app-router project keeps code in `app/`) the guard checks nothing until you change the root.
-- **Load the launchers** once: `echo 'source /path/to/agent-team-kit/worktree-commands.sh' >> ~/.zshrc`.
+- **Load the launchers** once: `echo 'source /path/to/builder-consultant-harness/worktree-commands.sh' >> ~/.zshrc`.
 - Install *mechanics* differ slightly by situation (solo brownfield / new pair / adding a second person), see [`docs/ADOPT.md`](./ADOPT.md). Tending agents while away (verbose, remote control, keep-awake) is the same in both modes, [`docs/TENDING-AGENTS.md`](./TENDING-AGENTS.md).
 
 ### 2. Run it: pick your lane

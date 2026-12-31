@@ -5,13 +5,13 @@ description: Hand an app over to a student team or another developer. Checks tha
 
 # handoff, so the team can start without you
 
-**Before this:** `prototype`, with `user-test` run on it. An app from somewhere else can start here.
+**Before this:** `initial-build`, with `user-test` run on it. An app from somewhere else can start here.
 **After this:** each student runs `onboard`.
 
 The test of a handoff: someone who has never seen this app opens it, understands it, and has a first change
 approved, without asking the person who built it.
 
-The kit's location is worked out as in the `prototype` skill. `/handoff check` does steps 1 and 5 only and
+The kit's location is worked out as in the `initial-build` skill. `/handoff check` does steps 1 and 5 only and
 changes nothing in the project.
 
 **Before you start:** the project needs a repository on GitHub, private unless the user says otherwise. If there
@@ -23,7 +23,7 @@ made for them at the end.
 
 ## 1. What is missing?
 
-Run `node <kit>/prototype/check.mjs . --handoff`. If there is no `FOUNDATION.md`, copy it in and fill it by
+Run `node <kit>/initial-build/check.mjs . --handoff`. If there is no `FOUNDATION.md`, copy it in and fill it by
 inspecting the app. **Test three or four of the "done" rows yourself** on the running app, starting with
 roles: sign in as the least powerful kind of user and try to open what they should not see, by address and
 not only by menu.
@@ -149,13 +149,13 @@ Then give the user:
    On a Mac, in Terminal:
 
    ```
-   bash -c "$(curl -fsSL https://raw.githubusercontent.com/ai-foundry-byu/agent-team-kit/main/start.sh)" -- <owner/repo>
+   bash -c "$(curl -fsSL https://raw.githubusercontent.com/ai-foundry-byu/builder-consultant-harness/main/start.sh)" -- <owner/repo>
    ```
 
    On Windows, in PowerShell:
 
    ```
-   & ([scriptblock]::Create((irm https://raw.githubusercontent.com/ai-foundry-byu/agent-team-kit/main/start.ps1))) <owner/repo>
+   & ([scriptblock]::Create((irm https://raw.githubusercontent.com/ai-foundry-byu/builder-consultant-harness/main/start.ps1))) <owner/repo>
    ```
 
    It installs what is missing, signs them in, downloads the project and opens it, and `/onboard` starts by itself. After that they type
