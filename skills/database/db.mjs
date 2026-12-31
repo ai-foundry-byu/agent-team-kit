@@ -104,11 +104,21 @@ async function up() {
   for (const v of Object.values(locals())) { const m = /^http:\/\/([^:/]+):(\d+)/i.exec(v); if (m) return reach(m[1], +m[2]); }
   return false;
 }
+/** Supabase calls itself "already running" when its containers are there but were stopped in Docker. "supabase stop" clears them and keeps the data. */
+function begin(c) {
+  if (sh(c.start).status === 0) return;
+  const again = /^(.*\bsupabase\s(?:.*\s)?)start\b(.*)$/.exec(c.start), dir = /\s--workdir[= ]\S+/.exec(again?.[2])?.[0] || "";
+  if (again && spawnSync("docker", ["info"], { stdio: "ignore" }).status === 0) {
+    console.log("It did not start. Clearing the stopped containers and trying once more. The data stays.");
+    if (sh(`${again[1]}stop${dir}`).status === 0 && sh(c.start).status === 0) return;
+  }
+  stop("The local database did not start. Is Docker open? Read the first error above.");
+}
 /** Started, settings written, and holding the same changes as this branch. */
 async function ready(c) {
   if (c.start && !(await up())) {
     console.log(`Starting the local database. The first time takes a few minutes.\n>   ${c.start}`);
-    if (sh(c.start).status !== 0) stop("The local database did not start. Is Docker open? Read the first error above.");
+    begin(c);
     fill(c);
   } else if (c.start && !Object.keys(locals()).length) fill(c);
   onlyLocal(c, "this would use whatever .env.local points at");
@@ -211,10 +221,10 @@ if (cmd === "init") {
   for (const k of ["start", "reset", "test"]) if (c[k]) {
     if (k === "start" && (await up())) continue;
     console.log(`\n>   ${c[k]}`);
+    if (k === "start") { begin(c); fill(c); continue; }
     const r = sh(c[k], { stdio: ["inherit", k === "test" ? "pipe" : "inherit", "inherit"] });
     if (r.stdout) process.stdout.write(r.stdout);
     if (r.status !== 0) stop(`"${c[k]}" failed. Read the first error above.`);
-    if (k === "start") fill(c);
     if (k === "reset") remember(c);
     // Supabase calls it a success when it ran nothing.
     if (k === "test" && /NOTESTS|Files=0\b/.test(r.stdout)) stop("no test ran. Either there are none yet (put one in supabase/tests/), or Docker cannot see this folder: keep the project inside your home folder.");

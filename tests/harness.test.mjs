@@ -165,6 +165,15 @@ test("the database check reads change files, and rebuild refuses a database that
     const over = new Promise((ok) => p.on("exit", ok)); p.kill(); await over; await new Promise((ok) => setTimeout(ok, 300));
     assert.throws(() => process.kill(pid, 0), /ESRCH/);
   }
+  // Containers stopped in Docker: Supabase says it is already running, so it is stopped and started again, keeping the data.
+  if (process.platform !== "win32") {
+    const bin = join(base, "npx bin"); mkdirSync(bin, { recursive: true });
+    writeFileSync(join(bin, "npx"), '#!/bin/sh\necho "$@" >> calls.txt\ncase "$2" in start) [ -f cleared ] || { echo "supabase start is already running."; exit 1; } ;; stop) touch cleared ;; esac\n'); writeFileSync(join(bin, "docker"), "#!/bin/sh\n"); for (const f of ["npx", "docker"]) chmodSync(join(bin, f), 0o755);
+    put("database.json", JSON.stringify({ ...quiet, start: "npx supabase start -x studio --workdir app" }));
+    const at = readFileSync(join(app, ".env.local"), "utf8"); put(".env.local", at.replace("127.0.0.1:54322", "127.0.0.1:9"));   // nothing answers on 9
+    r = run(process.execPath, [db, "run", "node", "show.cjs"], { env: { ...env, PATH: bin + delimiter + env.PATH } }); assert.equal(r.code, 0, r.out);
+    assert.deepEqual(readFileSync(join(app, "calls.txt"), "utf8").split("\n").slice(0, 3), ["supabase start -x studio --workdir app", "supabase stop --workdir app", "supabase start -x studio --workdir app"]); put("database.json", JSON.stringify(quiet)); put(".env.local", at);
+  }
   // Up to date says nothing. A new file is added. A changed old file means building again.
   assert.doesNotMatch(node(db, "run", "node", "show.cjs").out, /behind|again/);
   put("supabase/migrations/3_c.sql", "select 1;"); assert.match(node(db, "run", "node", "show.cjs").out, /behind this branch/);
