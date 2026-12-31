@@ -43,7 +43,7 @@ type in Claude Code that knows how that step is done here.
 Most of this harness is here to help, and you can use as much of it as you like. We ask every Foundry team to do these seven things, because
 clients trust us with their work and teammates build on yours.
 
-1. **Sign your Foundry letter first.** It covers confidentiality, so you can see the client's material from day one.
+1. **Sign your Foundry letter first.** Once it's signed, you can see the client's material and get to work.
 2. **Do client work in `foundry`.** It opens Claude Code on the Foundry's account, so your personal one stays separate.
 3. **Start with synthetic data.** Sometimes the work needs real data. Check with your professor, take only what you need, and keep it out of the
    repository, demos and screenshots.
