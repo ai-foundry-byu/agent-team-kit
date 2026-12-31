@@ -53,6 +53,10 @@ what is there. Start the branch from GitHub's `main`, not from a local one that 
 **Then find out what a merge does.** If the host publishes every push to `main`, say so at the top of `HANDOFF.md` and in "How a release goes live", and offer the
 user the other way: publish only on a release. Until that changes, the mentor merges.
 
+**And what a branch gets.** If the host builds a preview of every branch, list the names of the settings it gives a preview (on Vercel, `vercel env ls preview`;
+names only, never values). A preview runs whatever a student pushed. If it has a key to the live database, a student's code has it too, so **nobody is invited until
+the user takes the live keys out of previews** or gives previews a test database. A setting in the repository is not enough, because a branch can change it.
+
 On a branch:
 
 ```
