@@ -188,9 +188,16 @@ put("foundry.json", '{\n  "note": "Client work: opens only with the Foundry\'s C
 // Lessons: add the missing ones, with their index lines.
 const TM = ".claude/team-memory";
 const lessons = [...pack.memories.map((m) => path.join(KIT, "memory-pack", m)), ...fs.readdirSync(path.join(PACK, "memories")).map((m) => path.join(PACK, "memories", m))];
+// The full kit has more lessons than a student team gets, so drop the links to the ones left out.
+const known = new Set(lessons.map((f) => path.basename(f, ".md"))), L = "\\[\\[[\\w-]+\\]\\]";
+const onlyKnown = (s) => s.replace(new RegExp(`(\\s*\\(|\\s*\\bSee\\s+|,?\\s+(?:see|per)\\s+)(${L}(?:(?:,\\s*|\\s+and\\s+)${L})*)(\\)|\\.)?`, "g"), (all, lead, list, end = "") => {
+  const keep = [...list.matchAll(/\[\[([\w-]+)\]\]/g)].map((m) => m[1]).filter((n) => known.has(n));
+  if (keep.length) return keep.length === list.split("[[").length - 1 ? all : lead + keep.map((n) => `[[${n}]]`).join(", ") + end;
+  return end === "." && !/See/.test(lead) ? "." : "";
+});
 let index = has(at(TM, "MEMORY.md")) ? read(at(TM, "MEMORY.md")) : "# What this team has learned\n\n";
 for (const f of lessons) {
-  const name = path.basename(f), text = read(f);
+  const name = path.basename(f), text = onlyKnown(read(f));
   put(`${TM}/${name}`, text);
   if (has(at(TM, name)) && !index.includes(`(${name})`)) {
     const hook = (text.match(/^description:\s*"?(.*?)"?\s*$/m) || [, ""])[1];
@@ -241,6 +248,8 @@ function detectChecks() {
   }
   fs.writeFileSync(at("checks.json"), JSON.stringify(c, null, 2) + "\n");
   if (APP) startFromTop(c);
+  const left = inside("package.json") ? Object.entries(JSON.parse(read(at(inApp("package.json")))).scripts || {}).filter(([n, b]) => /^(check|verify|e2e|test)/.test(n) && !/--watch|no test specified/.test(b) && !c.run.concat(c.ci).some((y) => new RegExp(` run ${n}( |$)`).test(y))).map(([n]) => n) : [];
+  if (left.length) say("NOTE", `package.json also has ${left.join(", ")}. If the checks above do not already cover ${left.length > 1 ? "them, add them" : "it, add it"} to checks.json: a quick one to "run", a slow one to "ci"`);
   say(c.run.length ? "ok" : "NOTE", c.run.length ? `checks.json will run: ${[...c.run, ...c.ci].join(", ")}` : "found no tests to run: fill in checks.json");
 }
 
@@ -266,6 +275,7 @@ else {
 const add = (rel, lines) => { const now = has(at(rel)) ? read(at(rel)) : ""; const want = lines.filter((l) => !now.split(/\r?\n/).includes(l)); if (want.length) fs.writeFileSync(at(rel), (now ? now.trimEnd() + "\n" : "") + want.join("\n") + "\n"); };
 add(".gitattributes", [".githooks/* text eol=lf"]);
 add(".gitignore", [".env", ".env.*", "!.env.example", "!.env.sample", ".claude/settings.local.json", ".mockups/", ".specs/", ".bugs/", ".tours/", ".review/"]);
+if (git("check-ignore", "--no-index", ".env.example")) fs.appendFileSync(at(".gitignore"), "!.env.example\n"); // The last rule wins, so the exception goes after the rule.
 const probe = [".claude/settings.json", ".claude/skills/onboard/SKILL.md", `${TM}/MEMORY.md`, ".student-build.json", ".agents/skills/onboard/SKILL.md", ".codex/hooks.json"].filter((f) => git("check-ignore", "--no-index", f));
 if (probe.length) say("NOTE", `.gitignore hides ${probe.join(", ")} from the team. Change the rule that covers it (for example ".claude/" to ".claude/*" with "!.claude/skills/")`);
 

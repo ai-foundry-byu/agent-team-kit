@@ -79,7 +79,8 @@ compares it with the preview, number by number. Anything that differs goes to th
 ## 6. Finish
 
 Commit it with the bug's number and one plain sentence on what is better now. For a GitHub issue, put `Fixes #12` in the
-commit message, which closes the issue when it merges. For the app's inbox, see "Close it" in `inbox.md`.
+commit message, which closes the issue when it merges. Merging closes nothing in an app's own inbox unless the project says it does: check that the
+report really closed. For the app's inbox, see "Close it" in `inbox.md`.
 
 **The person who reported it hears "fixed" when it is live,** not when it is committed. Write the sentence now, and say it is
 waiting for the release.

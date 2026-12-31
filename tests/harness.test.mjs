@@ -51,6 +51,11 @@ test("the guard reads what a named command runs, and keeps going live for whoeve
   put("package.json", JSON.stringify({ name: "shop", scripts: { dev: "next dev", ship: "node ship.mjs", live: "npm run build && npx vercel deploy --prod", wipe: "supabase db push" } })); put("foundry.json", '{"mentorOnly":["ship"]}');
   for (const c of ["npm run ship", "npm run live", "npm run wipe", "npx vercel --prod", "vercel promote x", "gh release create v1.0.0", "gh workflow run publish"]) assert.equal(guard(c), 2, c);
   for (const c of ["npm run dev", "npx vercel", "vercel env ls", "npm test"]) assert.equal(guard(c), 0, c);
+  // The same command by another spelling, by its file, or by the setting that points it at live data.
+  put("foundry.json", '{"mentorOnly":["ship","LIVE=1"]}'); put("package.json", JSON.stringify({ name: "shop", scripts: { ship: "node scripts/ship.mjs", db: "tsx scripts/db.ts", dev: "next dev" } }));
+  for (const c of ["npm run -s ship", "npm --silent run ship", "npm --prefix web run ship", "node scripts/ship.mjs", "node ./scripts/ship.mjs --now", "LIVE=1 npm run db", "export LIVE=1", 'LIVE="1" npx tsx scripts/invite.ts']) assert.equal(guard(c), 2, c);
+  for (const c of ["npm run -s dev", "npm run db", "npx tsx scripts/db.ts", "cat scripts/ship.mjs", "git diff scripts/ship.mjs", "LIVE=10 npm run db", "npm --prefix web run dev"]) assert.equal(guard(c), 0, c);
+  put("package.json", JSON.stringify({ name: "shop", scripts: { live: "npm run build && npx vercel deploy --prod", ship: "node ship.mjs" } })); put("foundry.json", '{"mentorOnly":["ship"]}');
   put("HANDOFF.md", h.replace(/\*\*Trust switch:\*\*.*/, "**Trust switch:** on")); assert.equal(guard("npm run live"), 0); assert.equal(guard("npm run ship"), 2);
   put("package.json", was); put("foundry.json", f); put("HANDOFF.md", h);
 });
@@ -117,6 +122,20 @@ test("the secret that signs people in is never shared, and each computer makes i
   const m = node("scripts/keys.mjs", "make"); assert.equal(m.code, 0, m.out); const now = readFileSync(join(app, ".env.local"), "utf8");
   assert.match(now, /^SESSION_SECRET=[0-9a-f]{64}$/m); assert.match(now, /^NEXTAUTH_SECRET=[0-9a-f]{64}$/m); assert.doesNotMatch(now, /GOOGLE/); assert.doesNotMatch(m.out, /[0-9a-f]{64}/);
   assert.match(node("scripts/keys.mjs", "make").out, /Nothing to make up/); put(".env.example", old); put(".env.local", mine);
+});
+
+test("a database kept in separate settings, and codes that let someone in, are never shared", () => {
+  const mine = readFileSync(join(app, ".env.local"), "utf8"), file = join(home, "Downloads", "shop-keys.env"), share = (text) => { put(".env.local", text); const s = node("scripts/keys.mjs", "share"); const got = readFileSync(file, "utf8"); rmSync(file); return { ...s, got }; };
+  let s = share("DB_HOST=db.example.com\nDB_USER=u\nDB_PASSWORD=p\nSUPABASE_DB_PASSWORD=p\nSTAFF_CODE=c\nVAPID_PRIVATE=v\nVAPID_PUBLIC=w\nSMTP_PASSWORD=m\nMAPS_KEY=k\n");
+  assert.equal(s.got, "VAPID_PUBLIC=w\nMAPS_KEY=k\n", s.out);
+  s = share("DB_HOST=localhost\nDB_USER=u\nDB_PASSWORD=p\n"); assert.equal(s.got, "DB_HOST=localhost\nDB_USER=u\nDB_PASSWORD=p\n", s.out); put(".env.local", mine);
+});
+
+test("the pack keeps .env.example in git, and its lessons link only to lessons that are there", () => {
+  const p = join(base, "other app"); mkdirSync(p); const at = { cwd: p }; run("git", ["init", "-q", "-b", "main"], at); writeFileSync(join(p, ".gitignore"), ".env*\n!.env.example\n"); writeFileSync(join(p, "package.json"), '{"name":"o","scripts":{"typecheck":"tsc","check":"node all.mjs"}}');
+  const r = run(process.execPath, [join(kit, "student-build", "install.mjs"), p]); assert.equal(r.code, 0, r.out); assert.match(r.out, /also has check/);
+  assert.equal(run("git", ["check-ignore", "--no-index", ".env.example"], at).code, 1); assert.equal(run("git", ["check-ignore", "--no-index", ".env.production"], at).code, 0);
+  const dir = join(p, ".claude", "team-memory"), all = readdirSync(dir); for (const f of all) for (const [, n] of readFileSync(join(dir, f), "utf8").matchAll(/\[\[([\w-]+)\]\]/g)) assert.ok(all.includes(n + ".md"), `${f} links to ${n}`);
 });
 
 test("the database check reads change files, and rebuild refuses a database that is not local", () => {

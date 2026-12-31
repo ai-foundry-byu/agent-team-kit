@@ -62,7 +62,7 @@ if (example) {
 // A setting the code reads that nobody listed breaks the app for the next person.
 const listed = example ? [...names(example), ...[...readFileSync(example, "utf8").matchAll(/^#\s*([A-Z][A-Z0-9_]*)=.*#\s*optional\b/gim)].map((m) => m[1])] : [];
 const used = new Set([...out("git", "grep", "-hoE", "(process\\.env\\.|import\\.meta\\.env\\.)[A-Z][A-Z0-9_]+", "--", "*.js", "*.jsx", "*.ts", "*.tsx", "*.mjs", "*.mts", "*.cjs", "*.vue", "*.svelte", ":!scripts", ":!checks", ":!tests", ":!test", ":!*/scripts/*", ":!.claude", ":!.agents").matchAll(/env\.([A-Z][A-Z0-9_]+)/g)].map((m) => m[1]));
-const unlisted = [...used].filter((n) => !listed.includes(n) && !/^(NODE_ENV|CI|PORT|HOME|PATH|TMPDIR|DEBUG|DEV|PROD|MODE|SSR|BASE_URL|VERCEL\w*|NEXT_RUNTIME|GITHUB_\w+)$/.test(n));
+const unlisted = [...used].filter((n) => !listed.includes(n) && !/^(NODE_ENV|CI|PORT|HOME|PATH|TMPDIR|DEBUG|DEV|PROD|MODE|SSR|BASE_URL|VERCEL\w*|AWS_LAMBDA\w*|NEXT_RUNTIME|GITHUB_\w+)$/.test(n));
 if (unlisted.length) note(`the code reads ${unlisted.slice(0, 8).join(", ")}${unlisted.length > 8 ? ` and ${unlisted.length - 8} more` : ""}, but .env.example does not list ${unlisted.length > 1 ? "them" : "it"}. Add the name, with no value. If the app runs without it, write it as "# NAME=  # optional".`);
 for (const f of [".env", ".env.local"].filter((f) => existsSync(f))) {
   for (const m of readFileSync(f, "utf8").matchAll(/^\s*(?:export\s+)?([A-Z][A-Z0-9_]*)\s*=\s*["']?[a-z][\w+.-]*:\/\/(?:[^@/\s]*@)?(\[[^\]]+\]|[^:/?\s"']+)/gim))
@@ -99,7 +99,8 @@ if (hasDb && /supabase|docker/.test(readFileSync("database.json", "utf8"))) {
 if (all.playwright || all["@playwright/test"]) {
   const where = (existsSync("node_modules") || existsSync(top + "node_modules")) && out("node", "-e", "for(const n of ['playwright','@playwright/test'])try{console.log(require(require.resolve(n,{paths:['./','./" + top + "']})).chromium.executablePath());break}catch{}");
   if (where) existsSync(where) ? ok("Playwright has its browser") : note("Playwright has no browser yet. /user-test, /tour and /receipts need it: npx playwright install chromium");
-} else if (!Object.keys(all).length) note("Playwright is not in this project, which has no packages. /user-test, /tour and /receipts need it: install it in a temporary folder outside the project when one of them asks.");
+} else if (all["playwright-core"]) note("This project has playwright-core, which uses the Chrome already on this computer. /user-test, /tour and /receipts work with it if Chrome is installed.");
+else if (!Object.keys(all).length) note("Playwright is not in this project, which has no packages. /user-test, /tour and /receipts need it: install it in a temporary folder outside the project when one of them asks.");
 else note("Playwright is not in this project. /user-test, /tour and /receipts need it: npm i -D playwright, then npx playwright install chromium");
 out("ffmpeg", "-version") ? ok("ffmpeg, for tour videos") : note(`ffmpeg is missing. The /tour video needs it: ${mac ? "brew install ffmpeg" : win ? "winget install Gyan.FFmpeg" : "sudo apt install ffmpeg"}`);
 if (win && spawnSync("bash", ["--version"], { stdio: "ignore" }).status !== 0) note("Git Bash was not found. It comes with Git for Windows (https://git-scm.com/downloads/win), and some skills write their commands for it. /listen needs it to follow a call.");

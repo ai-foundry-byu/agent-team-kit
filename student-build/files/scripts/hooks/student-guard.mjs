@@ -71,8 +71,16 @@ const farHost = (s) => [...s.matchAll(/\b(?:postgres(?:ql)?|mysql|mongodb(?:\+sr
 // "npm run ship" is only a name. Read what it runs too, and the project's own list of commands only the mentor types.
 const json = (f) => { try { return JSON.parse(readFileSync(join(git("rev-parse", "--show-toplevel") || ".", f), "utf8")); } catch { return {}; } };
 if (!mentor) for (let i = 0; i < parts.length && i < 50; i++) {
-  const name = /\b(?:npm|pnpm|yarn|bun)\s+(?:run\s+)?([\w:.-]+)/.exec(parts[i])?.[1], body = name && json("package.json").scripts?.[name];
-  if (name && json("foundry.json").mentorOnly?.includes(name)) stop(`"${name}" is for the mentor. foundry.json lists it.`);
+  const flags = "(?:(?:--?(?:prefix|dir|cwd|C|w|workspace|filter)[ =]\\S+|--?[\\w-]+(?:=\\S+)?)\\s+)*";
+  const name = new RegExp(`\\b(?:npm|pnpm|yarn|bun)\\s+${flags}(?:run(?:-script)?\\s+)?${flags}([\\w:.-]+)`).exec(parts[i])?.[1], scripts = json("package.json").scripts || {}, body = name && scripts[name], only = json("foundry.json").mentorOnly || [];
+  if (name && only.includes(name)) stop(`"${name}" is for the mentor. foundry.json lists it.`);
+  const put = only.find((o) => o.includes("=") && new RegExp(`(^|\\s)(export\\s+|set\\s+|\\$env:)?${o.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(\\s|$)`).test(parts[i]));
+  if (put) stop(`${put} is for the mentor. foundry.json lists it.`);
+  // The file a mentor's command runs, typed directly. A file that an everyday command runs too is not held back.
+  const files = (s = "") => s.match(/[\w./-]+\.(?:[mc]?[jt]s|sh|py)\b/g)?.map((f) => f.replace(/^\.\//, "")) || [];
+  const free = Object.entries(scripts).filter(([n]) => !only.includes(n)).flatMap(([, b]) => files(b)), mine = only.flatMap((o) => files(scripts[o])).filter((f) => !free.includes(f));
+  const typed = !/^(cat|less|head|tail|sed|grep|rg|git|code|wc|ls|diff|prettier|eslint)\b/.test(parts[i]) && files(parts[i]).find((f) => mine.some((m) => f === m || f.endsWith("/" + m)));
+  if (typed) stop(`${typed} is what one of the mentor's commands runs. foundry.json lists them.`);
   if (body) parts.push(...body.split(/&&|\|\||;/).map((s) => s.trim()).filter((s) => !parts.includes(s)));
 }
 // Docker can hold the same port as an app, so killing whatever is on a port can stop every database on the computer.

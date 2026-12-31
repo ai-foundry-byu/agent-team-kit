@@ -44,14 +44,19 @@ if (cmd === "make") {
   // The names are ordinary, so look at where an address points and at how a key starts.
   const far = (v) => { const h = /^["']?[a-z][\w+.-]*:\/\/(?:[^@/\s]*@)?(\[[^\]]+\]|[^:/?\s"']+)/i.exec(v)?.[1]; return !!h && !/^(localhost|127(\.\d+){3}|\[::1\]|0\.0\.0\.0|host\.docker\.internal)$/i.test(h); };
   const hosted = [...all].some(([k, v]) => /SUPABASE.*URL/.test(k) && far(v));
-  const isLive = (k, v) => /^(VERCEL_TOKEN|SUPABASE_ACCESS_TOKEN)$/.test(k) || /^["']?(sk|rk)_live_/.test(v) || signs(k) || /(^|_)ADMIN_(API_)?(KEY|TOKEN|SECRET|PASSWORD)$/.test(k) || (/DATABASE|POSTGRES|MYSQL|MONGO|(^|_)DB_/.test(k) && far(v)) || (hosted && /SERVICE_ROLE|SUPABASE_SECRET|DB_PASSWORD|SUPABASE_ACCESS_TOKEN/.test(k));
+  // Some projects keep the address, the user and the password of the database in separate settings.
+  const DB = /^(LIVE_|PROD_)?(DB|PG|DATABASE|POSTGRES|MYSQL|SUPABASE_DB)_?(HOST\w*|USER\w*|PASS\w*|NAME|PORT)$/, near = (v) => /^["']?(localhost|127(\.\d+){3}|::1|0\.0\.0\.0|host\.docker\.internal)["']?$/i.test(v);
+  const hosts = [...all].filter(([k, v]) => v && DB.test(k) && /HOST/.test(k)).map(([, v]) => v), local = hosts.length > 0 && hosts.every(near);
+  // Any other password, a code that lets someone in, or the private half of a pair: held back too, since nobody can tell from the name what it opens.
+  const opens = (k) => (/PASS(WORD|WD|PHRASE)?$/.test(k) && !DB.test(k)) || /(STAFF|ADMIN|INVITE|ACCESS|SIGNUP)_(CODE|PIN)$/.test(k) || /_PRIVATE(_KEY)?$/.test(k);
+  const isLive = (k, v) => (DB.test(k) && !local) || opens(k) || /^(VERCEL_TOKEN|SUPABASE_ACCESS_TOKEN)$/.test(k) || /^["']?(sk|rk)_live_/.test(v) || signs(k) || /(^|_)ADMIN_(API_)?(KEY|TOKEN|SECRET|PASSWORD)$/.test(k) || (/DATABASE|POSTGRES|MYSQL|MONGO|(^|_)DB_/.test(k) && far(v)) || (hosted && /SERVICE_ROLE|SUPABASE_SECRET|DB_PASSWORD|SUPABASE_ACCESS_TOKEN/.test(k));
   // Each computer writes its own LOCAL_ database settings, when the app has a database.json.
   const full = [...all].filter(([k, v]) => v && !(k.startsWith("LOCAL_") && existsSync("database.json"))), send = full.filter(([k, v]) => has("--live") || !isLive(k, v)), held = full.filter(([k, v]) => !has("--live") && isLive(k, v)).map(([k]) => k);
   const down = join(homedir(), "Downloads"), file = join(existsSync(down) ? down : homedir(), name + ".env");
   writeFileSync(file, send.map(([k, v]) => `${k}=${v}`).join("\n") + "\n", { mode: 0o600 });
   chmodSync(file, 0o600);
   console.log(`Wrote ${send.length} keys to ${file}\n  ${send.map(([k]) => k).join(", ")}`);
-  if (held.length) console.log(`Left out, because they reach live data, a release, real money, an admin account or everyone's sign-in: ${held.join(", ")}. Add --live to include them.`);
+  if (held.length) console.log(`Left out, because they may reach live data, a release, real money, an admin account or everyone's sign-in: ${held.join(", ")}. Add --live to include them.`);
   if (held.some((k) => signs(k) && !/HASH$/.test(k))) console.log("Each person makes up their own sign-in secrets: node scripts/keys.mjs make");
   console.log("Mac to Mac: AirDrop it. Otherwise: a USB stick. Then delete it. They run: node scripts/keys.mjs take");
 } else if (cmd === "take") {
