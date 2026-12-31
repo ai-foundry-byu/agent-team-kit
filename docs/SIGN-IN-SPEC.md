@@ -24,8 +24,66 @@ A Google button with nothing behind it to save is a step people have to take for
 | 2 | **Email and password** | Daily use, shared computers, password managers, test accounts for agents | Forgotten passwords |
 | 3 | **Email me a sign-in link** | People who forgot the password, or never made one | Depends on email arriving |
 
-**One screen.** The Google button on top. Under it one email box and one password box, with **Sign in**. Under that,
-**Email me a sign-in link**, which uses the same email box. Do not make three tabs or three forms.
+**One screen.** One button has the strongest color, and there is one email box for both email ways in.
+
+```
+┌────────────────────────────────────────┐
+│                 [logo]                 │
+│           Sign in to App Name          │
+│                                        │
+│  ┌──────────────────────────────────┐  │
+│  │  G   Continue with Google        │  │  1. outlined, full width
+│  └──────────────────────────────────┘  │     "Last used" beside the one they used here
+│                                        │
+│  ───────────────  or  ───────────────  │
+│                                        │
+│  Email                                 │
+│  ┌──────────────────────────────────┐  │  one box, used by 2 and 3
+│  │ you@example.com                  │  │
+│  └──────────────────────────────────┘  │
+│  Password             Forgot password? │
+│  ┌──────────────────────────────────┐  │
+│  │ ••••••••••                 Show  │  │
+│  └──────────────────────────────────┘  │
+│  ┌──────────────────────────────────┐  │
+│  │             Sign in              │  │  2. filled: the Enter key does this
+│  └──────────────────────────────────┘  │
+│        Email me a sign-in link         │  3. a text button, no password needed
+│                                        │
+│       New here? Create an account      │  left out when the app is by invitation
+└────────────────────────────────────────┘
+```
+
+After **Email me a sign-in link**, the form is replaced in the same place:
+
+```
+┌────────────────────────────────────────┐
+│            Check your email            │
+│                                        │
+│   If you@example.com has an account,   │
+│   a sign-in link is on its way.        │
+│   It works once, for one hour.         │
+│                                        │
+│   Send it again (in 0:45)              │
+│   Use a different email                │
+└────────────────────────────────────────┘
+```
+
+**How they work together:**
+
+| When | What happens |
+|---|---|
+| The page opens | The cursor is in the email box on a computer. On a phone it is not, so the keyboard does not cover the Google button |
+| They signed in on this browser before | "Last used" appears beside that way in. The order never changes |
+| They press the link button with no email typed | The cursor goes to the email box: "Enter your email first" |
+| The password is wrong | The email stays. "That email and password don't match. Try again, or email yourself a sign-in link." It shows for every failure, so it never reveals who has an account or how they signed up |
+| Any button is pressed | That button shows it is working at the same width, and the others are off until it finishes |
+| They close Google's page, or it fails | They come back to this screen: "Google sign-in didn't finish. Try again, or use your email" |
+| The link is old or used | A page says so, with the email box and **Send a new link** |
+| It works | They go to the page they were trying to open, or home |
+
+Create an account uses the same layout and order, so nobody learns a second screen. A person who came by Google or a link can add a
+password later in their account settings. Match the time in the message to the setting in Supabase.
 
 **One account.** All three lead to the same person. Supabase joins a Google sign-in to an existing account when the email is the same
 and has been confirmed. Test it: use all three with one email address, and count one row in the users table.
