@@ -13,6 +13,9 @@ while read -r _local local_sha remote _remote_sha; do
     refs/heads/main | refs/heads/master)
       if [ "$role" != "mentor" ]; then
         echo "Stopped: main only changes through a pull request. Push your branch and use the open-pr skill." >&2
+        echo "If you committed on main, this moves the work to a branch and puts main back:" >&2
+        echo "  git switch -c <short-name>" >&2
+        echo "  git branch -f main origin/main" >&2
         exit 1
       fi ;;
     refs/tags/v[0-9]*)

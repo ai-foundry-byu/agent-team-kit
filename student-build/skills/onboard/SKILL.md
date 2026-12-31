@@ -40,7 +40,8 @@ Then, in order:
    `node scripts/keys.mjs share` and AirDrop you the file, or hand it over on a USB stick. Put it in Downloads." Run
    `node scripts/keys.mjs take --wait`, which picks it up when it arrives. Never by chat, Slack, email or GitHub. While waiting, go on to
    "Teach them what they inherited". If nobody can send them today, go on with whatever runs without them, and say what does not.
-3. **Install the packages,** with the command in `checks.json`.
+3. **Install the packages,** with the command in `checks.json`. If npm lists vulnerabilities, leave them: `npm audit fix` changes the versions for everyone, and that is
+   the mentor's call.
 4. **Start the app** with `npm run dev` in the background, unless `HANDOFF.md` gives another command. If it has a database, that starts the local one, fills it and writes its settings.
    The first time takes a few minutes. Say so.
 5. **See it work.** Open it with `node scripts/foundry.mjs chrome <address>`, sign in as the demo person in `HANDOFF.md` if it has a sign-in, and finish the main job once.
@@ -83,7 +84,7 @@ be refused with a message about pull requests, before git runs it. If it is not,
 
 ## 5. Teach them what they inherited
 
-Read `HANDOFF.md`, `FOUNDATION.md`, `field/FIELD.md` and the main folders. Then tell them, in about ten
+Read `HANDOFF.md`, `FOUNDATION.md`, `field/FIELD.md` if there is one, and the main folders. Then tell them, in about ten
 plain lines: who uses this app, what those people need to finish, what is real and what is simulated, the
 hard part, and what is theirs now.
 

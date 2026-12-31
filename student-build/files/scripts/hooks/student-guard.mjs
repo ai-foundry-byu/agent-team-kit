@@ -78,9 +78,10 @@ if (!mentor) for (let i = 0; i < parts.length && i < 50; i++) {
   if (put) stop(`${put} is for the mentor. foundry.json lists it.`);
   // The file a mentor's command runs, typed directly. A file that an everyday command runs too is not held back.
   const files = (s = "") => s.match(/[\w./-]+\.(?:[mc]?[jt]s|sh|py)\b/g)?.map((f) => f.replace(/^\.\//, "")) || [];
-  const free = Object.entries(scripts).filter(([n]) => !only.includes(n)).flatMap(([, b]) => files(b)), mine = only.flatMap((o) => files(scripts[o])).filter((f) => !free.includes(f));
+  const free = Object.entries(scripts).filter(([n]) => !only.includes(n)).flatMap(([, b]) => files(b)), everyday = Object.entries(scripts).some(([n, b]) => !only.includes(n) && b.split(/&&|\|\||;/).some((s) => s.trim() === parts[i].trim())),
+    mine = [...only.flatMap((o) => files(scripts[o])).filter((f) => !free.includes(f)), ...(everyday ? [] : only.filter((o) => !scripts[o] && !o.includes("=")).flatMap(files))];
   const typed = !/^(cat|less|head|tail|sed|grep|rg|git|code|wc|ls|diff|prettier|eslint)\b/.test(parts[i]) && files(parts[i]).find((f) => mine.some((m) => f === m || f.endsWith("/" + m)));
-  if (typed) stop(`${typed} is what one of the mentor's commands runs. foundry.json lists them.`);
+  if (typed) stop(`${typed} is for the mentor. foundry.json lists it, or the command that runs it.`);
   if (body) parts.push(...body.split(/&&|\|\||;/).map((s) => s.trim()).filter((s) => !parts.includes(s)));
 }
 // Docker can hold the same port as an app, so killing whatever is on a port can stop every database on the computer.
@@ -127,7 +128,7 @@ for (const c of parts) {
       const refs = words.filter((w) => !w.startsWith("-")).slice(1);
       const targets = refs.length ? refs.map((r) => (r.includes(":") ? r.split(":").pop() : r)) : [git("branch", "--show-current")];
       if (targets.some((t) => isMain(t === "HEAD" ? git("branch", "--show-current") : t)))
-        stop("main only changes through a pull request. Make a branch (git switch -c <short-name>), push that, and use the open-pr skill.");
+        stop("main only changes through a pull request. Make a branch (git switch -c <short-name>), push that, and use the open-pr skill. If you had committed on main, put it back after making the branch: git branch -f main origin/main");
       if (words.includes("--tags") || words.includes("--follow-tags")) stop("Push one version tag by name: git push origin v1.2.3.");
       // A version tag can release the app, so it must point at work that was approved and merged.
       for (const r of refs.filter((x) => /^(refs\/tags\/)?v\d/.test(x.split(":").pop()))) {

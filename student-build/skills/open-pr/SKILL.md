@@ -86,7 +86,7 @@ Reviews page, under **GitHub accounts**. Give the student one line to send them.
 1. Commit the "What changed" page. Push the branch and open the pull request. Its description is the page. Pictures need full
    addresses there, using the commit so they last:
    `https://github.com/<owner>/<repo>/blob/<commit>/changes/<name>/<picture>?raw=true`. Link the page too.
-2. Ask the one reviewer from the table: `gh pr edit <number> --add-reviewer <username>`. The usernames are under "The team" in `HANDOFF.md`; if theirs is missing, ask the student and add it. For row 2 with the trust switch off, GitHub already asked the mentor, from
+2. Ask the one reviewer from the table: `gh pr edit <number> --add-reviewer <username>`. The usernames are under "The team" in `HANDOFF.md`; if theirs is missing, ask the student, use it, and tell the mentor to add it. Do not edit `HANDOFF.md` on this branch. For row 2 with the trust switch off, GitHub already asked the mentor, from
    `CODEOWNERS`, so do not ask the teammate too. Give the student the link and one line they can send.
 3. **Then show them the "What changed" page,** with two or three lines on what matters most. If something in it is not what
    they meant, change it and push again.

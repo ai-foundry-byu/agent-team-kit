@@ -55,6 +55,10 @@ test("the guard reads what a named command runs, and keeps going live for whoeve
   put("foundry.json", '{"mentorOnly":["ship","LIVE=1"]}'); put("package.json", JSON.stringify({ name: "shop", scripts: { ship: "node scripts/ship.mjs", db: "tsx scripts/db.ts", dev: "next dev" } }));
   for (const c of ["npm run -s ship", "npm --silent run ship", "npm --prefix web run ship", "node scripts/ship.mjs", "node ./scripts/ship.mjs --now", "LIVE=1 npm run db", "export LIVE=1", 'LIVE="1" npx tsx scripts/invite.ts']) assert.equal(guard(c), 2, c);
   for (const c of ["npm run -s dev", "npm run db", "npx tsx scripts/db.ts", "cat scripts/ship.mjs", "git diff scripts/ship.mjs", "LIVE=10 npm run db", "npm --prefix web run dev"]) assert.equal(guard(c), 0, c);
+  // A script with no short name is listed by its file. The everyday command that only checks with it still runs.
+  put("foundry.json", '{"mentorOnly":["tools/copy.py"]}'); put("package.json", JSON.stringify({ name: "shop", scripts: { test: "python3 tools/copy.py --check" } }));
+  for (const c of ["python3 tools/copy.py", "./tools/copy.py", "cd x && python3 tools/copy.py --all"]) assert.equal(guard(c), 2, c);
+  for (const c of ["npm test", "python3 tools/copy.py --check", "cat tools/copy.py", "python3 tools/other.py"]) assert.equal(guard(c), 0, c);
   put("package.json", JSON.stringify({ name: "shop", scripts: { live: "npm run build && npx vercel deploy --prod", ship: "node ship.mjs" } })); put("foundry.json", '{"mentorOnly":["ship"]}');
   put("HANDOFF.md", h.replace(/\*\*Trust switch:\*\*.*/, "**Trust switch:** on")); assert.equal(guard("npm run live"), 0); assert.equal(guard("npm run ship"), 2);
   put("package.json", was); put("foundry.json", f); put("HANDOFF.md", h);
@@ -80,7 +84,7 @@ test("the pre-push check stops a push to main", () => {
   const far = join(base, "far.git"); run("git", ["init", "-q", "--bare", far]);
   git("remote", "set-url", "origin", far); git("config", "core.hooksPath", ".githooks");
   const r = run("git", ["push", "origin", "main"]);
-  assert.notEqual(r.code, 0); assert.match(r.out, /Stopped: main only changes/);
+  assert.notEqual(r.code, 0); assert.match(r.out, /Stopped: main only changes/); assert.match(r.out, /git branch -f main origin\/main/);
   // A version tag from a plain terminal, which the agent's guard never sees.
   const page = readFileSync(join(app, "HANDOFF.md"), "utf8"); put("HANDOFF.md", page.replace(/\*\*Trust switch:\*\*.*/, "**Trust switch:** off")); git("tag", "v0.0.1");
   const t = run("git", ["push", "origin", "v0.0.1"]); assert.notEqual(t.code, 0); assert.match(t.out, /the mentor does that/); git("tag", "-d", "v0.0.1"); put("HANDOFF.md", page);
@@ -138,7 +142,7 @@ test("the pack keeps .env.example in git, and its lessons link only to lessons t
   const dir = join(p, ".claude", "team-memory"), all = readdirSync(dir); for (const f of all) for (const [, n] of readFileSync(join(dir, f), "utf8").matchAll(/\[\[([\w-]+)\]\]/g)) assert.ok(all.includes(n + ".md"), `${f} links to ${n}`);
 });
 
-test("the database check reads change files, and rebuild refuses a database that is not local", () => {
+test("the database check reads change files, and rebuild refuses a database that is not local", async () => {
   const db = ".claude/skills/database/db.mjs";
   put("supabase/migrations/1_a.sql", "create table orders (id int);\r\nalter table orders enable row level security;\r\n");
   assert.equal(node(db, "init").code, 0);
@@ -154,6 +158,13 @@ test("the database check reads change files, and rebuild refuses a database that
   put("show.cjs", "console.log('uses ' + process.env.DATABASE_URL + ' ' + (process.env.PARSER || ''))");
   r = node(db, "run", "node", "show.cjs"); assert.equal(r.code, 0, r.out); assert.match(r.out, /uses postgresql:\/\/a:b@127\.0\.0\.1:54322\/postgres \r?\n$/);
   assert.equal(node(db, "where").code, 0);
+  // Stopping "run" stops the app it started, so nothing is left holding the port.
+  if (process.platform !== "win32") {
+    put("stay.cjs", "console.log('app ' + process.pid); setInterval(() => {}, 1000)");
+    const p = spawn(process.execPath, [db, "run", "node", "stay.cjs"], { cwd: app, env }), pid = await new Promise((ok) => { let s = ""; p.stdout.on("data", (d) => { s += d; const m = /app (\d+)\n/.exec(s); if (m) ok(+m[1]); }); });
+    const over = new Promise((ok) => p.on("exit", ok)); p.kill(); await over; await new Promise((ok) => setTimeout(ok, 300));
+    assert.throws(() => process.kill(pid, 0), /ESRCH/);
+  }
   // Up to date says nothing. A new file is added. A changed old file means building again.
   assert.doesNotMatch(node(db, "run", "node", "show.cjs").out, /behind|again/);
   put("supabase/migrations/3_c.sql", "select 1;"); assert.match(node(db, "run", "node", "show.cjs").out, /behind this branch/);

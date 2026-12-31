@@ -79,7 +79,11 @@ Then:
 - **A long test suite.** What runs before a push should take about a minute: put the rest under `ci`. GitHub stops after 20 minutes, so split a longer one
   in `.github/workflows/checks.yml` and keep a last job named `checks` that needs all the parts.
 - **What only the user types:** list the names of `package.json` commands that go live or touch live data under `"mentorOnly"` in `foundry.json`, such as
-  `["ship", "db:push"]`. Add a setting that points a command at live data the same way, such as `"LIVE=1"`. The guard stops the team's agents from running them.
+  `["ship", "db:push"]`. Add a setting that points a command at live data the same way, such as `"LIVE=1"`,
+  and a script with no short name by its file, such as `"tools/refresh.sh"`. The guard stops the team's agents from running them.
+- **The README's first lines** tell a newcomer where to start: type `/onboard`, or read `HANDOFF.md`. Mark any command there that only the user runs.
+- **Known security problems.** Run the package manager's audit, such as `npm audit --omit=dev`. Update what is critical or high in what the app runs on, in its own
+  commit, and run every check after. If the app is already live, say so: the live one has the same problem until the next release.
 - **What the team may read.** Look in `field/`, `docs/` and the history for quotes from calls, names of the client's people, candid remarks, prices and private links.
   Students get all of it, history included. Show the user the list, by file and line, before anyone is invited.
 - **What the computer needs** beyond Node: list each one under `"needs"` in `checks.json`, and the doctor checks it on every student's computer:

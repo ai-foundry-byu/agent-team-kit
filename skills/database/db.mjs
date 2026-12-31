@@ -18,7 +18,7 @@ import { createHash } from "node:crypto";
 import { connect } from "node:net";
 import { homedir } from "node:os";
 import { fileURLToPath } from "node:url";
-import { execFileSync, spawnSync } from "node:child_process";
+import { execFileSync, spawn, spawnSync } from "node:child_process";
 import { basename, join, relative } from "node:path";
 
 const git = (...a) => { try { return execFileSync("git", ["-c", "core.quotepath=off", ...a], { encoding: "utf8", maxBuffer: 1 << 28, stdio: ["ignore", "pipe", "ignore"] }).trim(); } catch { return ""; } };
@@ -199,7 +199,11 @@ if (cmd === "init") {
 } else if (cmd === "run") {
   if (!rest.length) stop("Name the command: db.mjs run next dev");
   await ready(config());
-  process.exit(sh(rest.map((a) => (/[\s"]/.test(a) ? `"${a.replace(/"/g, '\\"')}"` : a)).join(" ")).status ?? 1);
+  // Stopping this stops the app too. Otherwise the app keeps its port after "npm run dev" is gone.
+  const win = process.platform === "win32", app = spawn(rest.map((a) => (/[\s"]/.test(a) ? `"${a.replace(/"/g, '\\"')}"` : a)).join(" "), { shell: true, stdio: "inherit", env: env() });
+  for (const s of ["SIGTERM", "SIGHUP", "SIGINT"]) process.on(s, () => (win ? spawnSync("taskkill", ["/pid", String(app.pid), "/t", "/f"]) : s !== "SIGINT" && app.kill(s)));
+  app.on("error", () => process.exit(1));
+  app.on("exit", (code) => process.exit(code ?? 1));
 } else if (cmd === "rebuild") {
   const c = config();
   onlyLocal(c, "this wipes a database");
