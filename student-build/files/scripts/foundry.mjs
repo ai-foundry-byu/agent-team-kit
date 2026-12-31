@@ -22,7 +22,7 @@ import { homedir } from "node:os";
 import { basename, delimiter, join, relative, resolve, sep, isAbsolute } from "node:path";
 import { fileURLToPath } from "node:url";
 
-const VERSION = 2; // Raise this with every change. The newest copy a computer has seen is the one it keeps.
+const VERSION = 3; // Raise this with every change. The newest copy a computer has seen is the one it keeps.
 const win = process.platform === "win32", mac = process.platform === "darwin", home = homedir();
 const HUB = join(home, "foundry"), CONFIG = join(home, ".claude-foundry"), BIN = join(home, ".local", "bin"), SELF = join(CONFIG, "foundry.mjs");
 const NODE = join(home, ".local", "share", "foundry-node", "bin"), TODO = join(CONFIG, "start.json"), OPENER = join(CONFIG, "open-in-foundry-chrome");
@@ -42,7 +42,8 @@ for (const k of ["ANTHROPIC_API_KEY", "ANTHROPIC_AUTH_TOKEN", "CLAUDE_CODE_OAUTH
 /** Find a program. Windows needs its full name, and a .cmd file needs a shell. */
 const find = (name) => {
   const names = win ? [name + ".exe", name + ".cmd"] : [name];
-  for (const n of names) for (const d of env[PATH].split(delimiter)) if (d && existsSync(join(d, n))) return join(d, n);
+  // Folder by folder, the way Windows itself looks, so the first one on the PATH is the one that runs.
+  for (const d of env[PATH].split(delimiter)) for (const n of names) if (d && existsSync(join(d, n))) return join(d, n);
 };
 const run = (name, args, opt = {}) => {
   const at = find(name);

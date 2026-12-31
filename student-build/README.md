@@ -93,6 +93,9 @@ On the mentor's own computer, `git config student-build.role mentor` lets them p
 invited to their project and not to the organization, so each sees only their own. `project.mjs` sets one up, and
 `node student-build/project.mjs access` lists who can open each one. When a client owns the code, transfer the repository to them at the end.
 
+**A client with its own GitHub organization keeps the repository there from the start.** The pack works the same way: `foundry add <owner>/<repo>`.
+The client decides who gets in and what the rules are, so ask them to invite each student to the one repository and to protect `main`.
+
 **Turn on branch protection,** or the last row of the table is not true. GitHub does not enforce it on private
 repositories in a free organization, so check the plan before the first client project.
 ([About protected branches](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches))
