@@ -160,6 +160,10 @@ The Reviews page is live for few projects so far. Use it only when the user says
 `"reviews": "<the app's address>"` to `foundry.json`, and the skills use it from then on. Then the mentor opens the Reviews page, clicks **GitHub accounts**,
 and enters each student's GitHub username. Without it, the page cannot tell whose change it is.
 
+**Watch the checks run on GitHub at least twice** before anyone joins: `gh pr checks <number> --watch`. Its computer is slower and has no graphics card, so tests with
+a time limit, tests that run side by side and tests of smooth movement fail there now and then, on work that is fine. Give those longer limits when `process.env.CI`
+is set, and run browser tests one at a time.
+
 A project in another organization, such as a client's own, is protected by whoever runs it, with the same rules.
 
 If GitHub refuses because of the plan, tell the user plainly: until that changes, review is an agreement and
