@@ -24,7 +24,7 @@ type in Claude Code that knows how that step is done here.
 3. **Hand off.** `/handoff` adds the student pack, writes the handoff page and the first tasks, and has a fresh agent start from a clean
    copy to prove that a newcomer can.
 4. **Join the team.** Each student accepts two invitations, to the Claude Team and to the GitHub repository, and pastes one line. `/onboard`
-   checks that they have signed the client's terms, sets up the computer, explains the app, and takes one tiny change all the way through
+   checks that they have signed, sets up the computer, explains the app, and takes one tiny change all the way through
    a teammate's review.
 
 ### Every time after
@@ -38,30 +38,23 @@ type in Claude Code that knows how that step is done here.
 6. **Tour.** Once a week, whoever released last runs `/tour`: a short video and a list of things to try. What people say goes
    into the next discussion.
 
-## What is required, and what is there to help
+## What we ask of every team
 
-| | What it means | What is in it |
-|---|---|---|
-| **Required** | Every Foundry team does this, on every project | The ten rules below, and the five required skills |
-| **The usual way** | How we work unless there is a reason not to. Say the reason when you skip a step | The rest of the loop above |
-| **Resources** | Take what helps, when it helps | Every other skill, the build specs, the guides and the memory pack |
+Most of this harness is here to help, and you can use as much of it as you like. We ask every Foundry team to do these seven things, because
+clients trust us with their work and teammates build on yours.
 
-### The ten rules
+1. **Sign your Foundry letter first.** It covers confidentiality, so you can see the client's material from day one.
+2. **Do client work in `foundry`.** It opens Claude Code on the Foundry's account, so your personal one stays separate.
+3. **Start with synthetic data.** Sometimes the work needs real data. Check with your professor, take only what you need, and keep it out of the
+   repository, demos and screenshots.
+4. **Keep passwords and keys private.** They stay out of the code, the chat and screenshots. Teammates hand them over in person.
+5. **Send your work with `/open-pr`, and let a teammate look at it.** A second person catches what you can't see in your own work. If a check
+   fails, fix the cause.
+6. **Leave the live database to a release.** The one on your computer is yours to experiment with, break and rebuild.
+7. **Bring new promises, dates and prices to your professor** before you say yes to a client.
 
-1. **Sign first.** Nobody sees a client's material before signing that client's terms.
-2. **Client work happens in `foundry`,** on the Foundry's Claude account, never on a personal one.
-3. **Synthetic data by default.** Real data comes onto a computer only when the work needs it and the professor has agreed. It never goes in the
-   repository, a demo, a screenshot or an automated test, and it is deleted when the work is done.
-4. **No password or key** in the code, the chat, a screenshot or a commit.
-5. **Nobody on the team commits to `main`.** Each piece of work has its own branch and goes out with `/open-pr`.
-6. **One person who did not write a change approves it.** The professor's own changes are the exception.
-7. **A failing check gets fixed,** never skipped or loosened.
-8. **The live database changes only in a release,** or when the professor asks for it.
-9. **New promises, dates, prices and scope go to the professor** before anyone says yes. Everyone on a call agrees before `/listen` follows it.
-10. **Every standard feature has an answer before a handoff:** done, not yet, or not needed, with the reason. [The list](./prototype/FOUNDATION.md)
-
-Checks enforce some of these, such as the approval on GitHub and the block on pushing to `main`. The rest depend on people.
-Using this outside the Foundry? Keep the rules that fit you.
+The loop above is how we usually work: talk, mock it up, agree on what done means, build. Skip a step when it doesn't help. Everything else
+is a resource to pick up when you need it.
 
 ## Who approves a change
 
@@ -76,7 +69,7 @@ One person, never two, and never the author. Use the first row that fits. The pr
 
 ## All 24 skills
 
-**Required**
+**Every team uses these**
 
 | Skill | What it does | Who |
 |---|---|---|
@@ -86,7 +79,7 @@ One person, never two, and never the author. Use the first row that fits. The pr
 | [`/review-pr`](./student-build/skills/review-pr/SKILL.md) | Helps you judge a teammate's change by using it, and drafts your comments | Everyone |
 | [`/release`](./skills/release/SKILL.md) | Puts merged work live, with release notes, and confirms the right version is running | Professor, or the team with the trust switch on |
 
-**The usual way**
+**How we usually work**
 
 | Skill | What it does | Who |
 |---|---|---|
@@ -108,7 +101,7 @@ One person, never two, and never the author. Use the first row that fits. The pr
 | [`/changes`](./skills/changes/SKILL.md) | Shows what changed as Today next to After, for people who do not read code | Everyone |
 | [`/receipts`](./skills/receipts/SKILL.md) | Keeps proof of what was read, tested and decided, so anyone can check it later | Everyone |
 
-**Resources**
+**There when you need them**
 
 | Skill | What it does | Who |
 |---|---|---|

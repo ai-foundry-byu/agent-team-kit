@@ -1,7 +1,7 @@
 # Running many agents, setup, and the full reference
 
 For whoever installs the kit in an app or runs several agents on it at once. Joining a team or building a feature? The
-[front page](../README.md) is the one you want. The rules every Foundry team follows are there too. Everything on this page is a
+[front page](../README.md) is the one you want. What we ask of every Foundry team is there too. Everything on this page is a
 resource: use what helps.
 
 ## Highlights
