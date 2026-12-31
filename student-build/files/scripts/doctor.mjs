@@ -87,8 +87,9 @@ if (existsSync("foundry.json") && !mentor && !process.env.GITHUB_ACTIONS) {
 
 // The app has to start on the local database unless it is told otherwise.
 if (hasDb && pkg.scripts?.dev && !/db\.mjs run/.test(pkg.scripts.dev)) note('"npm run dev" does not go through "db.mjs run", so it uses whatever .env.local points at. The database skill says how to change it.');
+const starts = hasDb && /^(.*\bsupabase\s(?:.*\s)?)start\b(.*)$/.exec(JSON.parse(readFileSync("database.json", "utf8")).start || ""), stopDb = starts ? `${starts[1]}stop${/\s--workdir[= ]\S+/.exec(starts[2])?.[0] || ""}` : "npx supabase stop";
 const memory = Math.round(totalmem() / 2 ** 30);
-if (hasDb && memory < 12) note(`this computer has ${memory} GB of memory. Close other apps while the local database runs, and stop it when you finish: npx supabase stop`);
+if (hasDb && memory < 12) note(`this computer has ${memory} GB of memory. Close other apps while the local database runs, and stop it when you finish: ${stopDb}`);
 
 // Tools that only some skills need.
 const all = { ...pkg.dependencies, ...pkg.devDependencies, ...inner.dependencies, ...inner.devDependencies }, mac = process.platform === "darwin", win = process.platform === "win32";

@@ -70,9 +70,12 @@ const setting = (name) => {
 const farHost = (s) => [...s.matchAll(/\b(?:postgres(?:ql)?|mysql|mongodb(?:\+srv)?):\/\/(?:[^@/\s]*@)?(\[[^\]]+\]|[^:/?\s"',]+)/gi)].map((m) => m[1]).find((h) => !LOCAL.test(h));
 // "npm run ship" is only a name. Read what it runs too, and the project's own list of commands only the mentor types.
 const json = (f) => { try { return JSON.parse(readFileSync(join(git("rev-parse", "--show-toplevel") || ".", f), "utf8")); } catch { return {}; } };
+// An app in a folder has its own scripts, beside the ones at the top.
+const inFolder = json("checks.json").folder || json("database.json").folder, allScripts = { ...(inFolder ? json(join(inFolder, "package.json")).scripts : {}), ...json("package.json").scripts };
+const plain = (s) => s.trim().replace(/^(npx|pnpm exec|yarn|bunx)\s+(--?[\w-]+\s+)*/, "").replace(/\s+/g, " ");
 if (!mentor) for (let i = 0; i < parts.length && i < 50; i++) {
   const flags = "(?:(?:--?(?:prefix|dir|cwd|C|w|workspace|filter)[ =]\\S+|--?[\\w-]+(?:=\\S+)?)\\s+)*";
-  const name = new RegExp(`\\b(?:npm|pnpm|yarn|bun)\\s+${flags}(?:run(?:-script)?\\s+)?${flags}([\\w:.-]+)`).exec(parts[i])?.[1], scripts = json("package.json").scripts || {}, body = name && scripts[name], only = json("foundry.json").mentorOnly || [];
+  const name = new RegExp(`\\b(?:npm|pnpm|yarn|bun)\\s+${flags}(?:run(?:-script)?\\s+)?${flags}([\\w:.-]+)`).exec(parts[i])?.[1], scripts = allScripts, body = name && scripts[name], only = json("foundry.json").mentorOnly || [];
   if (name && only.includes(name)) stop(`"${name}" is for the mentor. foundry.json lists it.`);
   const put = only.find((o) => o.includes("=") && new RegExp(`(^|\\s)(export\\s+|set\\s+|\\$env:)?${o.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(\\s|$)`).test(parts[i]));
   if (put) stop(`${put} is for the mentor. foundry.json lists it.`);
@@ -82,21 +85,26 @@ if (!mentor) for (let i = 0; i < parts.length && i < 50; i++) {
     mine = [...only.flatMap((o) => files(scripts[o])).filter((f) => !free.includes(f)), ...(everyday ? [] : only.filter((o) => !scripts[o] && !o.includes("=")).flatMap(files))];
   const typed = !/^(cat|less|head|tail|sed|grep|rg|git|code|wc|ls|diff|prettier|eslint)\b/.test(parts[i]) && files(parts[i]).find((f) => mine.some((m) => f === m || f.endsWith("/" + m)));
   if (typed) stop(`${typed} is for the mentor. foundry.json lists it, or the command that runs it.`);
+  // A tool a mentor's command calls, typed directly, such as "npx cap sync". One that an everyday command calls too is not held back.
+  const steps = (s = "") => s.split(/&&|\|\||;/).map(plain).filter((s) => /\s/.test(s) && !/^(npm|pnpm|yarn|bun|node|cd|echo|rm|mkdir|cp|git)\b/.test(s));
+  const daily = Object.entries(scripts).filter(([n]) => !only.includes(n)).flatMap(([, b]) => steps(b)), tool = only.flatMap((o) => steps(scripts[o])).find((s) => !daily.includes(s) && (plain(parts[i]) === s || plain(parts[i]).startsWith(s + " ")));
+  if (tool) stop(`"${tool}" is for the mentor. A command that foundry.json lists runs it.`);
   if (body) parts.push(...body.split(/&&|\|\||;/).map((s) => s.trim()).filter((s) => !parts.includes(s)));
 }
 // Docker can hold the same port as an app, so killing whatever is on a port can stop every database on the computer.
 if (/\blsof\b[^\n;&]*\|\s*xargs\b[^\n;&|]*\bkill\b|\bkill\b[^\n;&|]*(\$\(|`)\s*lsof\b|\bfuser\s+(-\w+\s+)*-\w*k|\bkill-port\b/.test(bare)) stop("This stops whatever is on that port, which can be Docker and every database in it. Run lsof alone, check that the command is your own server, then kill that process id.");
+const starts = /^(.*\bsupabase\s(?:.*\s)?)start\b(.*)$/.exec(json("database.json").start || ""), stopDb = starts ? `${starts[1]}stop${/\s--workdir[= ]\S+/.exec(starts[2])?.[0] || ""}` : "npx supabase stop";
 const teamReleases = /trust switch:[*\s]*on\b/i.test(handoff());
 for (const c of parts) if (!mentor && !teamReleases && /\bvercel\b.*(\s--prod\b|\s(promote|rollback|alias)\b)|\bgh\s+(release\s+create|workflow\s+run)\b|\bnetlify\s+deploy\b.*\s--prod\b|\b(fly|flyctl|wrangler|firebase)\s+deploy\b/.test(c)) stop("This puts the app live, and HANDOFF.md says the mentor does that. Send your work with the open-pr skill.");
 for (const c of parts) {
-  if (/\bsupabase\s+stop\b/.test(c) && /--all\b/.test(c) && /--no-backup\b/.test(c)) stop("This erases the local database of every project on this computer. Run npx supabase stop in this project instead.");
+  if (/\bsupabase\s(.*\s)?stop\b/.test(c) && /--all\b/.test(c) && /--no-backup\b/.test(c)) stop(`This erases the local database of every project on this computer. Stop only this project's: ${stopDb}`);
   if (/\bdocker\s+(volume\s+(prune|rm)|system\s+prune\b.*--volumes)\b/.test(c)) stop("This can erase the local databases of other projects. Use the database skill to rebuild this one.");
   if (mentor) continue;
   const why = "The live database changes only in a release, which the mentor runs. Try it on the local one: see the database skill.";
   const full = c.replace(/\$\{?(?:env:)?([A-Za-z_]\w*)\}?/gi, (all, n) => setting(n) || all);
-  const sb = full.match(/\bsupabase\s+(db\s+(?:push|reset|query|dump)|migration\s+(?:up|down|repair|squash)|seed|test\s+db)\b(.*)$/);
+  const sb = full.match(/\bsupabase\s+(?:--?[\w-]+(?:[= ]\S+)?\s+)*?(db\s+(?:push|reset|query|dump)|migration\s+(?:up|down|repair|squash)|seed|test\s+db)\b(.*)$/);
   if (sb) {
-    const far = /--(linked|project-ref|remote)\b/.test(sb[2]) || (/--db-url\b/.test(sb[2]) && !!farHost(sb[2]));
+    const far = /--(linked|project-ref|remote)\b/.test(sb[0]) || (/--db-url\b/.test(sb[2]) && !!farHost(sb[2]));
     const pushes = /^db\s+(push|dump)$/.test(sb[1]) && !/--(local|db-url)\b/.test(sb[2]);
     if ((far || pushes) && !/--(dry-run|help)\b/.test(sb[2])) stop(why);
   }

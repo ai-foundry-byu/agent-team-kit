@@ -40,7 +40,7 @@ const guard = (command, tool = "Bash") => run(process.execPath, [join(app, "scri
 test("the guard allows everyday work and stops the rest", () => {
   git("switch", "-qc", "feat");
   for (const c of ['git commit -m "never git push origin main"', "git push -u origin feat", "npx supabase db reset --local", "supabase db push --local", "supabase db push --dry-run --linked", "npx prisma migrate dev --name x"]) assert.equal(guard(c), 0, c);
-  for (const c of ["git push origin main", "git push origin HEAD:main", "supabase db push", "npx supabase db push --linked", "supabase db reset --linked", "supabase stop --all --no-backup", "docker volume prune -f", 'psql "postgresql://a:b@db.x.supabase.co:5432/postgres" -c "select 1"', "git add .env.local -f"]) assert.equal(guard(c), 2, c);
+  for (const c of ["git push origin main", "git push origin HEAD:main", "supabase db push", "npx supabase db push --linked", "npx supabase --workdir app db push --linked", "supabase --debug --workdir=app db push", "supabase --linked db reset", "supabase db reset --linked", "supabase stop --all --no-backup", "docker volume prune -f", 'psql "postgresql://a:b@db.x.supabase.co:5432/postgres" -c "select 1"', "git add .env.local -f"]) assert.equal(guard(c), 2, c);
   put(".env.local", "DATABASE_URL=postgresql://a:b@db.x.supabase.co:5432/postgres\r\nLOCAL_DB=postgresql://a:b@localhost:5432/postgres\r\n");
   assert.equal(guard('psql "$DATABASE_URL"'), 2); assert.equal(guard('psql "$LOCAL_DB"'), 0);
   assert.equal(guard("psql $env:DATABASE_URL", "PowerShell"), 2); assert.equal(guard("psql $env:LOCAL_DB", "PowerShell"), 0);
@@ -56,6 +56,11 @@ test("the guard reads what a named command runs, and keeps going live for whoeve
   for (const c of ["npm run -s ship", "npm --silent run ship", "npm --prefix web run ship", "node scripts/ship.mjs", "node ./scripts/ship.mjs --now", "LIVE=1 npm run db", "export LIVE=1", 'LIVE="1" npx tsx scripts/invite.ts']) assert.equal(guard(c), 2, c);
   for (const c of ["npm run -s dev", "npm run db", "npx tsx scripts/db.ts", "cat scripts/ship.mjs", "git diff scripts/ship.mjs", "LIVE=10 npm run db", "npm --prefix web run dev"]) assert.equal(guard(c), 0, c);
   // A script with no short name is listed by its file. The everyday command that only checks with it still runs.
+  // An app in a folder: its own scripts count, and so does the tool a mentor's script calls.
+  const cj = join(app, "checks.json"), checks = existsSync(cj) ? readFileSync(cj, "utf8") : null; put("checks.json", '{"folder":"inner"}'); put("inner/package.json", JSON.stringify({ scripts: { "cap:sync": "npx cap sync", "bug:done": "node scripts/bug-done.cjs", dev: "next dev" } })); put("foundry.json", '{"mentorOnly":["cap:sync","bug:done"]}');
+  for (const c of ["npx cap sync", "npx cap sync ios", "npm --prefix inner run cap:sync", "node inner/scripts/bug-done.cjs"]) assert.equal(guard(c), 2, c);
+  for (const c of ["npx cap doctor", "npx next dev", "npx supabase --workdir app migration up --local", "npx supabase --workdir app db push --dry-run --linked", "npx supabase --workdir app stop"]) assert.equal(guard(c), 0, c);
+  rmSync(join(app, "inner"), { recursive: true }); checks === null ? rmSync(cj) : put("checks.json", checks);
   put("foundry.json", '{"mentorOnly":["tools/copy.py"]}'); put("package.json", JSON.stringify({ name: "shop", scripts: { test: "python3 tools/copy.py --check" } }));
   for (const c of ["python3 tools/copy.py", "./tools/copy.py", "cd x && python3 tools/copy.py --all"]) assert.equal(guard(c), 2, c);
   for (const c of ["npm test", "python3 tools/copy.py --check", "cat tools/copy.py", "python3 tools/other.py"]) assert.equal(guard(c), 0, c);
