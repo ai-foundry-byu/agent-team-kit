@@ -56,7 +56,7 @@ Either way, the kit's own `.git` never enters your repo. The installer **copies 
 | `.claude/team-memory/` | team memory, seeded from the kit's `memory-pack/` (its `README.md` is the pack's `TEAM-MEMORY-README.md`) | seeded once; left alone if the folder exists |
 | `bootstrap.sh` | collaborator setup | overwritten |
 | `worktree-commands.sh` | the `wt` / `cockpit` / `cs` / `wtls` launchers | overwritten |
-| `docs/FEEDBACK-LOOP-SPEC.md`, `docs/SIDEBAR-SPEC.md`, `docs/DEMO-MODE-SPEC.md`, `docs/IMPERSONATION-SPEC.md`, `docs/NEW-OR-EXISTING.md`, `docs/DRIVING-THE-APP.md`, `docs/MOCKUP-SHELLS-SPEC.md` | build specs and the app-driving guide | overwritten |
+| `docs/FEEDBACK-LOOP-SPEC.md`, `docs/SIDEBAR-SPEC.md`, `docs/DEMO-MODE-SPEC.md`, `docs/IMPERSONATION-SPEC.md`, `docs/SIGN-IN-SPEC.md`, `docs/NEW-OR-EXISTING.md`, `docs/DRIVING-THE-APP.md`, `docs/MOCKUP-SHELLS-SPEC.md` | build specs and the app-driving guide | overwritten |
 | `docs/RELEASE-PIPELINE.md`, `docs/STAGING-TWIN-SPEC.md`, `docs/RELEASE-FLAGS-SPEC.md` | the release pipeline docs the `release`, `stage`, `promote` and `remove-flag` skills point at | overwritten |
 
 It also **appends**, guarded so a re-run never duplicates:

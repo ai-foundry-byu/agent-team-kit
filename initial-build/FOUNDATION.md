@@ -23,7 +23,7 @@ mentor's skills.
 | Receipts for the research and decisions | | | `/receipts` |
 | Kinds of user, and what each comes to do | | | `/learn-field` |
 | **2. With the first working path** | | | |
-| Sign-in, with roles checked on the server | | | `NEW-OR-EXISTING.md` |
+| Sign-in, with roles checked on the server | | | `SIGN-IN-SPEC.md` |
 | Every record has an owner, and every query is limited by it | | | `NEW-OR-EXISTING.md` |
 | Keys: names in `.env.example`, values only in `.env.local` | | | start from the kit's `student-build/files/env.example` |
 | Local database, rebuilt from nothing with one command | | | `/database setup` |
