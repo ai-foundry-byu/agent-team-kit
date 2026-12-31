@@ -48,7 +48,7 @@ else spawnSync("gh", ["auth", "status"], { stdio: "ignore" }).status === 0 ? ok(
 
 const names = (f) => [...readFileSync(f, "utf8").matchAll(/^\s*(?:export\s+)?([A-Z][A-Z0-9_]*)\s*=/gm)].map((m) => m[1]);
 const DATA = /DATABASE|SUPABASE|POSTGRES|MYSQL|MONGO|(^|_)DB(_|$)|^DIRECT_URL$/, DB = [".claude/skills/database/db.mjs", ".agents/skills/database/db.mjs"].find((f) => existsSync(f));
-const example = [".env.example", ".env.sample"].find((f) => existsSync(f)), hasDb = existsSync("database.json");
+const example = [".env.example", ".env.sample"].find((f) => existsSync(f)), hasDb = existsSync("database.json") && !!JSON.parse(readFileSync("database.json", "utf8")).start;
 const mine = [".env", ".env.local"].filter((f) => existsSync(f)).flatMap(names);
 if (example) {
   const missing = names(example).filter((n) => !n.startsWith("LOCAL_") && !mine.includes(n) && !(DATA.test(n) && mine.includes("LOCAL_" + n)));
@@ -92,7 +92,7 @@ if (hasDb && memory < 12) note(`this computer has ${memory} GB of memory. Close 
 
 // Tools that only some skills need.
 const all = { ...pkg.dependencies, ...pkg.devDependencies, ...inner.dependencies, ...inner.devDependencies }, mac = process.platform === "darwin", win = process.platform === "win32";
-if (existsSync("database.json") && /supabase|docker/.test(readFileSync("database.json", "utf8"))) {
+if (hasDb && /supabase|docker/.test(readFileSync("database.json", "utf8"))) {
   if (!out("docker", "--version")) fix("Docker is missing. The local database runs in it: https://www.docker.com/products/docker-desktop");
   else spawnSync("docker", ["info"], { stdio: "ignore", timeout: 15000 }).status === 0 ? ok("Docker is running, for the local database") : fix("Docker is installed but not running. Open it, and wait until it says it is ready.");
 }

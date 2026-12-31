@@ -91,7 +91,7 @@ const walk = (d) => fs.readdirSync(d, { withFileTypes: true }).flatMap((e) => (e
 function check() {
   const todo = [];
   for (const f of ["HANDOFF.md", "FOUNDATION.md"]) if (!has(at(f))) todo.push(`${f} is missing`);
-  if (has(at("database.json")) && !/db\.mjs run/.test(pkgJson().scripts?.dev || "")) todo.push('"npm run dev" does not start on the local database. The database skill, Setup step 5, says how');
+  if (has(at("database.json")) && JSON.parse(read(at("database.json"))).start && !/db\.mjs run/.test(pkgJson().scripts?.dev || "")) todo.push('"npm run dev" does not start on the local database. The database skill, Setup step 5, says how');
   const reads = new Set([...git("grep", "-hoE", "env\\.[A-Z][A-Z0-9_]+", "--", "*.js", "*.jsx", "*.ts", "*.tsx", "*.mjs", "*.cjs", "*.svelte", "*.vue", ":!scripts", ":!.claude", ":!.agents").matchAll(/env\.(\w+)/g)].map((m) => m[1]));
   const sample = [".env.example", ".env.sample"].find((f) => has(at(f))), off = sample ? [...read(at(sample)).matchAll(/^#\s*([A-Z][A-Z0-9_]*)=(.*)$/gm)].filter((m) => !/#\s*optional\b/i.test(m[2])).map((m) => m[1]).filter((n) => reads.has(n)) : [];
   if (off.length) todo.push(`${sample}: the app reads ${off.join(", ")}. Take the # off each one the app cannot run without. For one it can, keep the # and end the line with "# optional"`);

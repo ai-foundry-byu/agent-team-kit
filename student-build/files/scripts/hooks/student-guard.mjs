@@ -76,7 +76,7 @@ if (!mentor) for (let i = 0; i < parts.length && i < 50; i++) {
   if (body) parts.push(...body.split(/&&|\|\||;/).map((s) => s.trim()).filter((s) => !parts.includes(s)));
 }
 const teamReleases = /trust switch:[*\s]*on\b/i.test(handoff());
-for (const c of parts) if (!mentor && !teamReleases && /\bvercel\b.*(\s--prod\b|\s(promote|rollback|alias)\b)|\bnetlify\s+deploy\b.*\s--prod\b|\b(fly|flyctl|wrangler|firebase)\s+deploy\b/.test(c)) stop("This puts the app live, and HANDOFF.md says the mentor does that. Send your work with the open-pr skill.");
+for (const c of parts) if (!mentor && !teamReleases && /\bvercel\b.*(\s--prod\b|\s(promote|rollback|alias)\b)|\bgh\s+(release\s+create|workflow\s+run)\b|\bnetlify\s+deploy\b.*\s--prod\b|\b(fly|flyctl|wrangler|firebase)\s+deploy\b/.test(c)) stop("This puts the app live, and HANDOFF.md says the mentor does that. Send your work with the open-pr skill.");
 for (const c of parts) {
   if (/\bsupabase\s+stop\b/.test(c) && /--all\b/.test(c) && /--no-backup\b/.test(c)) stop("This erases the local database of every project on this computer. Run npx supabase stop in this project instead.");
   if (/\bdocker\s+(volume\s+(prune|rm)|system\s+prune\b.*--volumes)\b/.test(c)) stop("This can erase the local databases of other projects. Use the database skill to rebuild this one.");

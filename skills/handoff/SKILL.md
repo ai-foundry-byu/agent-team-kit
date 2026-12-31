@@ -131,7 +131,8 @@ protection below, and an invitation for each student to that one project. It ref
 The user says yes before `--go`. **Leave out `--team` until each student has signed the client's confidentiality terms.** Then
 `project.mjs invite <repo> <usernames>`.
 
-**Protect `main`.** The rules change how everyone works, so show the user what this prints, and add `--go` when they agree:
+**Protect `main` and version tags.** With the trust switch off, only an owner of the organization can make a `v*` tag, so a release waits for the mentor on
+GitHub too, and not only on a laptop. The rules change how everyone works, so show the user what this prints, and add `--go` when they agree:
 
 ```
 node <kit>/student-build/project.mjs protect <repo>

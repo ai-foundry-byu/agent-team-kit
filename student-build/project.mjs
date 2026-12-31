@@ -51,6 +51,16 @@ const TRUST = args.includes("--trust"), PAGE = args.includes("--reviews") ? opt(
 if (PAGE !== null && !/^\d+$/.test(PAGE)) stop("--reviews needs the number of the GitHub App that reports the review, so nothing else can report it.");
 if (TRUST && PAGE) stop("With a Reviews page, the trust switch is on that page. Use --reviews alone.");
 const RULES = PAGE ? "a pull request, passing checks and an approval on the Reviews page" : `a pull request, passing checks and one approval${TRUST ? " from any teammate" : ", the mentor's for risky files"}`;
+/** A version tag can put the app live, so with the trust switch off only an owner of the organization makes one. Nobody moves or removes one. */
+function releases(repo) {
+  const name = "Version tags", all = api(`repos/${repo}/rulesets`, "--jq", `.[] | select(.name == "${name}") | .id`), id = all.out.split("\n")[0];
+  const body = { name, target: "tag", enforcement: "active", conditions: { ref_name: { include: ["refs/tags/v*"], exclude: [] } }, bypass_actors: [{ actor_id: 1, actor_type: "OrganizationAdmin", bypass_mode: "always" }], rules: [...(TRUST ? [] : [{ type: "creation" }]), { type: "update" }, { type: "deletion" }] };
+  const r = send(id ? "PUT" : "POST", `repos/${repo}/rulesets${id ? "/" + id : ""}`, body);
+  let on = {}; try { on = JSON.parse(api(`repos/${repo}/rulesets/${id || JSON.parse(r.out).id}`).out); } catch {}
+  const kinds = (on.rules || []).map((x) => x.type), good = r.ok && on.enforcement === "active" && body.rules.every((x) => kinds.includes(x.type)) && kinds.includes("creation") === !TRUST;
+  console.log(good ? `ok    version tags are protected: ${TRUST ? "the team makes them" : "only the mentor makes them"}, and nobody moves one` : `NOTE  version tags are NOT protected, so anyone who can change code can release: ${r.err || "GitHub kept something else"}`);
+  return good;
+}
 function protect(repo) {
   const path = `repos/${repo}/branches/main/protection`, need = PAGE ? [{ context: "checks" }, { context: "Foundry review", app_id: +PAGE }] : [{ context: "checks" }];
   // GitHub takes one of these two lists. Only the second can say which app must report a check.
@@ -65,8 +75,9 @@ function protect(repo) {
       "one approval": v?.required_approving_review_count === 1, [TRUST ? "the team approving risky files" : "the mentor for risky files"]: !!v?.require_code_owner_reviews === !TRUST, "a new commit cancels the approval": v?.dismiss_stale_reviews }),
     ...Object.fromEntries(need.map((c) => [c.context === "checks" ? "passing checks" : "the Reviews page", has(c)])), "no rewriting history": on.allow_force_pushes?.enabled === false, "no deleting main": on.allow_deletions?.enabled === false,
   }).filter(([, ok]) => !ok).map(([k]) => k);
+  const tags = releases(repo);
   console.log(missing.length ? `NOTE  main is only partly protected. Missing: ${missing.join(", ")}` : `ok    main is protected: ${RULES}`);
-  return !missing.length;
+  return !missing.length && tags;
 }
 
 if (args[0] === "access") {
@@ -94,7 +105,7 @@ if (args[0] === "access") {
   if (from) {
     if (!existsSync(join(from, ".git"))) stop(`${from} is not a git project.`);
     const branch = git("branch", "--show-current").out;
-    if (!there.ok && !["main", "master"].includes(branch)) stop(`That folder is on the branch "${branch}", and what is there becomes main on GitHub, with no review. Switch to main first: git switch main. Then run this, and push "${branch}" as a pull request.`);
+    if (!["main", "master"].includes(branch)) stop(`That folder is on the branch "${branch}", and what is there becomes main on GitHub, with no review. Switch to main first: git switch main. Then run this, and push "${branch}" as a pull request.`);
     if (git("status", "--porcelain").out) stop("There is work in that folder that is not committed. Commit it first.");
     const at = git("remote", "get-url", "origin").out;
     if (at && !at.replace(/\.git$/, "").toLowerCase().endsWith(`/${repo}`.toLowerCase()) && !at.replace(/\.git$/, "").toLowerCase().endsWith(`:${repo}`.toLowerCase())) stop(`That folder already belongs to ${at.replace(/\/\/[^@/]*@/, "//")}. To move that project, with its history and issues, use Transfer ownership in its GitHub settings.`);

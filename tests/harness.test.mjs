@@ -49,7 +49,7 @@ test("the guard allows everyday work and stops the rest", () => {
 test("the guard reads what a named command runs, and keeps going live for whoever releases", () => {
   const was = readFileSync(join(app, "package.json"), "utf8"), f = readFileSync(join(app, "foundry.json"), "utf8"), h = readFileSync(join(app, "HANDOFF.md"), "utf8");
   put("package.json", JSON.stringify({ name: "shop", scripts: { dev: "next dev", ship: "node ship.mjs", live: "npm run build && npx vercel deploy --prod", wipe: "supabase db push" } })); put("foundry.json", '{"mentorOnly":["ship"]}');
-  for (const c of ["npm run ship", "npm run live", "npm run wipe", "npx vercel --prod", "vercel promote x"]) assert.equal(guard(c), 2, c);
+  for (const c of ["npm run ship", "npm run live", "npm run wipe", "npx vercel --prod", "vercel promote x", "gh release create v1.0.0", "gh workflow run publish"]) assert.equal(guard(c), 2, c);
   for (const c of ["npm run dev", "npx vercel", "vercel env ls", "npm test"]) assert.equal(guard(c), 0, c);
   put("HANDOFF.md", h.replace(/\*\*Trust switch:\*\*.*/, "**Trust switch:** on")); assert.equal(guard("npm run live"), 0); assert.equal(guard("npm run ship"), 2);
   put("package.json", was); put("foundry.json", f); put("HANDOFF.md", h);
@@ -60,6 +60,9 @@ test("the pre-push check stops a push to main", () => {
   git("remote", "set-url", "origin", far); git("config", "core.hooksPath", ".githooks");
   const r = run("git", ["push", "origin", "main"]);
   assert.notEqual(r.code, 0); assert.match(r.out, /Stopped: main only changes/);
+  // A version tag from a plain terminal, which the agent's guard never sees.
+  const page = readFileSync(join(app, "HANDOFF.md"), "utf8"); put("HANDOFF.md", page.replace(/\*\*Trust switch:\*\*.*/, "**Trust switch:** off")); git("tag", "v0.0.1");
+  const t = run("git", ["push", "origin", "v0.0.1"]); assert.notEqual(t.code, 0); assert.match(t.out, /the mentor does that/); git("tag", "-d", "v0.0.1"); put("HANDOFF.md", page);
   // A key on a branch is caught whichever branch the folder is on, and still after a later commit takes it out.
   const push = (b) => run("git", ["push", "origin", b]), key = "sk-" + "ant-" + "x".repeat(30);
   git("switch", "-qc", "leak"); put("k.ts", `const k = "${key}"`); git("add", "-A"); git("commit", "-qm", "k", "--no-verify"); git("switch", "-q", "main");
@@ -349,7 +352,7 @@ test("a new project is private, clean and closed to everyone else before anythin
   for (const d of [bin, src]) mkdirSync(d, { recursive: true });
   writeFileSync(log, ""); run("git", ["init", "-q", "--bare", far]);
   // A stand-in for GitHub: remembers what was asked for.
-  writeFileSync(join(bin, "gh.mjs"), 'import fs from "node:fs"; const a = process.argv.slice(2).join(" "), L = process.env.LOG, seen = fs.readFileSync(L, "utf8"); fs.appendFileSync(L, a + "\\n"); const made = seen.includes("repo create"); if (/^api orgs/.test(a)) console.log(process.env.BASEP); else if (/visibility$/.test(a)) { if (!made) { console.error("HTTP 404"); process.exit(1); } console.log(process.env.VIS || "private"); } else if (/^api users/.test(a)) console.log("sam (Sam)"); else if (/protection/.test(a)) { if (!process.env.TEAM) { console.error("Upgrade to GitHub Team (HTTP 403)"); process.exit(1); } if (/PUT/.test(a)) fs.writeFileSync(L + ".rules", fs.readFileSync(0)); else { const w = JSON.parse(fs.readFileSync(L + ".rules", "utf8")); if (process.env.TEAM === "partly") w.required_pull_request_reviews.dismiss_stale_reviews = false; console.log(JSON.stringify({ ...w, allow_force_pushes: { enabled: w.allow_force_pushes }, allow_deletions: { enabled: w.allow_deletions } })); } }');
+  writeFileSync(join(bin, "gh.mjs"), 'import fs from "node:fs"; const a = process.argv.slice(2).join(" "), L = process.env.LOG, seen = fs.readFileSync(L, "utf8"); fs.appendFileSync(L, a + "\\n"); const made = seen.includes("repo create"); if (/^api orgs/.test(a)) console.log(process.env.BASEP); else if (/visibility$/.test(a)) { if (!made) { console.error("HTTP 404"); process.exit(1); } console.log(process.env.VIS || "private"); } else if (/^api users/.test(a)) console.log("sam (Sam)"); else if (/rulesets/.test(a)) { const R = L + ".tags"; if (!process.env.TEAM) { console.error("HTTP 403"); process.exit(1); } if (/POST|PUT/.test(a)) { fs.writeFileSync(R, fs.readFileSync(0)); console.log(JSON.stringify({ id: 5 })); } else if (/jq/.test(a)) { if (fs.existsSync(R)) console.log("5"); } else console.log(fs.readFileSync(R, "utf8")); } else if (/protection/.test(a)) { if (!process.env.TEAM) { console.error("Upgrade to GitHub Team (HTTP 403)"); process.exit(1); } if (/PUT/.test(a)) fs.writeFileSync(L + ".rules", fs.readFileSync(0)); else { const w = JSON.parse(fs.readFileSync(L + ".rules", "utf8")); if (process.env.TEAM === "partly") w.required_pull_request_reviews.dismiss_stale_reviews = false; console.log(JSON.stringify({ ...w, allow_force_pushes: { enabled: w.allow_force_pushes }, allow_deletions: { enabled: w.allow_deletions } })); } }');
   if (win) { writeFileSync(join(bin, "gh.cmd"), `@"${process.execPath}" "${join(bin, "gh.mjs")}" %*\r\n`); } else { writeFileSync(join(bin, "gh"), `#!/bin/sh\nexec "${process.execPath}" "${join(bin, "gh.mjs")}" "$@"\n`); chmodSync(join(bin, "gh"), 0o755); }
   const e = { ...env, PATH: [bin, env.PATH || env.Path].join(delimiter), LOG: log, BASEP: "none" }; delete e.Path;
   const g = (...a) => run("git", ["-C", src, ...a]), p = (args, more = {}) => run(process.execPath, [join(kit, "student-build/project.mjs"), ...args], { env: { ...e, ...more } }), calls = () => readFileSync(log, "utf8");
@@ -374,10 +377,11 @@ test("a new project is private, clean and closed to everyone else before anythin
   assert.equal(run("git", ["-C", far, "rev-parse", "main"]).out, g("rev-parse", "HEAD").out);
   // On GitHub Team the rules go on, and are read back.
   writeFileSync(log, ""); r = p(["protect", "product-house-tool"]); assert.match(r.out, /Nothing was changed/); assert.doesNotMatch(calls(), /PUT/);
-  r = p(["protect", "product-house-tool", "--go"], { TEAM: "yes" }); assert.equal(r.code, 0, r.out); assert.match(r.out, /main is protected/);
+  r = p(["protect", "product-house-tool", "--go"], { TEAM: "yes" }); assert.equal(r.code, 0, r.out); assert.match(r.out, /main is protected/); assert.match(r.out, /only the mentor makes them/);
+  const tags = () => JSON.parse(readFileSync(log + ".tags", "utf8")).rules.map((x) => x.type); assert.deepEqual(tags(), ["creation", "update", "deletion"]);
   const rules = () => JSON.parse(readFileSync(log + ".rules", "utf8"));
   assert.equal(rules().required_pull_request_reviews.require_code_owner_reviews, true);
-  r = p(["protect", "product-house-tool", "--trust", "--go"], { TEAM: "yes" }); assert.equal(r.code, 0, r.out); assert.match(r.out, /from any teammate/);
+  r = p(["protect", "product-house-tool", "--trust", "--go"], { TEAM: "yes" }); assert.equal(r.code, 0, r.out); assert.match(r.out, /from any teammate/); assert.deepEqual(tags(), ["update", "deletion"]);
   assert.equal(rules().required_pull_request_reviews.require_code_owner_reviews, false); assert.equal(rules().required_pull_request_reviews.required_approving_review_count, 1);
   r = p(["protect", "product-house-tool", "--reviews", "77", "--go"], { TEAM: "yes" }); assert.equal(r.code, 0, r.out);
   assert.equal(rules().required_pull_request_reviews.required_approving_review_count, 0); assert.deepEqual(rules().required_status_checks.checks, [{ context: "checks" }, { context: "Foundry review", app_id: 77 }]);

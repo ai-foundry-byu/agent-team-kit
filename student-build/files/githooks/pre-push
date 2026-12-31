@@ -15,6 +15,11 @@ while read -r _local local_sha remote _remote_sha; do
         echo "Stopped: main only changes through a pull request. Push your branch and use the open-pr skill." >&2
         exit 1
       fi ;;
+    refs/tags/v[0-9]*)
+      if [ "$role" != "mentor" ] && grep -qiE 'trust switch:[* ]*off' "$(git rev-parse --show-toplevel)/HANDOFF.md" 2>/dev/null; then
+        echo "Stopped: a version tag puts the app live, and HANDOFF.md says the mentor does that." >&2
+        exit 1
+      fi ;;
   esac
 done
 [ "$work" = 0 ] && exit 0
