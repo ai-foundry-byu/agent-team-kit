@@ -35,9 +35,10 @@ if (!starting) {
   } catch (e) { console.error(`No answer from the browser server on port ${port}: ${e.message}`); process.exit(1) }
 }
 
-const need = createRequire(join(resolve(run.project), 'package.json'))
+let folder = '.'; try { folder = JSON.parse(readFileSync(join(resolve(run.project), 'checks.json'), 'utf8')).folder || '.' } catch {}
+const needs = [run.project, join(run.project, folder)].map(p => createRequire(join(resolve(p), 'package.json')))
 let engines
-for (const name of ['playwright', '@playwright/test', 'playwright-core']) { try { engines ??= need(name) } catch {} }
+for (const name of ['playwright', '@playwright/test', 'playwright-core']) for (const need of needs) { try { engines ??= need(name) } catch {} }
 if (!engines) { console.error(`Playwright is not installed in ${run.project}. Run: npm i -D playwright && npx playwright install chromium`); process.exit(1) }
 const home = new URL(run.base).origin, allowed = new Set([home, ...(run.allow ?? []).map(u => new URL(u).origin)])
 const headless = !run.show, opened = new Map()

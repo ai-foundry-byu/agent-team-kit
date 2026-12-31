@@ -20,9 +20,10 @@ for (const s of shown) if (!existsSync(resolve(here, s.clip))) fail(`This clip i
 const run = (cmd, ...a) => { try { return execFileSync(cmd, a, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }) } catch (x) { fail(x.code === 'ENOENT' ? 'ffmpeg is missing. On a Mac: brew install ffmpeg. On Windows: winget install ffmpeg.' : `${cmd} failed:\n${String(x.stderr).slice(-600)}`) } }
 const length = f => +run('ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', f)
 
-const need = createRequire(join(resolve(project), 'package.json'))
+let folder = '.'; try { folder = JSON.parse(readFileSync(join(resolve(project), 'checks.json'), 'utf8')).folder || '.' } catch {}
+const needs = [project, join(project, folder)].map(p => createRequire(join(resolve(p), 'package.json')))
 let chromium
-for (const k of ['playwright', '@playwright/test', 'playwright-core']) { try { chromium ??= need(k).chromium } catch {} }
+for (const k of ['playwright', '@playwright/test', 'playwright-core']) for (const need of needs) { try { chromium ??= need(k).chromium } catch {} }
 if (!chromium) fail(`Playwright is not installed in ${project}`)
 
 const W = 1280, H = 800, CARD = 2.2, tmp = mkdtempSync(join(tmpdir(), 'tour-'))

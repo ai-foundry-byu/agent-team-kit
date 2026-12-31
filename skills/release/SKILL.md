@@ -24,7 +24,8 @@ outside the team, use road B: `/stage`, let people try it, then `/promote`,
 which releases the exact commit staging served instead of HEAD.
 
 **How does this app go live?** Read that line in `HANDOFF.md` first. The steps below assume that pushing a version tag does it. If this project uses its
-own command, use that in place of the tag push in step 7, and do the rest the same.
+own command, use that in place of the tag push in step 7, and do the rest the same. If nothing is hosted yet, the release is the notes, the version and
+the tag: skip step 2, the smoke in step 8, and say in the report that nothing is live. If there is no live database, skip step 3 and say so.
 
 **Who runs it:** the owner or mentor, with the procedure below. On a student team whose trust switch is on, anyone on the team, with
 [the team release](#on-a-student-team) instead. If a student's work has not been reviewed and merged yet, offer `/open-pr` first.
@@ -71,10 +72,11 @@ sure"; it stops only on genuine blockers (below).
    [`database`](../database/SKILL.md) skill: check that live matches the files (`db.mjs live`), preview the list, check the backup, apply. A destructive migration (a drop, a
    rename, not-null on a populated column) is a stop: say what it will do.
 
-4. **Collect what shipped.** Find the last commit that touched the release
-   notes file (`src/lib/content/releases.ts` in the origin project) and list
-   everything after it:
-   `git log --oneline $(git log -1 --format=%H -- src/lib/content/releases.ts)..HEAD`.
+4. **Collect what shipped.** Everything since the last version tag:
+   `git log --oneline $(git describe --tags --abbrev=0 --match 'v[0-9]*' --exclude '*-*')..HEAD`.
+   No tag yet? Count from the last commit that touched the release notes file; find that file first with
+   `git ls-files | grep -iE 'release|changelog'`, because git says nothing when a path is wrong. An empty list is a stop:
+   either there is nothing to release, or the range is wrong.
    Cross-check against the newest entry and skip anything its notes already
    describe. Then read what changed and for whom: the pages added to `changes/` since
    then, and the merged pull requests (`gh pr list --state merged --json number,title,body,mergedAt`), whose
@@ -94,8 +96,8 @@ sure"; it stops only on genuine blockers (below).
    - Set `"version"` in `package.json` to the target, and every other place the
      version lives (a `CURRENT_VERSION` constant, the top notes entry).
 
-6. **Verify, then commit.** Run the project check and the version-sync test
-   (they must pass). If the app has a demo mode, run its coverage walk too: a
+6. **Verify, then commit.** Run the project check, and the version-sync test if there is one
+   (they must pass). With no such test, search for the old version number and see that no place still shows it. If the app has a demo mode, run its coverage walk too: a
    screen the demo cannot show is unfinished work. Stage ONLY the notes file and the version files. Commit as
    `chore(release): v<version>` with a body listing the headline themes.
    - **GUARD: commit, tag, and push are SEPARATE steps, never chain them in
@@ -108,14 +110,17 @@ sure"; it stops only on genuine blockers (below).
      re-stage, and re-commit before tagging.
 
 7. **Push both refs atomically.** `git push --atomic origin main v<version>`.
+   On a protected `main` this works only for an owner of the organization, whom the rule lets past, and GitHub prints
+   "Bypassed rule violations". That is expected here: the commit holds only the notes and the version.
    Without `--atomic`, a rejected `main` still lets the tag land, and the tag
    deploys production from a commit that is not on `main`. If the push is
    rejected (remote ahead), delete the local tag (`git tag -d v<version>`),
    sync as in step 1 (the release commit rebases onto the new tip), re-run the
    check, tag the rebased release commit, and push again. Never force-push.
 
-8. **Watch and smoke.** Background a shell loop on the tag's CI run that exits
-   only on a terminal state (never a subagent: they return "monitor armed"
+8. **Watch and smoke.** Find the run by commit, since many projects check `main` and not the tag:
+   `gh run list --commit $(git rev-parse HEAD)`. None after a minute means no workflow covers it: say so and do not keep waiting.
+   Background a shell loop on that run that exits only on a terminal state (never a subagent: they return "monitor armed"
    instead of an outcome). Read the job table before reporting; a job with zero
    steps was refused (billing, quota), not failed. The smoke asserts the
    deployed COMMIT from the status endpoint, not the version.

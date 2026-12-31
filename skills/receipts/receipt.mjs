@@ -165,8 +165,9 @@ if (head?.ok && !/html/i.test(type) && !opt.at && !opt.overview) {
   process.exit(0);
 }
 head?.body?.cancel().catch(() => {});
-let pw;
-for (const base of [opt.playwright, process.cwd(), import.meta.dirname].filter(Boolean))
+let pw, inside;
+try { inside = JSON.parse(fs.readFileSync("checks.json", "utf8")).folder; } catch {}
+for (const base of [opt.playwright, process.cwd(), inside, import.meta.dirname].filter(Boolean))
   for (const n of ["playwright", "@playwright/test", "playwright-core"]) try { pw ??= createRequire(path.join(path.resolve(base), "x.js"))(n); } catch {}
 if (!pw) { save({ ...r, status: "not opened", why: "Playwright is not installed here. Run: npm i -D playwright && npx playwright install chromium" }); process.exit(1); }
 

@@ -60,6 +60,17 @@ test("the guard stops killing by port, which can take Docker down", () => {
   for (const c of ["lsof -nP -iTCP:3000", "kill 4312", "git commit -m 'never lsof -ti:3000 | xargs kill'"]) assert.equal(guard(c), 0, c);
 });
 
+test("a tour finds the browser of an app in a subfolder, and can be rehearsed", () => {
+  const p = mkdtempSync(join(tmpdir(), "tour-app-")), pw = join(p, "web", "node_modules", "playwright"); mkdirSync(pw, { recursive: true });
+  writeFileSync(join(p, "package.json"), "{}"); writeFileSync(join(p, "checks.json"), '{"folder":"web"}'); writeFileSync(join(p, "web", "package.json"), "{}");
+  writeFileSync(join(pw, "index.js"), 'const page = { goto: async () => {}, evaluate: async () => {}, pdf: async (o) => require("fs").writeFileSync(o.path, "pdf") }; exports.chromium = { launch: async () => ({ newPage: async () => page, close: async () => {} }) };');
+  const tour = { title: "New", line: "1 stop.", stops: [{ new: "A thing.", do: "Open it", url: "http://localhost:3000" }] }, file = join(p, "tour.json");
+  const make = () => run(process.execPath, [join(kit, "skills", "tour", "page.mjs"), file, "--pdf", p]);
+  writeFileSync(file, JSON.stringify(tour)); assert.match(make().out, /only works on your computer/);
+  writeFileSync(file, JSON.stringify({ ...tour, practice: true })); const r = make(); assert.equal(r.code, 0, r.out); assert.equal(readFileSync(join(p, "tour.pdf"), "utf8"), "pdf"); assert.match(readFileSync(join(p, "tour.html"), "utf8"), /Practice copy/);
+  rmSync(p, { recursive: true, force: true });
+});
+
 test("the pre-push check stops a push to main", () => {
   const far = join(base, "far.git"); run("git", ["init", "-q", "--bare", far]);
   git("remote", "set-url", "origin", far); git("config", "core.hooksPath", ".githooks");

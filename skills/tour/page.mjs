@@ -12,6 +12,7 @@
 // The first picture shows as a small one that opens in place. Its top left corner is what shows, so crop to the change.
 // "video": { "file": "tour.mp4", "poster": "tour-poster.jpg" } opens the page, and "at": 12 on a stop jumps to that second. video.mjs
 // makes all three. A video over 7 MB is too big to email: put it where the reader can open it and add "url" to it.
+// "practice": true allows links to this computer and prints "Practice copy" at the top, for a rehearsal before the app is live.
 // For a sprint demo, also: "goal", "who" on each stop, "missed": [], "decide": [].
 import { createRequire } from 'node:module'
 import { readFileSync, statSync, writeFileSync } from 'node:fs'
@@ -31,7 +32,7 @@ for (const s of stops) {
   if (typeof s.do !== 'string' || !s.do || !s.new) fail(`This stop needs do and new, one sentence each: ${s.do}`)
   if (s.do.length > 80 || s.new.length > 110) fail(`Too long. Keep do under 80 characters and new under 110: ${s.do}`)
   if (!/^https?:\/\//.test(s.url ?? '')) fail(`This stop needs a full link: ${s.do}`)
-  if (/\/\/(localhost|127\.)/.test(s.url)) fail(`This link only works on your computer: ${s.do}`)
+  if (!d.practice && /\/\/(localhost|127\.)/.test(s.url)) fail(`This link only works on your computer: ${s.do}. To rehearse before the app is live, add "practice": true`)
   for (const p of s.shots ?? []) if (!p.file || !p.alt) fail(`Each picture needs file and alt: ${s.do}`)
 }
 
@@ -93,7 +94,7 @@ details[open] .see{grid-column:2/-1;margin-top:10px}details[open] .see img,.othe
 @page{size:letter;margin:.7in}
 @media print{.film video,.at{display:none}.paper{display:block}.film img{width:3.2in}*{print-color-adjust:exact;-webkit-print-color-adjust:exact}body{font-size:11.5pt}main{padding:0;max-width:none}h1{font-size:24pt}.head{margin-top:20px}ol{margin-bottom:20px}summary,.row{padding:12px 0}.head,summary,.row{grid-template-columns:22px minmax(0,1fr) minmax(0,1fr)}li{break-inside:avoid}details[open] .see img,.others img{max-height:2.7in}.head :last-child{display:none}.small{font-size:11pt}}
 </style></head><body><main>
-<h1>${e(d.title)}</h1><p class="line">${e(d.line)}</p>${d.goal ? `<p class="goal"><b>Sprint goal:</b> ${e(d.goal)}</p>` : ''}
+${d.practice ? '<p><b>Practice copy. Do not send. Its links work only on the computer that made it.</b></p>' : ''}<h1>${e(d.title)}</h1><p class="line">${e(d.line)}</p>${d.goal ? `<p class="goal"><b>Sprint goal:</b> ${e(d.goal)}</p>` : ''}
 ${film}
 <div class="head"><span>What's new</span><span>Try it</span><span>See it</span></div>
 <ol>${stops.map(row).join('\n')}</ol>
@@ -114,9 +115,10 @@ if (stops.length > 8) console.log('More than 8 stops. Most readers will not fini
 if (html.length > 12e6) console.log('Over 12 MB. Shorten the video, or crop the pictures and save them as JPEG, or some mail servers will refuse it.')
 
 if (flag) {
-  const need = createRequire(join(resolve(project), 'package.json'))
+  let folder = '.'; try { folder = JSON.parse(readFileSync(join(resolve(project), 'checks.json'), 'utf8')).folder || '.' } catch {}
+  const needs = [project, join(project, folder)].map(p => createRequire(join(resolve(p), 'package.json')))
   let chromium
-  for (const k of ['playwright', '@playwright/test', 'playwright-core']) { try { chromium ??= need(k).chromium } catch {} }
+  for (const k of ['playwright', '@playwright/test', 'playwright-core']) for (const need of needs) { try { chromium ??= need(k).chromium } catch {} }
   if (!chromium) fail(`No PDF: Playwright is not installed in ${project}`)
   const b = await chromium.launch().catch(() => chromium.launch({ channel: 'chrome' })), p = await b.newPage(), pdf = resolve(here, `${name}.pdf`)
   await p.goto(pathToFileURL(out).href)
