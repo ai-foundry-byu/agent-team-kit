@@ -70,13 +70,15 @@ differs from what was approved.
 ### `page`: the Reviews page
 
 1. Push the branch. Do not run `gh pr create`: sending the draft opens the pull request.
-2. `node <this folder>/review.mjs send <the changes folder>`. It adds the repository, branch and commits, sends the pictures, and
-   opens the draft. If the page refuses, it says why: fix that and send again.
+2. `node <this folder>/review.mjs send <the changes folder>`. It adds the repository, branch and commits, puts the review on a
+   temporary branch on GitHub, waits for the page to take it in, and opens the draft. If the page refuses, it says why: fix that and send again.
+   Leave branches named `foundry-review/...` alone. The page deletes them.
 3. Tell the student, in one or two lines, what to look at first. Only they can see the draft. **They click Send for review.** Never
    click it for them. The page picks the reviewer from the files that changed.
 4. Once approved, it is merged from the page.
 
-No key yet? `review.mjs` says how to get one.
+There is no key to set up. If it says the page does not know whose GitHub account this is, the mentor adds the student's GitHub username on the
+Reviews page, under **GitHub accounts**. Give the student one line to send them.
 
 ### `github`: a pull request
 
@@ -98,12 +100,12 @@ team's, with the `release` skill.
 
 ## Fix
 
-**Read the review.** On the Reviews page: `node <this folder>/review.mjs read 12`, or no number for a draft. It prints the comments, their
-answers so far, and the author's own notes to you. On GitHub: `gh pr view 12 --comments`, and
+**Read the review.** On the Reviews page: `node <this folder>/review.mjs read 12`, or no number for this branch. It prints the comments
+the reviewer sent back. Notes on a draft that was never sent come with the prompt: the page's **Copy for Claude** button carries them. No notes there? Ask for them. On GitHub: `gh pr view 12 --comments`, and
 `gh api repos/<owner>/<repo>/pulls/12/comments` for the ones on lines.
 
 Work on that change's own branch. Fix what is clear. Where the student disagrees, help them say why in a sentence. Then do steps 2 to 6 again.
 
-- **Reviews page:** put a draft answer to each question in `answers`, by comment number. The author checks them before they go. Leave out a
-  comment whose answer they already wrote.
+- **Reviews page:** put a draft answer to each question in `answers`, by comment number. The author checks them before they go. If
+  they already wrote an answer on the page, theirs stays.
 - **GitHub:** answer each comment with what changed, and ask for another look.

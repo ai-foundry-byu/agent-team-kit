@@ -115,7 +115,8 @@ node <kit>/student-build/project.mjs protect <repo>
 | Reviewed on the Reviews page | `--reviews <the GitHub App's id>` | Passing checks and the page's own "Foundry review" check. The page holds the trust switch |
 
 The Reviews page is live for few projects so far. Use it only when the user says this project is set up there: add
-`"reviews": "<the app's address>"` to `foundry.json`, and the skills use it from then on.
+`"reviews": "<the app's address>"` to `foundry.json`, and the skills use it from then on. Then the mentor opens the Reviews page, clicks **GitHub accounts**,
+and enters each student's GitHub username. Without it, the page cannot tell whose change it is.
 
 A project in another organization, such as a client's own, is protected by whoever runs it, with the same rules.
 

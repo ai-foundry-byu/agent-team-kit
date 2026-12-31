@@ -2,8 +2,7 @@
 //   node --test tests/harness.test.mjs
 import test from "node:test";
 import assert from "node:assert/strict";
-import { spawn, spawnSync } from "node:child_process";
-import { createServer } from "node:http";
+import { spawnSync } from "node:child_process";
 import { mkdtempSync, mkdirSync, writeFileSync, chmodSync, readFileSync, existsSync, readdirSync, realpathSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, delimiter } from "node:path";
@@ -165,36 +164,47 @@ test("a release tag may add only the notes and the version, and only with the tr
   w("HANDOFF.md", "- **Trust switch:** off: the mentor approves risky changes and releases\n"); assert.match(ask("git push origin v1.0.1").out, /the mentor releases/);
 });
 
-test("a change goes to the Reviews page as a draft, and the key goes nowhere else", async () => {
-  const src = join(base, "towels"), far = join(base, "practice-towels.git"), rv = join(app, ".claude/skills/open-pr/review.mjs"), key = "frev_" + "k".repeat(43); mkdirSync(join(src, ".review/towels"), { recursive: true }); run("git", ["init", "-q", "--bare", far]);
-  const g = (...a) => { const r = run("git", ["-C", src, ...a]); assert.equal(r.code, 0, r.out); return r.out.trim(); };
-  // Not spawnSync: the page below answers from this same process.
-  const go = (args, more = {}) => new Promise((ok) => { const c = spawn(process.execPath, [rv, ...args], { cwd: src, env: { ...env, CI: "1", ...more } }); let out = ""; c.stdout.on("data", (d) => (out += d)); c.stderr.on("data", (d) => (out += d)); c.on("close", (code) => ok({ code, out })); });
-  const seen = [], server = createServer((q, a) => { let b = []; q.on("data", (d) => b.push(d)); q.on("end", () => { b = Buffer.concat(b); seen.push({ at: `${q.method} ${q.url}`, auth: q.headers.authorization, type: q.headers["content-type"], b }); const j = (c, o) => { a.writeHead(c, { "content-type": "application/json" }); a.end(JSON.stringify(o)); };
-    if (q.method === "PUT") return j(200, {}); if (q.headers.authorization !== `Bearer ${key}`) return j(401, {});
-    if (q.url.endsWith("/upload")) { const r = JSON.parse(b); return r.title === "bad" ? j(422, { error: "title: too short" }) : j(200, { upload: "u1", files: r.files.map((f) => ({ id: f.id, url: `/put/${f.id}` })) }); }
-    if (q.url.endsWith("/finish")) return j(200, { url: "/app/reviews/towels/draft/1" }); j(200, { review: null }); }); });
-  await new Promise((ok) => server.listen(0, "127.0.0.1", ok));
-  try {
-    g("init", "-q", "-b", "main"); g("config", "user.name", "T"); g("config", "user.email", "t@example.com"); g("config", `url.${far}.insteadOf`, "https://github.com/example/practice-towels.git"); g("remote", "add", "origin", "https://github.com/example/practice-towels.git");
-    const page = `http://127.0.0.1:${server.address().port}/app`, w = (f, t) => writeFileSync(join(src, f), t);
-    w(".gitignore", ".review/\n"); g("add", "-A"); g("commit", "-qm", "a"); assert.match((await go(["where"])).out, /^github/); assert.match((await go(["read"])).out, /reviewed on GitHub/);
-    w("foundry.json", JSON.stringify({ reviews: page })); g("add", "-A"); g("commit", "-qm", "b"); g("push", "-q", "-u", "origin", "main"); assert.match((await go(["where"])).out, /^page .*\/app\/reviews/);
-    const review = (more = {}) => w(".review/towels/review.json", JSON.stringify({ title: "Towels", changes: [{ id: "A", title: "x" }], risk: { seen: true }, files: [{ id: "ask-after", path: "a.png" }], ...more })); review(); w(".review/towels/a.png", "png");
-    const e = { FOUNDRY_REVIEW_KEY: key }, send = ["send", ".review/towels"]; let r = await go(send, e); assert.match(r.out, /This is main/);
-    g("switch", "-q", "-c", "count"); w("t.js", "1"); g("add", "-A"); g("commit", "-qm", "c"); assert.match((await go(send, e)).out, /git push -u origin count/); g("push", "-q", "-u", "origin", "count");
-    r = await go(send); assert.equal(r.code, 1); assert.match(r.out, /No review key/);
-    r = await go(send, { FOUNDRY_REVIEW_KEY: "frev_wrong" }); assert.match(r.out, /does not know this key/);
-    // A key saved for one site is not sent to another.
-    mkdirSync(join(home, ".claude-foundry"), { recursive: true }); const saved = join(home, ".claude-foundry/review-key.json"); writeFileSync(saved, JSON.stringify({ site: "https://elsewhere.example", FOUNDRY_REVIEW_KEY: key }));
-    seen.length = 0; assert.match((await go(["read"])).out, /No review key/); assert.equal(seen.length, 0);
-    writeFileSync(saved, JSON.stringify({ site: new URL(page).origin, FOUNDRY_REVIEW_KEY: key }));
-    r = await go(send); assert.equal(r.code, 0, r.out); assert.match(r.out, /only its author can see it: .*\/app\/reviews\/towels\/draft\/1/); assert.ok(!r.out.includes(key));
-    const up = JSON.parse(seen.find((x) => /upload$/.test(x.at)).b); assert.equal(up.repo, "example/practice-towels"); assert.equal(up.branch, "count"); assert.equal(up.commit, g("rev-parse", "HEAD")); assert.equal(up.base, g("rev-parse", "main")); assert.deepEqual(Object.keys(up.files[0]), ["id", "type", "bytes", "sha256"]);
-    const put = seen.find((x) => x.at.startsWith("PUT")); assert.equal(put.auth, undefined); assert.equal(put.type, "image/png"); assert.equal(String(put.b), "png");
-    review({ title: "bad" }); assert.match((await go(send)).out, /title: too short/); review({ files: [{ id: "x", path: "../../.gitignore" }] }); assert.match((await go(send)).out, /is not in/);
-    assert.match((await go(["read"])).out, /"review": null/);
-  } finally { server.close(); }
+test("a change goes to the Reviews page through GitHub, with no key", { skip: process.platform === "win32" && "the real gh is a program Windows can start; this stand-in is not" }, () => {
+  const src = join(base, "towels"), far = join(base, "practice-towels.git"), rv = join(app, ".claude/skills/open-pr/review.mjs"), bin = join(base, "bin3"), says = join(base, "gh-says.json"), calls = join(base, "gh-calls.txt");
+  for (const d of [join(src, ".review/towels"), join(src, ".hooks"), bin]) mkdirSync(d, { recursive: true }); run("git", ["init", "-q", "--bare", far]);
+  // A stand-in for gh: it answers from a file, and writes down what it was asked.
+  writeFileSync(join(bin, "gh.mjs"), `import fs from "node:fs"; const a = process.argv.slice(2).join(" "); fs.appendFileSync(${JSON.stringify(calls)}, a + "\\n"); const s = JSON.parse(fs.readFileSync(${JSON.stringify(says)}, "utf8"));
+    const v = a.includes("check-runs") ? s.runs : a.includes("/comments") ? s.comments : a.startsWith("pr view") ? s.pr : null; if (!v) process.exit(1); console.log(JSON.stringify(v));`);
+  writeFileSync(join(bin, "gh"), `#!/bin/sh\nexec "${process.execPath}" "${join(bin, "gh.mjs")}" "$@"\n`); chmodSync(join(bin, "gh"), 0o755);
+  const g = (...a) => { const r = run("git", ["-C", src, ...a]); assert.equal(r.code, 0, r.out); return r.out.trim(); }, w = (f, t) => writeFileSync(join(src, f), t), gh = (o) => writeFileSync(says, JSON.stringify(o));
+  const go = (args, more = {}) => run(process.execPath, [rv, ...args], { cwd: src, env: { ...env, PATH: [bin, env.PATH].join(delimiter), CI: "1", REVIEW_WAIT_SECONDS: "5", ...more } });
+  const run1 = (conclusion, summary = "") => ({ runs: { check_runs: [{ status: "completed", conclusion, details_url: "https://reviews.example/app/reviews/towels/draft/1", output: { summary } }] } });
+  g("init", "-q", "-b", "main"); g("config", "user.name", "T"); g("config", "user.email", "t@example.com"); g("config", `url.${far}.insteadOf`, "https://github.com/example/practice-towels.git"); g("remote", "add", "origin", "https://github.com/example/practice-towels.git");
+  w(".gitignore", ".review/\n.hooks/\n"); g("add", "-A"); g("commit", "-qm", "a"); assert.match(go(["where"]).out, /^github/); assert.match(go(["read"]).out, /reviewed on GitHub/);
+  w("foundry.json", JSON.stringify({ reviews: "https://reviews.example/app" })); g("add", "-A"); g("commit", "-qm", "b"); g("push", "-q", "-u", "origin", "main"); assert.match(go(["where"]).out, /^page https:\/\/reviews\.example\/app\/reviews/);
+  const review = (more = {}) => w(".review/towels/review.json", JSON.stringify({ title: "Towels", changes: [{ id: "A", title: "x" }], risk: { seen: true }, files: [{ id: "ask-after", path: "a.png" }], ...more })); review(); w(".review/towels/a.png", "png");
+  const send = ["send", ".review/towels"], at = "foundry-review/count"; gh(run1("success"));
+  assert.match(go(send).out, /This is main/);
+  g("switch", "-q", "-c", "count"); w("t.js", "1"); g("add", "-A"); g("commit", "-qm", "c"); assert.match(go(send).out, /git push -u origin count/); g("push", "-q", "-u", "origin", "count");
+  // The project's own checks stop every ordinary push, and do not run for this one.
+  w(".hooks/pre-push", "#!/bin/sh\necho CHECKS RAN\nexit 1\n"); chmodSync(join(src, ".hooks/pre-push"), 0o755); g("config", "core.hooksPath", ".hooks"); assert.match(run("git", ["-C", src, "push", "origin", "count:other"]).out, /CHECKS RAN/);
+  const before = [g("rev-parse", "HEAD"), g("branch", "--show-current"), g("branch", "--list"), g("status", "--porcelain")];
+  let r = go(send); assert.equal(r.code, 0, r.out); assert.match(r.out, /only its author can see it: https:\/\/reviews\.example\/app\/reviews\/towels\/draft\/1/); assert.doesNotMatch(r.out, /CHECKS RAN/);
+  assert.deepEqual([g("rev-parse", "HEAD"), g("branch", "--show-current"), g("branch", "--list"), g("status", "--porcelain")], before, "nothing here moved");
+  const there = (...a) => run("git", ["-C", far, ...a]).out.trim();
+  assert.equal(there("rev-list", "--count", at), "1"); assert.deepEqual(there("ls-tree", "-r", "--name-only", at).split("\n"), ["files/ask-after", "review.json", "vercel.json"]); assert.equal(there("show", `${at}:files/ask-after`), "png"); assert.match(there("show", `${at}:vercel.json`), /"deploymentEnabled": false/);
+  const up = JSON.parse(there("show", `${at}:review.json`)); assert.deepEqual([up.repo, up.branch, up.commit, up.base], ["example/practice-towels", "count", g("rev-parse", "HEAD"), g("rev-parse", "main")]); assert.deepEqual(Object.keys(up.files[0]), ["id", "type", "bytes", "sha256"]);
+  // It waits on the commit it pushed, and each try is a new one.
+  const first = there("rev-parse", at); assert.match(readFileSync(calls, "utf8"), new RegExp(`commits/${first}/check-runs`)); go(send); assert.notEqual(there("rev-parse", at), first);
+  // What the page says reaches the person, and so does silence.
+  gh(run1("failure", "The Foundry app does not know whose GitHub account sam is.")); r = go(send); assert.equal(r.code, 1); assert.match(r.out, /does not know whose GitHub account sam is/);
+  gh({ runs: { check_runs: [] } }); r = go(send, { REVIEW_WAIT_SECONDS: "1" }); assert.equal(r.code, 1); assert.match(r.out, /has not answered\. .*safe to run this again/);
+  // A key never leaves this computer.
+  const now = there("rev-parse", at); review({ title: `k ${"sk-ant-"}${"a1B2".repeat(10)}` }); r = go(send); assert.match(r.out, /a real key in review\.json/); assert.doesNotMatch(r.out, /a1B2/);
+  w(".review/towels/l.html", `<!doctype html>${"ghp_"}${"a1B2".repeat(9)}`); review({ files: [{ id: "l", path: "l.html" }] }); assert.match(go(send).out, /a real key in l\.html/); assert.equal(there("rev-parse", at), now);
+  review({ files: [{ id: "x", path: "../../.gitignore" }] }); assert.match(go(send).out, /is not in/); review({ files: [{ id: "../x", path: "a.png" }] }); assert.match(go(send).out, /short name in lower case/);
+  // What the reviewer sent back: the newest whole set, from the page's App and nobody else.
+  assert.match(go(["read"]).out, /"review": null/);
+  const head = g("rev-parse", "HEAD"), set = (text, round, n = 1, commit = head) => { const d = Buffer.from(JSON.stringify({ commit, comments: [{ number: 1, kind: "must", text }], overall: [] })).toString("base64"), k = Math.ceil(d.length / n); return Array.from({ length: n }, (_, i) => ({ user: { type: "Bot", login: "foundry-reviews[bot]" }, body: `x\n\n<!-- review-feedback:1 ${round} ${i + 1}/${n} ${d.slice(i * k, (i + 1) * k)} -->` })); };
+  const pr = { number: 7, state: "OPEN", headRefOid: head }, fake = (c, user) => ({ ...c, user }), read = (...comments) => { gh({ pr, comments: [comments] }); return go(["read", "7"]).out; };
+  let out = JSON.parse(read(...set("older", "r1"), ...set("the newest words", "r2", 3), fake(set("from a person", "r3")[0], { type: "User", login: "foundry-reviews" }), fake(set("from another app", "r4")[0], { type: "Bot", login: "github-actions[bot]" })));
+  assert.equal(out.review.comments[0].text, "the newest words"); assert.equal(out.review.number, 7); assert.equal(out.review.note, undefined);
+  assert.match(JSON.parse(read(...set("a", "r1", 1, "f".repeat(40)))).review.note, /newer commits/); assert.match(read(...set("words", "r1", 3).slice(1)), /did not reach GitHub/); assert.deepEqual(JSON.parse(read()).review.comments, []);
 });
 
 test("the skills agree: each says what comes before and after, and every command they name exists", () => {

@@ -57,11 +57,11 @@ Tell them where things go, in five lines, from [`WHERE-THINGS-GO.md`](../../../d
 2. **The shared library,** if `HANDOFF.md` links to one: open the link in the Foundry Chrome profile, where they sign in with their BYU account, and look for the
    client's files. If it says they need access, give them one line for the mentor. If there is no link, this project does not have one yet.
 
-**Reviews.** Run `node <the open-pr skill's folder>/review.mjs where`. If it says `page`:
+**Reviews.** Run `node <the open-pr skill's folder>/review.mjs where`. If it says `page`, there is no key to set up:
 
-1. Open that address. They sign in to the Foundry app, click **Key for Claude Code**, then **Copy**.
-2. Run `review.mjs key`. It takes the key from the clipboard and saves it outside every project. They never paste it into the chat, and you never print it.
-3. `review.mjs read` should print `"review": null`.
+1. Open that address. They sign in to the Foundry app, and should see **Reviews**. If not, they are not on the project's team yet: give them one line for the mentor.
+2. Run `gh api user --jq .login`. Ask the student to send that username to the mentor, who adds it on the Reviews page under **GitHub accounts**. That is how the
+   page knows a change is theirs. If the mentor already did it when inviting them, skip this.
 
 If it says `github`, there is nothing to set up.
 
