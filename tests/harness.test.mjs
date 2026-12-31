@@ -168,7 +168,8 @@ test("the database check reads change files, and rebuild refuses a database that
     put("stay.cjs", "console.log('app ' + process.pid); setInterval(() => {}, 1000)");
     const p = spawn(process.execPath, [db, "run", "node", "stay.cjs"], { cwd: app, env }), pid = await new Promise((ok) => { let s = ""; p.stdout.on("data", (d) => { s += d; const m = /app (\d+)\n/.exec(s); if (m) ok(+m[1]); }); });
     const over = new Promise((ok) => p.on("exit", ok)); p.kill(); await over; await new Promise((ok) => setTimeout(ok, 300));
-    assert.throws(() => process.kill(pid, 0), /ESRCH/);
+    let left = true; try { process.kill(pid, 0); process.kill(pid, "SIGKILL"); } catch { left = false; }
+    assert.equal(left, false, "the app was still running after run was stopped");
   }
   // Containers stopped in Docker: Supabase says it is already running, so it is stopped and started again, keeping the data.
   if (process.platform !== "win32") {
