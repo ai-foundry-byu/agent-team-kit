@@ -1,4 +1,4 @@
-# Screen diff
+# Screens diff
 
 The real screen today, next to after the change.
 

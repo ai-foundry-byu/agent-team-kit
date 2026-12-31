@@ -1,6 +1,6 @@
 ---
 name: changes
-description: Show what a piece of work changes, as up to five diffs a person can judge without reading code. Screen (what people see), App logic (how it works underneath), Schema (tables, and who can see what), Data (real records) and Code. Works out which apply, draws Today next to After with numbered changes, and puts them on one "What changed" page. Use when the user says "/changes", "what changed?", "show me the change", "before and after", "app logic diff", "data diff", "schema diff", or "UI diff". Other skills use it too, such as open-pr, fix-bug and tour. For the plain code diff only, use the tool's own /diff.
+description: Show what a piece of work changes, as up to five diffs a person can judge without reading code. Screens (what people see), App logic (how it works underneath), Schema (tables, and who can see what), Data (real records) and Code. Works out which apply, draws Today next to After with numbered changes, and puts them on one "What changed" page. Use when the user says "/changes", "what changed?", "show me the change", "before and after", "app logic diff", "data diff", "schema diff", or "UI diff". Other skills use it too, such as open-pr, fix-bug and tour. For the plain code diff only, use the tool's own /diff.
 ---
 
 # changes, show what changed
@@ -22,7 +22,7 @@ This skill does not change the app, change a record, or send anything.
 
 | Diff | The question it answers | How to make it |
 |---|---|---|
-| **Screen** | What will people see differently? | [`screen.md`](./screen.md) |
+| **Screens** | What will people see differently? | [`screen.md`](./screen.md) |
 | **App logic** | What does the app do differently underneath? | [`app-logic.md`](./app-logic.md) |
 | **Schema** | Did the tables change, or who can see or change what? | [`schema.md`](./schema.md) |
 | **Data** | Which real records change, and can it be undone? | [`data.md`](./data.md) |
@@ -81,7 +81,7 @@ Keep the pictures small: crop to the part that changed.
 ## What changed
 1. <one line each, numbered as in the pictures>
 
-## Screen | App logic | Schema | Data        <- only the ones that apply
+## Screens | App logic | Schema | Data        <- only the ones that apply
 <Today next to After>
 
 ## Careful look

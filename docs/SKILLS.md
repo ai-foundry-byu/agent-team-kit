@@ -75,7 +75,7 @@ requests, run `regression-check` and `changes` where the table says `open-pr`.
 
 ## `changes`, show a change to someone who does not read code
 
-**What it does.** Works out which of five diffs a piece of work needs (Screen, Flow, Schema, Data, Code), and makes one page with Today next to After and every change numbered. It runs when the work is done, and checks that what was built is what was approved. It records the files it describes, so `open-pr`, `release` and `tour` can tell whether the page is still true.
+**What it does.** Works out which of five diffs a piece of work needs (Screens, App logic, Schema, Data, Code), and makes one page with Today next to After and every change numbered. It runs when the work is done, and checks that what was built is what was approved. It records the files it describes, so `open-pr`, `release` and `tour` can tell whether the page is still true.
 
 **Why the pattern matters.** When agents write the code, the reviewer's job is to judge the effect. A code diff hides a permission change and says nothing about records in the live database. A Data diff gets its own approval, because undoing the code does not undo it.
 
