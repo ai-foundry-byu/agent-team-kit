@@ -176,7 +176,7 @@ agent-team-kit/
     ├── MOCKUP-SHELLS-SPEC.md     # stack-agnostic build spec: freeze a real page into an editable mockup shell
     ├── DEMO-MODE-SPEC.md         # stack-agnostic build spec: a private, full, synthetic copy of the app for every user
     ├── IMPERSONATION-SPEC.md     # stack-agnostic build spec: view any page as any user (or role), one full-width bar with an exit
-    ├── SIGN-IN-SPEC.md           # setup spec: Continue with Google on Supabase, and what to change with a new address
+    ├── SIGN-IN-SPEC.md           # setup spec: Google, magic link and password on Supabase, and what to change with a new address
     ├── CRAWLERS-SPEC.md          # stack-agnostic build spec: the route/action/browser error crawlers
     ├── WALKS-AND-SWEEPS-SPEC.md  # stack-agnostic build spec: judged browser passes + report + ticket filing
     ├── DISPOSABLE-ENVIRONMENT.md # where agents drive: disposable target, fidelity, graded prod posture
