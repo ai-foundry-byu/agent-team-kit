@@ -15,31 +15,43 @@ import datetime as dt, json, os, queue, subprocess, sys, threading, time
 OUT = os.path.join(os.path.expanduser(os.environ.get("LISTEN_HOME", "~/calls")), "yogurt")
 HELPERS = [os.environ.get("YOGURT_MCP", ""),
            "/Applications/Yogurt.app/Contents/Resources/bin/yogurt-mcp",
-           os.path.expandvars(r"%LOCALAPPDATA%\Programs\Yogurt\resources\bin\yogurt-mcp.exe"),
-           os.path.expandvars(r"%PROGRAMFILES%\Yogurt\resources\bin\yogurt-mcp.exe"),
            os.path.expanduser("~/.config/Yogurt/bin/yogurt-mcp")]
+WIN = sys.platform == "win32"
+QUIET = {"creationflags": subprocess.CREATE_NO_WINDOW} if WIN else {}
 
 CHANGED = ("Yogurt answered in a form this script does not know, probably after an update, so its words cannot be read live. "
            "It is most likely still recording.")
+GONE = "Yogurt closed the connection." + " Quit Yogurt from its icon near the clock, and open it again." * (sys.platform == "win32")
 LATE = "Yogurt is recording but not transcribing live, so the words come after the call."
 
 
 def is_open():
     """Is the app running? Checked first, so nothing here ever starts it."""
     if os.environ.get("YOGURT_MCP"): return True
-    if sys.platform == "win32":
-        return "Yogurt.exe" in subprocess.run(["tasklist", "/FI", "IMAGENAME eq Yogurt.exe"], capture_output=True, text=True).stdout
+    if WIN:
+        return b"Yogurt.exe" in subprocess.run(["tasklist", "/FI", "IMAGENAME eq Yogurt.exe"], capture_output=True, **QUIET).stdout
     return subprocess.run(["pgrep", "-x", "Yogurt"], capture_output=True).returncode == 0
+
+
+def helpers():
+    """Where the helper may be. On Windows the person can choose the folder, and Yogurt writes down where its program is."""
+    if not WIN: return HELPERS
+    apps = [os.path.expandvars(r"%LOCALAPPDATA%\Programs\Yogurt")]
+    try:
+        with open(os.path.expandvars(r"%APPDATA%\Yogurt\mcp-launch"), encoding="utf-8") as f: apps.insert(0, os.path.dirname(f.read().strip()))
+    except (OSError, ValueError): pass
+    return HELPERS[:1] + [os.path.join(a, r"resources\bin\yogurt-mcp.exe") for a in apps]
 
 
 class Yogurt:
     """One conversation with Yogurt's helper: a line of JSON out, a line of JSON back."""
     def __init__(self):
-        helper = next((h for h in HELPERS if h and os.path.exists(h)), None)
+        helper = next((h for h in helpers() if h and os.path.exists(h)), None)
         if not helper: raise RuntimeError("Yogurt is open, but its helper (yogurt-mcp) is not where it used to be, probably after an update. Set YOGURT_MCP to its path.")
         cmd = [sys.executable, helper] if helper.endswith(".py") else [helper]
         self.p = subprocess.Popen(cmd, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
-                                  text=True, encoding="utf-8", bufsize=1)
+                                  text=True, encoding="utf-8", bufsize=1, **QUIET,
+                                  env={**os.environ, "YOGURT_MCP_NO_LAUNCH": "1"} if WIN else None)  # never opens a closed Yogurt
         self.n, self.q = 0, queue.Queue()
         threading.Thread(target=self._read, daemon=True).start()
         self.ask("initialize", {"protocolVersion": "2025-06-18", "capabilities": {},
@@ -52,7 +64,7 @@ class Yogurt:
 
     def send(self, m):
         try: self.p.stdin.write(json.dumps(m) + "\n"); self.p.stdin.flush()
-        except OSError: raise RuntimeError("Yogurt closed the connection.")
+        except OSError: raise RuntimeError(GONE)
 
     def ask(self, method, params):
         self.n += 1
@@ -61,7 +73,7 @@ class Yogurt:
         while True:
             try: line = self.q.get(timeout=max(0.1, until - time.time()))
             except queue.Empty: raise RuntimeError("Yogurt did not answer. Is it open?")
-            if line is None: raise RuntimeError("Yogurt closed the connection.")
+            if line is None: raise RuntimeError(GONE)
             try: m = json.loads(line)
             except ValueError: continue
             if m.get("id") != self.n: continue
@@ -149,6 +161,7 @@ def run(tell):
 
 
 def main(a):
+    if WIN: sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     if a[:1] == ["check"]: return print(once()[1])
     run(lambda s: print(f"{dt.datetime.now():%H:%M:%S} {s}", flush=True))
 

@@ -1,6 +1,6 @@
 ---
 name: listen
-description: Listen live in one of two modes. CALL mode ("/listen") follows a meeting with other people through a local transcript and screen snapshots, and makes this conversation the cockpit for it, answering questions about what is being said, looking at the screen, researching and building what comes up with background agents while the call is still going, and bringing the user the key decisions. SOLO mode ("/listen solo") follows the user alone, clicking through an app and saying aloud what works and what does not, and turns each remark into a sorted, pictured list and fixes. Use when the user says "/listen", "/listen solo", "listen while I walk the app", "I'm going to click through this and talk", "listen to my call", "I'm on a call", "follow this meeting", "snap", "what did they just say", or "that call wrapped up" while one is being followed. Needs a Mac, and Yogurt (free) or Wispr Flow to write the words down.
+description: Listen live in one of two modes. CALL mode ("/listen") follows a meeting with other people through a local transcript and screen snapshots, and makes this conversation the cockpit for it, answering questions about what is being said, looking at the screen, researching and building what comes up with background agents while the call is still going, and bringing the user the key decisions. SOLO mode ("/listen solo") follows the user alone, clicking through an app and saying aloud what works and what does not, and turns each remark into a sorted, pictured list and fixes. Use when the user says "/listen", "/listen solo", "listen while I walk the app", "I'm going to click through this and talk", "listen to my call", "I'm on a call", "follow this meeting", "snap", "what did they just say", or "that call wrapped up" while one is being followed. Needs a Mac with Yogurt (free) or Wispr Flow to write the words down, or a Windows computer with Yogurt.
 ---
 
 # listen, on a call or on your own
@@ -22,11 +22,16 @@ at a time, so every reply is short, leads with the answer, and is something they
 
 `CALL=<this skill's folder>/scripts/call.py`, run with `python3`.
 
+**On Windows,** `python3` often only points to the Microsoft Store. Try `py -3 --version`, then `python --version`, then
+`python3 --version`. Use the first that answers with 3.9 or later wherever this page says `python3`. Write paths with forward slashes, in quotes: they
+work in both PowerShell and Git Bash.
+
 ## Setup, once per machine
 
-1. macOS, Python 3.9 or later, Claude Code with the Monitor tool and background agents.
+1. A Mac, or Windows 10 or 11. Python 3.9 or later. Claude Code with the Monitor tool and background agents. On Windows, Monitor needs
+   [Git Bash](https://git-scm.com/downloads/win).
 2. One of the two apps below, to write the words down. The script finds whichever is recording by itself.
-3. Allow Screen Recording for the terminal app: System Settings, Privacy & Security.
+3. On a Mac, allow Screen Recording for the terminal app: System Settings, Privacy & Security. Windows does not ask.
 4. `python3 $CALL check`, and open the picture it takes.
 
 | | [Yogurt](https://github.com/FrigadeHQ/yogurt) | [Wispr Flow](https://wisprflow.ai) |
@@ -35,7 +40,7 @@ at a time, so every reply is short, leads with the answer, and is something they
 | **Cost** | Free and open source | Free plan with weekly limits, then paid. Dictation and meetings are counted separately |
 | **Where the audio goes** | Its makers say it stays on your computer | Wispr's cloud. In its privacy settings, turn off use of your data for training |
 | **Accuracy, in our one short test** | Good. Got most of the names wrong in a hard sentence; add yours in its Dictionary settings | Better, above all on names |
-| **Computer** | Apple silicon (M1 or later), macOS 14.4 or later, 8 GB of memory, several GB of disk. A slow one gets the words only after the call | macOS 13 or later |
+| **Computer** | Apple silicon (M1 or later), macOS 14.4 or later, 8 GB of memory, several GB of disk. A slow one gets the words only after the call. Or [Windows](#yogurt-on-windows) | macOS 13 or later. This skill does not read it on Windows |
 | **Main risk** | New (November 2026), and mostly two people's work | The file it writes is undocumented, so an update can break this (last seen working: 1.6) |
 
 Both hear the other side through headphones. Limits and prices change: check them before a class or team adopts one.
@@ -51,6 +56,20 @@ Install it for every project with `cp -R skills/listen ~/.claude/skills/`.
 **Two modes.** On a call, follow this page. When the user is alone, walking an app and saying what they see
 ("solo", "just me", "I'm going to walk the app"), read [`solo.md`](./solo.md) first: it changes what starts work, when to speak, and
 how it ends. If a solo walk turns out to have other people in it, say so and switch to this page.
+
+### Yogurt on Windows
+
+- **Computer:** 64-bit Windows 10 (version 2004) or 11, 8 GB of memory, a processor with at least 4 cores or graphics it can use,
+  and 5 to 12 GB of disk for its models. A slow one gets the words only after the call. Install it a day early, since the models are a large download.
+- **Installing:** take `Yogurt-windows-x64-setup.exe` from [its releases](https://github.com/FrigadeHQ/yogurt/releases). Windows may say it
+  protected your PC. Choose More info, check that the publisher is Frigade Inc., then Run anyway. It does not need an administrator.
+- **It must be open** before you start. The script never opens it.
+- **It hears the other people** by recording what the computer plays, through the default output and the default communication device. If the
+  call plays through some other device, choose the default one in the call app.
+- **If it closed the connection,** or an update just ran, quit Yogurt from its icon near the clock and open it again.
+- **How far this is tested:** this skill followed whole test calls on Windows machines in the cloud, and Yogurt recorded the computer's sound
+  there. Real speech, turned into words live and followed on a student's laptop, has not been tested. Before the first call, make a
+  test recording with a video playing as the other person, and run `check`.
 
 ## 1. Before starting
 
@@ -78,7 +97,7 @@ What is said becomes the next tasks. When the project has a `HANDOFF.md`, these 
   in its folder in OneDrive when they say yes. If there is none, they stay in `~/calls` on that computer. Pictures stay there either way.
   [Where everything goes](../../docs/WHERE-THINGS-GO.md).
 
-**No Mac, or not Claude Code?** The live part does not run there. Use the meeting tool's own transcript, with the same
+**Not Claude Code, or no Yogurt or Wispr Flow?** The live part does not run there. Use the meeting tool's own transcript, with the same
 permission. Afterward, give the agent that file and say "work this call": do sections 4 and 6 from it.
 
 ## 2. Start
