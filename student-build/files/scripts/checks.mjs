@@ -52,10 +52,10 @@ for (const head of heads) for (const line of git("log", "-p", "--no-color", "--u
   else if (line.startsWith("+") && (KEY.some((k) => k.test(line)) || admin(line)))
     fail(`a commit adds something shaped like a real key, in ${file}. Tell your mentor, and replace the key first. Taking it out in a new commit is not enough, because the old commit still has it. On that branch:
   1. Take the key out of the file.
-  2. git add -A
+  2. git add that file
   3. git reset --soft ${base ? `$(git merge-base ${base} HEAD)` : "<the last commit without it>"}
   4. git commit
-Steps 3 and 4 turn the branch's commits into one that never had it.`);
+Steps 3 and 4 turn the branch's commits into one that never had it. If the branch was already on GitHub: git push --force-with-lease`);
 }
 console.log("ok  no keys or .env files in these commits");
 if (only) process.exit(0);

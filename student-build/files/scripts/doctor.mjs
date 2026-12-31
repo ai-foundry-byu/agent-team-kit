@@ -101,7 +101,7 @@ if (all.playwright || all["@playwright/test"]) {
   if (where) existsSync(where) ? ok("Playwright has its browser") : note("Playwright has no browser yet. /user-test, /tour and /receipts need it: npx playwright install chromium");
 } else if (all["playwright-core"]) note("This project has playwright-core, which uses the Chrome already on this computer. /user-test, /tour and /receipts work with it if Chrome is installed.");
 else if (!Object.keys(all).length) note("Playwright is not in this project, which has no packages. /user-test, /tour and /receipts need it: install it in a temporary folder outside the project when one of them asks.");
-else note("Playwright is not in this project. /user-test, /tour and /receipts need it: npm i -D playwright, then npx playwright install chromium");
+else note("Playwright is not in this project. /user-test, /tour and /receipts need it. Ask your mentor before adding it: npm i -D playwright, then npx playwright install chromium");
 out("ffmpeg", "-version") ? ok("ffmpeg, for tour videos") : note(`ffmpeg is missing. The /tour video needs it: ${mac ? "brew install ffmpeg" : win ? "winget install Gyan.FFmpeg" : "sudo apt install ffmpeg"}`);
 if (win && spawnSync("bash", ["--version"], { stdio: "ignore" }).status !== 0) note("Git Bash was not found. It comes with Git for Windows (https://git-scm.com/downloads/win), and some skills write their commands for it. /listen needs it to follow a call.");
 if (win) {

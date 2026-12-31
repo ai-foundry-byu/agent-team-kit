@@ -181,6 +181,9 @@ test("the changes script sorts a change and knows when its page is out of date",
   r = node(c, "--still", "changes/x"); assert.match(r.out, /SAME/);
   put("web/page.tsx", "export default () => <button>Send</button>\n");
   r = node(c, "--still", "changes/x"); assert.match(r.out, /DIFFERENT/);
+  // Words on a page that are set from ordinary code count as a screen.
+  put("web/box.ts", "export const a = 1;\n"); assert.doesNotMatch(node(c).out, /screen[^\n]*box\.ts/i);
+  put("web/box.ts", "box.placeholder = 'Ask a question';\n"); assert.match(node(c).out, /screens?\s+(yes|.*box\.ts)/i);
   // The rules are text files, and changing one is still risky.
   put("HANDOFF.md", readFileSync(join(app, "HANDOFF.md"), "utf8") + "\nx\n"); assert.match(node(c).out, /HANDOFF\.md: on the project's list of risky files/);
 });

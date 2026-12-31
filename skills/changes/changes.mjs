@@ -61,6 +61,8 @@ const ROWS = /^\s*(update\s+[\w."]+\s+set|insert\s+into|delete\s+from|truncate|m
 // Many small apps keep their tables and pages in ordinary code files.
 const TABLES = /\b(create\s+(unique\s+)?(table|index)|alter\s+table)\b/i, NEAR_TABLE = /\bcreate\s+table\b/i, COLUMN = /^\s*["'`]?\w+["'`]?\s+(text|integer|int|bigint|real|numeric|boolean|uuid|jsonb?|date|timestamp\w*|varchar|char|blob)\b(?!\s*[:=(]\s*[^)\d])/im;
 const MARKUP = /<(a|b|body|button|dd|div|dl|dt|fieldset|footer|form|h[1-6]|header|img|input|label|li|main|nav|ol|option|p|section|select|small|span|strong|summary|svg|table|tbody|td|textarea|th|tr|ul)(\s[^<]*)?>/i;
+// Code that sets what a page shows without any markup in the line.
+const SHOWS = /\.(placeholder|textContent|innerText|innerHTML|ariaLabel|className|classList|style)\b|\bcreateElement\(/;
 const RULES = /\b(create|alter|drop)\s+policy\b|row level security|^\s*(grant|revoke)\s/im;
 const ACCESS = /(^|[/_.-])(auth\w*|permissions?|roles?|polic(y|ies)|middleware|session|login|sign-?in|access)([/_.-]|$)/i;
 const OUTSIDE = /\b(sendMail|sendEmail|resend|twilio|stripe|webhook)\b|payment/i;
@@ -88,7 +90,7 @@ for (const c of list) {
   const sql = MIGRATION.test(c.file) || (code && (TABLES.test(text) || (NEAR_TABLE.test(whole) && COLUMN.test(text))));
   if (sql) why.schema.push(c.file);
   if ((MIGRATION.test(c.file) && ROWS.test(text)) || /backfill|data-changes\//i.test(c.file)) why.data.push(c.file), look.push(`${c.file}: adds, changes or removes records`);
-  if (SCREEN.test(c.file) || (code && MARKUP.test(text))) why.screen.push(c.file);
+  if (SCREEN.test(c.file) || (code && (MARKUP.test(text) || SHOWS.test(text)))) why.screen.push(c.file);
   if (!MIGRATION.test(c.file) && CODE.test(c.file) && (!SCREEN.test(c.file) || /\b(fetch|onsubmit|action=|use server|mutate|insert|update|delete)\b/i.test(text))) why.logic.push(c.file);
   if (RULES.test(text) || ACCESS.test(c.file)) look.push(`${c.file}: who can see or do what`);
   if (OUTSIDE.test(text)) look.push(`${c.file}: money, or messages to real people`);
