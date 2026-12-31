@@ -93,8 +93,12 @@ if (all.playwright || all["@playwright/test"]) {
   if (where) existsSync(where) ? ok("Playwright has its browser") : note("Playwright has no browser yet. /user-test, /tour and /receipts need it: npx playwright install chromium");
 } else note("Playwright is not in this project. /user-test, /tour and /receipts need it: npm i -D playwright, then npx playwright install chromium");
 out("ffmpeg", "-version") ? ok("ffmpeg, for tour videos") : note(`ffmpeg is missing. The /tour video needs it: ${mac ? "brew install ffmpeg" : win ? "winget install Gyan.FFmpeg" : "sudo apt install ffmpeg"}`);
-if (win && spawnSync("bash", ["--version"], { stdio: "ignore" }).status !== 0) note("Git Bash was not found. It comes with Git for Windows (https://git-scm.com/downloads/win), and some skills write their commands for it.");
-if (win) note("/listen cannot follow a call live on Windows yet. It works from the transcript after the call.");
+if (win && spawnSync("bash", ["--version"], { stdio: "ignore" }).status !== 0) note("Git Bash was not found. It comes with Git for Windows (https://git-scm.com/downloads/win), and some skills write their commands for it. /listen needs it to follow a call.");
+if (win) {
+  // Windows has a python3 that only points to the Store, so each name is asked for its version.
+  const py = ["py -3", "python", "python3"].find((c) => /^Python 3\.(9|\d\d)/.test(out(...c.split(" "), "--version")));
+  py ? ok(`Python, for /listen. On this computer it is called ${py}`) : note("Python is missing. /listen needs it: winget install Python.Python.3.13");
+}
 if (mac && !out("python3", "--version")) note("Python is missing. /listen needs it: xcode-select --install");
 if (existsSync(".vercel") || existsSync("vercel.json")) spawnSync("vercel --version", { shell: true, stdio: "ignore" }).status === 0 ? ok("Vercel command line tool, for whoever releases") : note("The Vercel command line tool is missing. Only whoever releases needs it: npm i -g vercel");
 
