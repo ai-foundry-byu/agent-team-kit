@@ -105,8 +105,10 @@ team's, with the `release` skill.
 the reviewer sent back. Notes on a draft that was never sent come with the prompt: the page's **Copy for Claude** button carries them. No notes there? Ask for them. On GitHub: `gh pr view 12 --comments`, and
 `gh api repos/<owner>/<repo>/pulls/12/comments` for the ones on lines.
 
-Work on that change's own branch. Fix what is clear. Where the student disagrees, help them say why in a sentence. Then do steps 2 to 6 again.
+Work on that change's own branch. Fix what is clear. Where the student disagrees, help them say why in a sentence. Then do steps 2 to 6 again. If only the
+"What changed" page or its description changed, skip step 3: the checks before a push are enough.
 
 - **Reviews page:** put a draft answer to each question in `answers`, by comment number. The author checks them before they go. If
   they already wrote an answer on the page, theirs stays.
-- **GitHub:** answer each comment with what changed, and ask for another look.
+- **GitHub:** a push does not change the description, so send it again: `gh pr edit <number> --body-file <the page>`, with the picture addresses on the
+  new commit. Answer each comment with what changed. Then ask for another look: `gh pr edit <number> --add-reviewer <username>`.
