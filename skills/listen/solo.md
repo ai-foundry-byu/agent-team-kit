@@ -9,6 +9,8 @@ everything this page does not change.
 
     python3 $CALL start <app name> --solo
 
+On Windows, `SKILL.md` says what to write in place of `python3`.
+
 Then `follow` under Monitor, as usual. Every word from the microphone is the user's. Snapshots are checked every 5
 seconds, and each batch shows the picture that was on screen as each thing was said. Sound from the
 computer (a video, a notification) is labelled "Computer sound" and is not feedback.

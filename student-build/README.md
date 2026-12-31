@@ -80,8 +80,8 @@ author sees a private draft and sends it, and the reviewer comments and approves
 | Another agent that reads `AGENTS.md` | Yes | By asking it to read the file | No | Yes | Yes |
 | No agent | | | No | Yes | Yes |
 
-`listen` follows a call live only in Claude Code on a Mac with [Yogurt](https://github.com/FrigadeHQ/yogurt) (free) or [Wispr Flow](https://wisprflow.ai). Elsewhere it works
-from the meeting tool's transcript afterward.
+`listen` follows a call live only in Claude Code, on a Mac with [Yogurt](https://github.com/FrigadeHQ/yogurt) (free) or [Wispr Flow](https://wisprflow.ai), or on
+Windows with Yogurt. Elsewhere it works from the meeting tool's transcript afterward.
 
 The skills are copied to `.claude/skills` and `.agents/skills`, because each tool looks in its own place and
 linked folders are unreliable on Windows. `scripts/doctor.mjs` says so if the two drift apart.

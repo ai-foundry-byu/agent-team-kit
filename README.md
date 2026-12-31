@@ -130,7 +130,7 @@ The shared library is being tried on one client first. [The details](./docs/WHER
 
 ## What is not finished
 
-- `/listen` follows a call live only on a Mac. On Windows it works from the transcript afterward.
+- `/listen` follows a call live on a Mac, and now on Windows with Yogurt. The Windows side passed test calls on machines in the cloud, but nobody has used it on a real call. [Make a test recording first](./skills/listen/SKILL.md#yogurt-on-windows).
 - The Foundry's Reviews page is being tried on a practice project. Every other project reviews changes on GitHub.
 
 ## Resources for developers
