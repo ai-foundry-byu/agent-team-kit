@@ -57,6 +57,8 @@ const APP = folder(), inApp = (...p) => path.posix.join(APP || ".", ...p);
 const pkgJson = () => (has(at("package.json")) ? JSON.parse(read(at("package.json"))) : {});
 const nodeVersion = () => String(Math.max(22, ...[pkgJson(), APP ? JSON.parse(read(at(APP, "package.json"))) : {}].map((p) => +(/\d+/.exec(p.engines?.node || "") || [0])[0])));
 const appName = () => pkgJson().name || path.basename(target);
+/** One of those parts, edited in this project. */
+const changed = (f) => has(at(f)) && hash(read(at(f))) !== hash(read(path.join(KIT, f.replace("scripts/hooks/", "hooks/scripts/"))));
 /** Drop settings entries whose script --only just removed. */
 function unhook() {
   const f = at(".claude/settings.json");
@@ -105,7 +107,8 @@ function check() {
     if (has(at(f)) && read(at(f)).includes("## Concurrent agents on `main`")) todo.push(`${f} still tells agents to commit straight to main (the "Concurrent agents" section)`);
   for (const m of pack.notForStudents.memories) if (has(at(".claude/team-memory", m))) todo.push(`.claude/team-memory/${m} is for the mentor, not a student team`);
   if (has(at(".githooks/pre-push")) && !read(at(".githooks/pre-push")).includes("student-build:")) todo.push(".githooks/pre-push is an older one that lets anyone push to main. Replace it with the pack's (student-build/files/githooks/pre-push)");
-  const solo = SOLO.filter((f) => has(at(f)));
+  const edited = SOLO.filter(changed), solo = SOLO.filter((f) => has(at(f)) && !changed(f) && !(f.startsWith("scripts/hooks/") && edited.some((e) => e.startsWith("scripts/hooks/"))));
+  if (edited.length) say("NOTE", `${edited.join(", ")} ${edited.length > 1 ? "were" : "was"} edited here and stay${edited.length > 1 ? "" : "s"}. Made for one person running many agents, so make sure it is only for the mentor`);
   if (solo.length) todo.push(`made for one person running many agents, not a team: ${solo.join(", ")}`);
   const extra = kitOnly();
   if (extra.length) todo.push(`skills not meant for students: ${extra.join(", ")}`);
@@ -141,10 +144,11 @@ if (args.includes("--only")) {
     if (same) { fs.rmSync(dst, { recursive: true }); say("ok", `removed the ${s} skill`); } else say("NOTE", `the ${s} skill differs from the kit's copy, so it stays. Delete it if nobody here changed it`);
   }
 
-  for (const f of SOLO) {
-    const k = path.join(KIT, f.replace("scripts/hooks/", "hooks/scripts/"));
-    if (has(at(f)) && hash(read(at(f))) === hash(read(k))) fs.rmSync(at(f));
-    else if (has(at(f))) say("NOTE", `${f} was edited here, so it stays. It is made for one person running many agents`);
+  // The hooks call each other, so one that was edited here keeps them all.
+  const hooks = SOLO.filter((f) => f.startsWith("scripts/hooks/")), mine = hooks.filter(changed);
+  if (mine.length) say("NOTE", `${mine.join(", ")} ${mine.length > 1 ? "were" : "was"} edited here, so ${hooks.filter((f) => has(at(f))).join(", ")} stay. They are made for one person running many agents. Make them run only for the mentor`);
+  for (const f of SOLO.filter((f) => !(mine.length && hooks.includes(f)))) {
+    if (changed(f)) say("NOTE", `${f} was edited here, so it stays. It is made for one person running many agents`); else fs.rmSync(at(f), { force: true });
   }
   unhook();
   // Links to what was just removed go to GitHub.
@@ -244,6 +248,7 @@ function detectChecks() {
     const there = { npm: `npm --prefix ${APP}`, pnpm: `pnpm --dir ${APP}`, yarn: `yarn --cwd ${APP}`, bun: `bun --cwd ${APP}` }[pm], call = APP ? there : pm;
     if (APP) c.install = c.install.replace(pm, there);
     for (const n of [["typecheck", "check", "type-check"], ["lint"], ["test:unit", "test"]]) { const k = n.find(real); if (k === undefined || (/^test/.test(k) && Object.entries(s).some(([x, b]) => /^(type-?check|check|lint)$/.test(x) && c.run.some((y) => y.includes(` run ${x}`)) && /\b(vitest|jest|playwright|node --test|run test|npm test)\b/.test(b)))) continue; c.run.push(`${call} run ${k}${/^vitest( |$)/.test(s[k]) && !/ run\b/.test(s[k]) ? " -- --run" : ""}`); }
+    if (inside("tsconfig.json") && !["typecheck", "check", "type-check"].some(real)) say("NOTE", `no script checks the types. Add "typecheck": "tsc --noEmit" to ${inApp("package.json")}, and "${call} run typecheck" to "run" in checks.json`);
     if (real("build")) c.ci.push(`${call} run build`);
   }
   fs.writeFileSync(at("checks.json"), JSON.stringify(c, null, 2) + "\n");

@@ -92,10 +92,11 @@ Reviews page, under **GitHub accounts**. Give the student one line to send them.
    they meant, change it and push again.
 4. **Stay until the checks finish:** `gh pr checks --watch`, in the background. If one fails, fix the cause and push
    again. If `main` moved and they clash, do step 2 of "Open" again.
-5. Do not merge it. After approval, the student merges with "Squash and merge" and deletes the branch.
+5. Do not merge it. After approval, the student merges with "Squash and merge" and deletes the branch. **Where every merge goes live**
+   ("How a release goes live" in `HANDOFF.md`) and the trust switch is off, the mentor merges it instead: tell the student to ask.
 
-**After it is merged,** say that it is merged and not live yet. Then it waits for a release: the mentor's, or with the trust switch on, the
-team's, with the `release` skill.
+**After it is merged,** say whether it is live. Where every merge goes live, it is: open the live app and look. Anywhere else it is merged and not live yet,
+and waits for a release: the mentor's, or with the trust switch on, the team's, with the `release` skill.
 
 **When more work is added,** do steps 2 to 6 again. It updates the same review.
 

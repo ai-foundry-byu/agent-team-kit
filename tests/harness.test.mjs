@@ -324,6 +324,10 @@ test("an app in a folder of its own is found, with its database, its settings an
   assert.doesNotMatch(pack("--take", "release").out, /KEPT .*release/); assert.match(get(".claude/skills/release/SKILL.md"), /^---\r?\nname: release/); assert.ok(existsSync(join(dir, ".agents/skills/release/SKILL.md")));
   // The database, where it is.
   const db = ".claude/skills/database/db.mjs"; r = n(db, "init"); assert.equal(r.code, 0, r.out); assert.match(r.out, /no supabase\/config\.toml.*--workdir app init/);
+  // Supabase names it after the folder, and two projects named "app" would share one database.
+  const kept = readFileSync(join(dir, "database.json"), "utf8"); mkdirSync(join(dir, "app/supabase"), { recursive: true }); writeFileSync(join(dir, "app/supabase/config.toml"), 'project_id = "app"\n');
+  rmSync(join(dir, "database.json")); assert.match(n(db, "init").out, /project_id .* is "app"/);
+  rmSync(join(dir, "app/supabase/config.toml")); writeFileSync(join(dir, "database.json"), kept);
   const c = JSON.parse(get("database.json")); assert.equal(c.changes, "app/supabase/migrations"); assert.equal(c.reset, "npx supabase --workdir app db reset --local"); assert.doesNotMatch(c.start, /storage-api/);
   // The app's own settings files count too, and what is in the one at the top reaches the app.
   at("database.json", JSON.stringify({ ...c, start: "", update: "node -e 0", reset: "node -e 0", test: "" })); at(".env.local", "AI_KEY=k\nLOCAL_DATABASE_URL=postgresql://a:b@127.0.0.1:5/p\n"); at("show.cjs", "console.log(process.env.AI_KEY, process.env.DATABASE_URL)");
@@ -350,6 +354,16 @@ for raw in sys.stdin:
              "lines": [{"start_ms": i * 5000, "end_ms": i * 5000 + 900, "speaker": "Me" if i % 2 == 0 else "Them", "is_me": i % 2 == 0, "text": t} for i, t in enumerate(said[:n])]})}]}
     print(json.dumps({"jsonrpc": "2.0", "id": m["id"], "result": r}), flush=True)
 `;
+test("a hook the owner edited keeps the ones it works with, and a missing type check is pointed out", () => {
+  const dir = join(base, "edited"), hook = (f) => join(dir, "scripts/hooks", f), src = (f) => readFileSync(join(kit, "hooks/scripts", f), "utf8"), g = (...a) => run("git", ["-C", dir, ...a]);
+  mkdirSync(join(dir, "scripts/hooks"), { recursive: true }); g("init", "-q", "-b", "main"); g("config", "user.name", "T"); g("config", "user.email", "t@example.com");
+  writeFileSync(join(dir, "package.json"), '{"name":"e","scripts":{"dev":"vite","test":"node -e 0"}}'); writeFileSync(join(dir, "tsconfig.json"), "{}");
+  writeFileSync(hook("bash-guard.mjs"), src("bash-guard.mjs") + "// mine\n"); writeFileSync(hook("session-release.mjs"), src("session-release.mjs")); g("add", "-A"); g("commit", "-qm", "a");
+  const only = () => run(process.execPath, [join(kit, "student-build", "install.mjs"), dir, "--only"]);
+  const r = only(); assert.equal(r.code, 0, r.out); assert.ok(existsSync(hook("session-release.mjs")), r.out); assert.match(r.out, /bash-guard\.mjs was edited here/); assert.match(r.out, /no script checks the types/);
+  writeFileSync(hook("bash-guard.mjs"), src("bash-guard.mjs")); only(); for (const f of ["bash-guard.mjs", "session-release.mjs"]) assert.ok(!existsSync(hook(f)), f);
+});
+
 test("listen follows a call from start to stop, and carries on after a crash", async () => {
   const win = process.platform === "win32", dir = join(base, "listen here"), calls = join(base, "my calls"), wait = (ms) => new Promise((r) => setTimeout(r, ms));
   cpSync(join(kit, "skills", "listen", "scripts"), dir, { recursive: true }); writeFileSync(join(dir, "stand_in.py"), YOGURT);

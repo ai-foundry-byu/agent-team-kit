@@ -114,7 +114,8 @@ if (existsSync(".vercel") || existsSync("vercel.json")) spawnSync("vercel --vers
 
 for (const s of existsSync(".agents/skills") ? readdirSync(".agents/skills") : []) {
   const [a, b] = [`.agents/skills/${s}/SKILL.md`, `.claude/skills/${s}/SKILL.md`];
-  if (existsSync(a) && (!existsSync(b) || readFileSync(a, "utf8") !== readFileSync(b, "utf8")))
+  if (existsSync(a) && !existsSync(b)) note(`the ${s} skill is here for Codex (.agents) and not for Claude Code (.claude). Copy it over if Claude Code should have it.`);
+  else if (existsSync(a) && readFileSync(a, "utf8") !== readFileSync(b, "utf8"))
     note(`the ${s} skill differs between Codex (.agents) and Claude Code (.claude). Copy the newer one over the other.`);
 }
 console.log(fixes ? `\n${fixes} thing${fixes > 1 ? "s" : ""} to fix.` : "\nReady.");

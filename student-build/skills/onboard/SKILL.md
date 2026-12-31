@@ -112,7 +112,8 @@ on the screen. Then go through the whole route once:
    on this team is reviewed.
 5. On a Reviews page, they click **Send for review**. Their teammate reviews it, and they review the teammate's.
 
-They are started when that change is merged. Tell them what comes next: the first task under "Yours
+They are started when that change is merged. Where every merge goes live ("How a release goes live" in `HANDOFF.md`), they are started when it is
+approved, and the mentor decides when it merges. Tell them what comes next: the first task under "Yours
 now" in `HANDOFF.md`, beginning with the `spec` skill if it is more than a small fix.
 
 ## Updating the pack

@@ -24,8 +24,10 @@ straight to `main`, this section wins.
    - Everything else: the teammate.
    - The mentor's own changes go straight out.
    - **A change to real records needs that approval before it runs,** however small.
-6. Merged is not live. A release is, with the `release` skill, and it needs no approval of its own. The mentor releases. With the trust switch on, anyone on
-   the team does.
+6. Read "How a release goes live" in `HANDOFF.md`.
+   - **Pushing a version tag, or anything but a merge:** merged is not live. A release is, with the `release` skill, and it needs no approval of its own.
+     The mentor releases. With the trust switch on, anyone on the team does.
+   - **Every merge to `main`:** merging is the release. The mentor merges. With the trust switch on, anyone on the team does.
 7. Once a week, whoever made the week's last release makes one tour of everything that went live, with the `tour` skill. It is
    the week's update to the client. In a week a sprint ends, it is also what the team shows at the sprint demo.
 

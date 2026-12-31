@@ -184,6 +184,11 @@ if (cmd === "init") {
   writeFileSync("database.json", JSON.stringify(c, null, 2) + "\n");
   console.log(kind === "other" ? "Wrote database.json with blanks. Fill in this project's own commands." : `Wrote database.json for ${kind}${folder ? `, in ${folder}/` : ""}. Read each command before using it.`);
   if (kind === "supabase" && !existsSync(join(folder, "supabase", "config.toml"))) console.log(`NOTE  there is no supabase/config.toml, and nothing starts without it. Run: npx supabase${folder ? ` --workdir ${folder}` : ""} init`);
+  else if (kind === "supabase") {
+    // Supabase names a project after its folder, and two projects with one name share one database.
+    const name = readFileSync(join(folder, "supabase", "config.toml"), "utf8").match(/^\s*project_id\s*=\s*"([^"]*)"/m)?.[1];
+    if (folder && name === folder.split("/").pop()) console.log(`NOTE  project_id in ${folder}/supabase/config.toml is "${name}". Another project with that name would share this database. Use the repository's name.`);
+  }
 } else if (cmd === "where") {
   const a = addresses();
   if (!a.length) console.log("No database address found in this shell or the .env files.");

@@ -47,6 +47,12 @@ nothing in `receipts/` is private from the team.
 
 ## 2. Put in the student pack
 
+**First, look for work that is only on this computer:** `git fetch`, then `git status -sb` and `git log --branches --not --remotes --oneline`. Tell the user
+what is there. Start the branch from GitHub's `main`, not from a local one that is ahead, and agree when the rest goes up. Pushing it may put it live.
+
+**Then find out what a merge does.** If the host publishes every push to `main`, say so at the top of `HANDOFF.md` and in "How a release goes live", and offer the
+user the other way: publish only on a release. Until that changes, the mentor merges.
+
 On a branch:
 
 ```
