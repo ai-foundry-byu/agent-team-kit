@@ -5,6 +5,7 @@
  *   node project.mjs new client  <name> [--from <folder>] [--team user1,user2]        shows what it will do
  *   node project.mjs new product <name> [--from <folder>] [--team user1,user2] --go   does it
  *   node project.mjs invite <repo> user1,user2 [--go]
+ *   node project.mjs protect <repo> [--go]                                            put the rules on a project already there
  *   node project.mjs access                                                           who can see each private project
  *
  * --org picks another organization. Students are invited to one project, not to the organization, so each sees only its own.
@@ -39,6 +40,23 @@ function invite(repo, who) {
     r.ok ? console.log(`ok    ${p.out} is invited: https://github.com/${ORG}/${repo}/invitations`) : stop(`Could not invite ${u}: ${r.err}`);
   }
 }
+/**
+ * The rules on main: a pull request, passing checks, and one person who is not the author. A new commit cancels the approval.
+ * A file listed in CODEOWNERS needs that one approval to come from the mentor. Owners of the organization can skip all of it.
+ */
+function protect(repo) {
+  const path = `repos/${repo}/branches/main/protection`;
+  const p = send("PUT", path, { required_status_checks: { strict: true, contexts: ["checks"] }, enforce_admins: false, required_pull_request_reviews: { required_approving_review_count: 1, require_code_owner_reviews: true, dismiss_stale_reviews: true }, restrictions: null, allow_force_pushes: false, allow_deletions: false });
+  if (!p.ok) return console.log(/upgrade|403/i.test(p.err + p.out) ? `NOTE  main is NOT protected. ${ORG}'s GitHub plan does not allow it on private projects. It needs GitHub Team` : `NOTE  main is NOT protected: ${p.err}`), false;
+  // Read it back. What GitHub kept is what counts.
+  let on = {}; try { on = JSON.parse(api(path).out); } catch {}
+  const v = on.required_pull_request_reviews || {}, missing = Object.entries({
+    "one approval": v.required_approving_review_count === 1, "the mentor for risky files": v.require_code_owner_reviews, "a new commit cancels the approval": v.dismiss_stale_reviews,
+    "passing checks": on.required_status_checks?.contexts?.includes("checks"), "no rewriting history": on.allow_force_pushes?.enabled === false, "no deleting main": on.allow_deletions?.enabled === false,
+  }).filter(([, ok]) => !ok).map(([k]) => k);
+  console.log(missing.length ? `NOTE  main is only partly protected. Missing: ${missing.join(", ")}` : "ok    main is protected: a pull request, passing checks and one approval");
+  return !missing.length;
+}
 
 if (args[0] === "access") {
   const base = api(`orgs/${ORG}`, "--jq", ".default_repository_permission").out;
@@ -49,6 +67,11 @@ if (args[0] === "access") {
 } else if (args[0] === "invite" && args[2]) {
   closed(); invite(args[1], people(args[2]));
   if (!GO) console.log("\nNothing was changed. Add --go to do it.");
+} else if (args[0] === "protect" && args[1]) {
+  if (!/^[A-Za-z0-9._-]+$/.test(args[1])) stop("Give the project's name, without the organization.");
+  if (!api(`repos/${ORG}/${args[1]}/branches/main`, "--jq", ".name").ok) stop(`${ORG}/${args[1]} has no main branch to protect.`);
+  if (GO) { if (!protect(`${ORG}/${args[1]}`)) process.exit(1); }
+  else console.log(`would require a pull request, passing checks and one approval before anything reaches main in ${ORG}/${args[1]}\n\nNothing was changed. Add --go to do it.`);
 } else if (args[0] === "new" && ["client", "product"].includes(args[1]) && args[2] && !args[2].startsWith("--")) {
   const slug = args[2].toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, ""), name = slug.startsWith(args[1] + "-") ? slug : `${args[1]}-${slug}`, repo = `${ORG}/${name}`, team = people(opt("team"));
   if (!slug) stop("Give the project a name.");
@@ -76,11 +99,10 @@ if (args[0] === "access") {
       if (!git("remote", "get-url", "origin").ok) git("remote", "add", "origin", `https://github.com/${repo}.git`);
       const r = git("push", "-u", "origin", "HEAD:main"); if (!r.ok) stop("The code did not go up: " + r.err);
       console.log("ok    the code is on GitHub");
-      const p = send("PUT", `repos/${repo}/branches/main/protection`, { required_status_checks: { strict: true, contexts: ["checks"] }, enforce_admins: false, required_pull_request_reviews: { required_approving_review_count: 1, require_code_owner_reviews: true }, restrictions: null, allow_force_pushes: false, allow_deletions: false });
-      console.log(p.ok ? "ok    main is protected" : /upgrade|403/i.test(p.err + p.out) ? `NOTE  main is NOT protected. ${ORG}'s GitHub plan does not allow it on private projects. It needs GitHub Team` : `NOTE  main is NOT protected: ${p.err}`);
+      protect(repo);
     } else console.log("NOTE  it is empty. After the first push to main, run this again with --from to protect it");
   }
   invite(name, team);
   if (!GO) console.log("\nNothing was changed. Add --go to do it.");
   else console.log(`\nNext: /handoff in the project. Then send the team this, with the invitation link above:\n\nMac, in Terminal:\nbash -c "$(curl -fsSL https://raw.githubusercontent.com/ai-foundry-byu/agent-team-kit/main/start.sh)" -- ${repo}\n\nWindows, in PowerShell:\n& ([scriptblock]::Create((irm https://raw.githubusercontent.com/ai-foundry-byu/agent-team-kit/main/start.ps1))) ${repo}`);
-} else { console.error("See the top of this file: new client|product <name>, invite <repo> <people>, access"); process.exit(1); }
+} else { console.error("See the top of this file: new client|product <name>, invite <repo> <people>, protect <repo>, access"); process.exit(1); }

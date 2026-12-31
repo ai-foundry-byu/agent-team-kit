@@ -96,7 +96,8 @@ invited to their project and not to the organization, so each sees only their ow
 **A client with its own GitHub organization keeps the repository there from the start.** The pack works the same way: `foundry add <owner>/<repo>`.
 The client decides who gets in and what the rules are, so ask them to invite each student to the one repository and to protect `main`.
 
-**Turn on branch protection,** or the last row of the table is not true. GitHub does not enforce it on private
+**Turn on branch protection,** or the last row of the table is not true. `project.mjs` does it for a new project, and
+`project.mjs protect <repo>` for one already there. GitHub does not enforce it on private
 repositories in a free organization, so check the plan before the first client project.
 ([About protected branches](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches))
 

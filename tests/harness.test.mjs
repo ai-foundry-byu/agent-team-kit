@@ -155,7 +155,7 @@ test("a new project is private, clean and closed to everyone else before anythin
   for (const d of [bin, src]) mkdirSync(d, { recursive: true });
   writeFileSync(log, ""); run("git", ["init", "-q", "--bare", far]);
   // A stand-in for GitHub: remembers what was asked for.
-  writeFileSync(join(bin, "gh.mjs"), 'import fs from "node:fs"; const a = process.argv.slice(2).join(" "), L = process.env.LOG, seen = fs.readFileSync(L, "utf8"); fs.appendFileSync(L, a + "\\n"); const made = seen.includes("repo create"); if (/^api orgs/.test(a)) console.log(process.env.BASEP); else if (/visibility$/.test(a)) { if (!made) { console.error("HTTP 404"); process.exit(1); } console.log(process.env.VIS || "private"); } else if (/^api users/.test(a)) console.log("sam (Sam)"); else if (/protection/.test(a)) { console.error("Upgrade to GitHub Team (HTTP 403)"); process.exit(1); }');
+  writeFileSync(join(bin, "gh.mjs"), 'import fs from "node:fs"; const a = process.argv.slice(2).join(" "), L = process.env.LOG, seen = fs.readFileSync(L, "utf8"); fs.appendFileSync(L, a + "\\n"); const made = seen.includes("repo create"); if (/^api orgs/.test(a)) console.log(process.env.BASEP); else if (/visibility$/.test(a)) { if (!made) { console.error("HTTP 404"); process.exit(1); } console.log(process.env.VIS || "private"); } else if (/^api users/.test(a)) console.log("sam (Sam)"); else if (/protection/.test(a)) { if (!process.env.TEAM) { console.error("Upgrade to GitHub Team (HTTP 403)"); process.exit(1); } if (/PUT/.test(a)) fs.writeFileSync(L + ".rules", fs.readFileSync(0)); else { const w = JSON.parse(fs.readFileSync(L + ".rules", "utf8")); if (process.env.TEAM === "partly") w.required_pull_request_reviews.dismiss_stale_reviews = false; console.log(JSON.stringify({ ...w, allow_force_pushes: { enabled: w.allow_force_pushes }, allow_deletions: { enabled: w.allow_deletions } })); } }');
   if (win) { writeFileSync(join(bin, "gh.cmd"), `@"${process.execPath}" "${join(bin, "gh.mjs")}" %*\r\n`); } else { writeFileSync(join(bin, "gh"), `#!/bin/sh\nexec "${process.execPath}" "${join(bin, "gh.mjs")}" "$@"\n`); chmodSync(join(bin, "gh"), 0o755); }
   const e = { ...env, PATH: [bin, env.PATH || env.Path].join(delimiter), LOG: log, BASEP: "none" }; delete e.Path;
   const g = (...a) => run("git", ["-C", src, ...a]), p = (args, more = {}) => run(process.execPath, [join(kit, "student-build/project.mjs"), ...args], { env: { ...e, ...more } }), calls = () => readFileSync(log, "utf8");
@@ -176,5 +176,10 @@ test("a new project is private, clean and closed to everyone else before anythin
   g("config", `url.${far}.insteadOf`, "https://github.com/ai-foundry-byu/product-house-tool.git");
   r = p([...cmd, "--go"]); assert.equal(r.code, 0, r.out); assert.match(r.out, /NOT protected.*GitHub Team/); assert.match(r.out, /sam \(Sam\) is invited/); assert.match(r.out, /start\.sh\)" -- ai-foundry-byu\/product-house-tool/);
   assert.equal(run("git", ["-C", far, "rev-parse", "main"]).out, g("rev-parse", "HEAD").out);
+  // On GitHub Team the rules go on, and are read back.
+  writeFileSync(log, ""); r = p(["protect", "product-house-tool"]); assert.match(r.out, /Nothing was changed/); assert.doesNotMatch(calls(), /PUT/);
+  r = p(["protect", "product-house-tool", "--go"], { TEAM: "yes" }); assert.equal(r.code, 0, r.out); assert.match(r.out, /main is protected/);
+  r = p(["protect", "product-house-tool", "--go"], { TEAM: "partly" }); assert.equal(r.code, 1); assert.match(r.out, /partly protected.*new commit cancels/);
+  assert.equal(p(["protect", "product-house-tool", "--go"]).code, 1); assert.equal(p(["protect", "../other"]).code, 1);
   r = p(["new", "client", "other", "--from", src, "--go"]); assert.equal(r.code, 1); assert.match(r.out, /already belongs to/);
 });
