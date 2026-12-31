@@ -12,7 +12,8 @@ type in Claude Code that knows how that step is done here.
 |---|---|
 | **A student joining an app** | The one line your professor sends you. It sets up your computer, downloads the app and starts [`/onboard`](./student-build/skills/onboard/SKILL.md). [What to expect](./student-build/README.md) |
 | **Anyone starting an app** | [`/initial-build`](./skills/initial-build/SKILL.md), then [`/handoff`](./skills/handoff/SKILL.md) when it is ready for a team. [The method](./docs/CALL-TO-PROTOTYPE.md) |
-| **A developer with an app already** | [New app or existing app](./docs/NEW-OR-EXISTING.md), then [how to install the harness](./docs/ADOPT.md) |
+| **A professor or lead with an app already**, handing it to a team | [`/handoff`](./skills/handoff/SKILL.md) |
+| **A developer with an app already**, staying on it | [New app or existing app](./docs/NEW-OR-EXISTING.md), then [how to install the harness](./docs/ADOPT.md) |
 
 ## How it works
 

@@ -93,6 +93,8 @@ if (args[0] === "access") {
   if (!there.ok && !/404|Not Found/i.test(there.err + there.out)) stop("Could not check GitHub: " + there.err);
   if (from) {
     if (!existsSync(join(from, ".git"))) stop(`${from} is not a git project.`);
+    const branch = git("branch", "--show-current").out;
+    if (!there.ok && !["main", "master"].includes(branch)) stop(`That folder is on the branch "${branch}", and what is there becomes main on GitHub, with no review. Switch to main first: git switch main. Then run this, and push "${branch}" as a pull request.`);
     if (git("status", "--porcelain").out) stop("There is work in that folder that is not committed. Commit it first.");
     const at = git("remote", "get-url", "origin").out;
     if (at && !at.replace(/\.git$/, "").toLowerCase().endsWith(`/${repo}`.toLowerCase()) && !at.replace(/\.git$/, "").toLowerCase().endsWith(`:${repo}`.toLowerCase())) stop(`That folder already belongs to ${at.replace(/\/\/[^@/]*@/, "//")}. To move that project, with its history and issues, use Transfer ownership in its GitHub settings.`);

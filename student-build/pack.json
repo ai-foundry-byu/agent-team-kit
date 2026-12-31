@@ -1,5 +1,5 @@
 {
-  "version": "1.8.0",
+  "version": "1.9.0",
   "skills": ["spec", "build-spec", "mockup", "prototype", "database", "changes", "fix-bug", "regression-check", "release", "user-test", "tour", "learn-field", "receipts", "share-memory", "listen"],
   "packSkills": ["onboard", "open-pr", "review-pr"],
   "docs": [

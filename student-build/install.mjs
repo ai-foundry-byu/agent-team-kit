@@ -6,6 +6,8 @@
  *   node student-build/install.mjs <project>          install or update
  *   node student-build/install.mjs <project> --only   also remove the kit's
  *        other skills (stage, promote, merge-worktree, ...), when unedited
+ *   node student-build/install.mjs <project> --take release,fix-bug   use the pack's
+ *        version of a skill the project already had under the same name
  *   node student-build/install.mjs <project> --check  say what is left to fill in
  *   node student-build/install.mjs <project> --checks only the checks (install.sh uses this)
  *
@@ -21,7 +23,7 @@ import { relink } from "./relink.mjs";
 const PACK = path.dirname(fileURLToPath(import.meta.url));
 const KIT = path.join(PACK, "..");
 const args = process.argv.slice(2);
-const target = path.resolve(args.find((a) => !a.startsWith("--")) || ".");
+const target = path.resolve(args.find((a, i) => !a.startsWith("--") && args[i - 1] !== "--take") || ".");
 const at = (...p) => path.join(target, ...p);
 const read = (f) => fs.readFileSync(f, "utf8");
 const has = (f) => fs.existsSync(f);
@@ -42,8 +44,18 @@ const git = (...a) => { try { return execFileSync("git", ["-C", target, ...a], {
 /** The kit's parts for one person running many agents on one main. */
 const SOLO = ["bootstrap.sh", "worktree-commands.sh", ...["bash-guard.mjs", "bash-guard.sh", "dev-port.mjs", "session-release.mjs"].map((f) => "scripts/hooks/" + f)];
 const willExist = (r) => has(at(r)) || pack.docs.some((d) => r === `docs/${d}`) || [...pack.skills, ...pack.packSkills].some((s) => new RegExp(`^\\.(claude|agents)/skills/${s}/`).test(r));
+/** The folder that holds the app, when it is not at the top. "" when it is, or when there is no telling. */
+const apps = () => git("ls-files", "--", "*/package.json").split("\n").filter((f) => f && f.split("/").length < 4 && !/node_modules|(^|\/)\./.test(f)).map((f) => path.posix.dirname(f)).filter((d) => JSON.parse(read(at(d, "package.json"))).scripts?.dev);
+const WEB = /^(next|vite|nuxt|astro|@sveltejs\/kit|@remix-run\/|react-scripts|expo|express|fastify|hono)/;
+function folder() {
+  if (has(at("checks.json"))) { const f = JSON.parse(read(at("checks.json"))).folder; if (f) return f; }
+  if (has(at("package.json"))) return "";
+  const all = apps(), web = all.filter((d) => { const p = JSON.parse(read(at(d, "package.json"))); return Object.keys({ ...p.dependencies, ...p.devDependencies }).some((n) => WEB.test(n)); });
+  return web.length === 1 ? web[0] : all.length === 1 ? all[0] : "";
+}
+const APP = folder(), inApp = (...p) => path.posix.join(APP || ".", ...p);
 const pkgJson = () => (has(at("package.json")) ? JSON.parse(read(at("package.json"))) : {});
-const nodeVersion = () => String(Math.max(22, +(/\d+/.exec(pkgJson().engines?.node || "") || [0])[0]));
+const nodeVersion = () => String(Math.max(22, ...[pkgJson(), APP ? JSON.parse(read(at(APP, "package.json"))) : {}].map((p) => +(/\d+/.exec(p.engines?.node || "") || [0])[0])));
 const appName = () => pkgJson().name || path.basename(target);
 /** Drop settings entries whose script --only just removed. */
 function unhook() {
@@ -81,13 +93,14 @@ function check() {
   for (const f of ["HANDOFF.md", "FOUNDATION.md"]) if (!has(at(f))) todo.push(`${f} is missing`);
   if (has(at("database.json")) && !/db\.mjs run/.test(pkgJson().scripts?.dev || "")) todo.push('"npm run dev" does not start on the local database. The database skill, Setup step 5, says how');
   const reads = new Set([...git("grep", "-hoE", "env\\.[A-Z][A-Z0-9_]+", "--", "*.js", "*.jsx", "*.ts", "*.tsx", "*.mjs", "*.cjs", "*.svelte", "*.vue", ":!scripts", ":!.claude", ":!.agents").matchAll(/env\.(\w+)/g)].map((m) => m[1]));
-  const sample = [".env.example", ".env.sample"].find((f) => has(at(f))), off = sample ? [...read(at(sample)).matchAll(/^#\s*([A-Z][A-Z0-9_]*)=/gm)].map((m) => m[1]).filter((n) => reads.has(n)) : [];
-  if (off.length) todo.push(`${sample}: the app reads ${off.join(", ")}. Take the # off ${off.length > 1 ? "those lines" : "that line"}`);
-  if (has(at("supabase")) && !has(at("database.json"))) todo.push("this app has a database and no database.json, so students have no local one. Run the database skill's setup");
+  const sample = [".env.example", ".env.sample"].find((f) => has(at(f))), off = sample ? [...read(at(sample)).matchAll(/^#\s*([A-Z][A-Z0-9_]*)=(.*)$/gm)].filter((m) => !/#\s*optional\b/i.test(m[2])).map((m) => m[1]).filter((n) => reads.has(n)) : [];
+  if (off.length) todo.push(`${sample}: the app reads ${off.join(", ")}. Take the # off each one the app cannot run without. For one it can, keep the # and end the line with "# optional"`);
+  if ((has(at("supabase")) || has(at(inApp("supabase")))) && !has(at("database.json"))) todo.push("this app has a database and no database.json, so students have no local one. Run the database skill's setup");
   if (has(at("HANDOFF.md")) && /<[A-Za-z][^>\n]*>/.test(read(at("HANDOFF.md")).replace(/<!--[\s\S]*?-->|<https?:[^>]*>/g, ""))) todo.push("HANDOFF.md still has <blanks>");
   if (has(at(".github/CODEOWNERS")) && read(at(".github/CODEOWNERS")).includes("REPLACE-WITH-MENTOR")) todo.push(".github/CODEOWNERS has no mentor");
   if (!has(at("checks.json")) || !JSON.parse(read(at("checks.json"))).run?.length) todo.push("checks.json has no commands, so nothing is tested");
   if (has(at("HANDOFF.md")) && !/trust switch:/i.test(read(at("HANDOFF.md")))) todo.push('HANDOFF.md has no "Trust switch" line. Copy it from the pack\'s (student-build/files/HANDOFF.md)');
+  if (!has(at("package.json")) && apps().length > 1 && !APP) todo.push(`there is more than one app here (${apps().join(", ")}) and no package.json at the top. Add one whose "dev" starts the one the team works on, and "folder" in checks.json naming it`);
   for (const f of ["CLAUDE.md", "AGENTS.md"])
     if (has(at(f)) && read(at(f)).includes("## Concurrent agents on `main`")) todo.push(`${f} still tells agents to commit straight to main (the "Concurrent agents" section)`);
   for (const m of pack.notForStudents.memories) if (has(at(".claude/team-memory", m))) todo.push(`.claude/team-memory/${m} is for the mentor, not a student team`);
@@ -97,6 +110,14 @@ function check() {
   const extra = kitOnly();
   if (extra.length) todo.push(`skills not meant for students: ${extra.join(", ")}`);
   todo.forEach((t) => say("TODO", t));
+  // Not wrong, but the team gets them too, so someone should decide.
+  const own = has(at(".claude/skills")) ? fs.readdirSync(at(".claude/skills")).filter((s) => has(at(".claude/skills", s, "SKILL.md")) && ![...pack.skills, ...pack.packSkills].includes(s)) : [];
+  if (own.length) say("LOOK", `this project's own skills go to the team: ${own.join(", ")}. Remove any that push, release, or reach live data or accounts`);
+  if (has(at(".claude/settings.json"))) {
+    let hooks = {}; try { hooks = JSON.parse(read(at(".claude/settings.json"))).hooks || {}; } catch {}
+    const theirs = Object.entries(hooks).flatMap(([ev, gs]) => gs.flatMap((g) => (g.hooks || []).map((h) => `${ev}: ${[h.command, ...(h.args || [])].join(" ").slice(0, 100)}`))).filter((h) => !/student-guard\.mjs|foundry\.mjs/.test(h));
+    if (theirs.length) say("LOOK", `.claude/settings.json runs this project's own commands on every student's computer:\n      ${theirs.join("\n      ")}`);
+  }
   if (!todo.length) say("ok", "ready to hand over");
   return todo.length;
 }
@@ -135,7 +156,13 @@ if (args.includes("--only")) {
 
 // Skills: one copy where Claude Code looks, one where Codex looks.
 const skills = [...pack.skills.map((s) => path.join(KIT, "skills", s)), ...pack.packSkills.map((s) => path.join(PACK, "skills", s))];
-for (const dir of skills)
+const take = args.includes("--take") ? (args[args.indexOf("--take") + 1] || "").split(",") : [], theirs = [];
+for (const dir of skills) {
+  const s = path.basename(dir), mine = at(".claude/skills", s, "SKILL.md"), rel0 = `.claude/skills/${s}/SKILL.md`;
+  // A skill the project already had under this name. Half of each would be worse than either, so it is one or the other.
+  const other = has(mine) && !old.files[rel0] && loose(read(mine)) !== loose(read(path.join(dir, "SKILL.md")));
+  if (other && !take.includes(s)) { theirs.push(s); continue; }
+  if (other) for (const home of [".claude/skills", ".agents/skills"]) { const d = at(home, s); if (fs.lstatSync(d, { throwIfNoEntry: false })) fs.rmSync(d, { recursive: true }); }
   for (const f of walk(dir)) {
     const src = read(f);
     const from = path.relative(KIT, f).split(path.sep).join("/");
@@ -145,6 +172,7 @@ for (const dir of skills)
       put(to, relink(src, from, to, willExist), { ours: [src] });
     }
   }
+}
 for (const d of pack.docs) { const src = read(path.join(KIT, "docs", d)); put(`docs/${d}`, relink(src, `docs/${d}`, `docs/${d}`, willExist), { ours: [src] }); }
 for (const f of ["scripts/hooks/student-guard.mjs", "scripts/checks.mjs", "scripts/doctor.mjs", "scripts/keys.mjs", "scripts/foundry.mjs"]) put(f, read(path.join(PACK, "files", f)));
 put(".github/workflows/checks.yml", read(path.join(PACK, "files/github/checks.yml")).replace("NODE_VERSION", nodeVersion()));
@@ -153,7 +181,8 @@ if (![".github/PULL_REQUEST_TEMPLATE.md", "PULL_REQUEST_TEMPLATE.md", "docs/pull
 if (["CODEOWNERS", "docs/CODEOWNERS"].some((f) => has(at(f)))) say("NOTE", "this project already has a CODEOWNERS file: add the mentor's folders to it by hand");
 else put(".github/CODEOWNERS", read(path.join(PACK, "files/github/CODEOWNERS")), { once: true });
 put("HANDOFF.md", read(path.join(PACK, "files/HANDOFF.md")), { once: true });
-if (!has(at(".env.sample"))) put(".env.example", read(path.join(PACK, "files/env.example")), { once: true });
+const inner = APP && [".env.example", ".env.sample"].map((f) => at(APP, f)).find(has);
+if (!has(at(".env.sample"))) put(".env.example", inner ? `# The names of this app's keys. No values here: this file is on GitHub.\n# Your own copy, with values, is .env.local, here at the top of the project and not in ${APP}/. It never leaves your computer except\n# through: node scripts/keys.mjs share\n#\n# A line without a # is one the app cannot run without. For one it can, keep the # and end the line with "# optional".\n\n${read(inner)}` : read(path.join(PACK, "files/env.example")), { once: true });
 put("foundry.json", '{\n  "note": "Client work: opens only with the Foundry\'s Claude account, through the foundry command. A project outside the AI Foundry can delete this file."\n}\n', { once: true });
 
 // Lessons: add the missing ones, with their index lines.
@@ -199,17 +228,29 @@ mergeHook(".codex/hooks.json", { matcher: "^Bash$", hooks: [{ type: "command", c
 detectChecks();
 function detectChecks() {
   if (has(at("checks.json"))) return;
-  const c = { install: "", run: [], ci: [] };
-  if (has(at("package.json"))) {
-    const s = JSON.parse(read(at("package.json"))).scripts || {};
-    const pm = has(at("pnpm-lock.yaml")) ? "pnpm" : has(at("yarn.lock")) ? "yarn" : has(at("bun.lock")) || has(at("bun.lockb")) ? "bun" : "npm";
-    c.install = { pnpm: "pnpm install --frozen-lockfile", yarn: "yarn install --frozen-lockfile", bun: "bun install --frozen-lockfile", npm: has(at("package-lock.json")) ? "npm ci" : "npm install" }[pm];
+  const c = { ...(APP ? { folder: APP } : {}), install: "", run: [], ci: [] }, inside = (f) => has(at(inApp(f)));
+  if (inside("package.json")) {
+    const s = JSON.parse(read(at(inApp("package.json")))).scripts || {};
+    const pm = inside("pnpm-lock.yaml") ? "pnpm" : inside("yarn.lock") ? "yarn" : inside("bun.lock") || inside("bun.lockb") ? "bun" : "npm";
+    c.install = { pnpm: "pnpm install --frozen-lockfile", yarn: "yarn install --frozen-lockfile", bun: "bun install --frozen-lockfile", npm: inside("package-lock.json") ? "npm ci" : "npm install" }[pm];
     const real = (n) => s[n] && !/no test specified/.test(s[n]) && !/--watch/.test(s[n]);
-    for (const n of [["typecheck", "check", "type-check"], ["lint"], ["test:unit", "test"]]) { const k = n.find(real); if (k) c.run.push(`${pm} run ${k}`); }
-    if (real("build")) c.ci.push(`${pm} run build`);
+    const there = { npm: `npm --prefix ${APP}`, pnpm: `pnpm --dir ${APP}`, yarn: `yarn --cwd ${APP}`, bun: `bun --cwd ${APP}` }[pm], call = APP ? there : pm;
+    if (APP) c.install = c.install.replace(pm, there);
+    for (const n of [["typecheck", "check", "type-check"], ["lint"], ["test:unit", "test"]]) { const k = n.find(real); if (k) c.run.push(`${call} run ${k}${/^vitest( |$)/.test(s[k]) && !/ run\b/.test(s[k]) ? " -- --run" : ""}`); }
+    if (real("build")) c.ci.push(`${call} run build`);
   }
   fs.writeFileSync(at("checks.json"), JSON.stringify(c, null, 2) + "\n");
+  if (APP) startFromTop(c);
   say(c.run.length ? "ok" : "NOTE", c.run.length ? `checks.json will run: ${[...c.run, ...c.ci].join(", ")}` : "found no tests to run: fill in checks.json");
+}
+
+/** An app in a folder of its own still starts from the top, where the .env.local, the skills and the checks are. */
+function startFromTop(c) {
+  say("ok", `the app is in ${APP}/. "npm run dev" at the top starts it, and .env.local goes at the top`);
+  if (has(at("package.json"))) return;
+  const s = JSON.parse(read(at(APP, "package.json"))).scripts || {}, call = /^(\S+ \S+ \S+)/.exec(c.install)[1], db = has(at(APP, "supabase")) || has(at(APP, "prisma")) || has(at("supabase"));
+  const scripts = Object.fromEntries(["dev", "build", "test", "lint", "typecheck"].filter((n) => s[n]).map((n) => [n, `${n === "dev" && db ? "node .claude/skills/database/db.mjs run " : ""}${call} run ${n}`]));
+  fs.writeFileSync(at("package.json"), JSON.stringify({ name: path.basename(target).toLowerCase().replace(/[^a-z0-9-]+/g, "-"), private: true, description: `Starts the app in ${APP}/ from the top of the project. Its packages are in ${APP}/package.json.`, scripts }, null, 2) + "\n");
 }
 
 // Git's own hook, for people and tools the agent hooks do not cover.
@@ -231,6 +272,7 @@ if (probe.length) say("NOTE", `.gitignore hides ${probe.join(", ")} from the tea
 gone.length && say("NOTE", `left out, because they were deleted here: ${gone.join(", ")}`);
 for (const [rel, h] of Object.entries(old.files)) if (!files[rel] && has(at(rel)) && hash(read(at(rel))) === h) files[rel] = h;
 fs.writeFileSync(RECORD, JSON.stringify({ version: pack.version, files }, null, 2) + "\n");
+if (theirs.length) say("KEPT", `this project already had its own ${theirs.join(", ")}, so the pack's ${theirs.length > 1 ? "were" : "was"} not added. The team's flow needs the pack's: run this again with --take ${theirs.join(",")}. Move anything true only of this app into CLAUDE.md first`);
 kept.forEach((k) => say("KEPT", `${k} differs from the pack's, so it was left alone. Compare the two`));
 say("ok", `student build pack ${pack.version} is in ${target}`);
 console.log("\nStill to do:");

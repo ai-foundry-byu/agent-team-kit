@@ -51,12 +51,13 @@ names with `LOCAL_` in front (`LOCAL_DATABASE_URL`) are this computer's. Nothing
 ## Setup
 
 1. **Docker.** Docker Desktop on Windows; Docker Desktop, OrbStack or Colima on a Mac.
-2. **`npx supabase init`** if there is no `supabase/` folder. If another app already uses the ports, give this one its own numbers
+2. **`npx supabase init`** if there is no `supabase/config.toml`. An older app can have the folder and not that file. If another app already uses the ports, give this one its own numbers
    and `project_id` in `supabase/config.toml`. For another database, write its own start command in step 4.
-3. **`.env.example`** lists the database names the app reads, with no values. The starter has the usual ones: take the `#` off.
+3. **`.env.example`**, at the top of the project, lists the database names the app reads, with no values. The starter has the usual ones: take the `#` off.
 4. **`node $DB init`** writes `database.json`. Read each command. It leaves out the parts of Supabase the app does not seem to use,
    because all of it wants about 7 GB of memory. If something is missing later, take its name out of `start`. For a database it does
-   not know, fill in the same commands for that tool.
+   not know, fill in the same commands for that tool. **An app in a folder of its own** (`app/`, `web/`) is found there, and `folder` says where.
+   Leave its files where they are.
 5. **Make local the default** in `package.json`, keeping the app's own start command (`next dev` here):
 
    ```json
@@ -76,6 +77,15 @@ names with `LOCAL_` in front (`LOCAL_DATABASE_URL`) are this computer's. Nothing
 
 **An app that already has a live database and no change files:** its owner runs `npx supabase db pull` once, which
 writes the first file from what is there. Rebuild locally from that before changing anything.
+
+**An older app whose change files do not rebuild.** Common, and it shows at step 7. Fix it before a team joins:
+
+| What you see | Usual cause | What to do |
+|---|---|---|
+| A column or table "does not exist", or "already exists" | The first file was copied from the live database after later changes had run | Add what is missing to that first file, with `if not exists`, and list the file under `"repaired": ["<path>"]` in `database.json`. It has already run on the live database and will not run there again. Every edit must be one the live database already has |
+| "Permission denied for table", on many tables | The live project gives the app's roles every new table, and the local one does not | Look at the live grants, or ask the owner to. If they are that broad, put the same `alter default privileges ... grant` lines in `supabase/roles.sql`, which runs only locally |
+
+A repair must leave the local structure the same as the live one. The owner confirms it with `node $DB live`.
 
 ## Make a change
 

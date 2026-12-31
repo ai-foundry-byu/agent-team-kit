@@ -58,18 +58,19 @@ if (example) {
   if (!missing.length) ok("every setting in " + example + " has a value here");
 }
 // A setting the code reads that nobody listed breaks the app for the next person.
-const listed = example ? names(example) : [];
+const listed = example ? [...names(example), ...[...readFileSync(example, "utf8").matchAll(/^#\s*([A-Z][A-Z0-9_]*)=.*#\s*optional\b/gim)].map((m) => m[1])] : [];
 const used = new Set([...out("git", "grep", "-hoE", "(process\\.env\\.|import\\.meta\\.env\\.)[A-Z][A-Z0-9_]+", "--", "*.js", "*.jsx", "*.ts", "*.tsx", "*.mjs", "*.mts", "*.cjs", "*.vue", "*.svelte", ":!scripts/hooks", ":!.claude", ":!.agents").matchAll(/env\.([A-Z][A-Z0-9_]+)/g)].map((m) => m[1]));
 const unlisted = [...used].filter((n) => !listed.includes(n) && !/^(NODE_ENV|CI|PORT|HOME|PATH|TMPDIR|DEBUG|DEV|PROD|MODE|SSR|BASE_URL|VERCEL\w*|NEXT_RUNTIME|GITHUB_\w+)$/.test(n));
-if (unlisted.length) note(`the code reads ${unlisted.slice(0, 8).join(", ")}${unlisted.length > 8 ? ` and ${unlisted.length - 8} more` : ""}, but .env.example does not list ${unlisted.length > 1 ? "them" : "it"}. Add the name, with no value.`);
+if (unlisted.length) note(`the code reads ${unlisted.slice(0, 8).join(", ")}${unlisted.length > 8 ? ` and ${unlisted.length - 8} more` : ""}, but .env.example does not list ${unlisted.length > 1 ? "them" : "it"}. Add the name, with no value. If the app runs without it, write it as "# NAME=  # optional".`);
 for (const f of [".env", ".env.local"].filter((f) => existsSync(f))) {
   for (const m of readFileSync(f, "utf8").matchAll(/^\s*(?:export\s+)?([A-Z][A-Z0-9_]*)\s*=\s*["']?[a-z][\w+.-]*:\/\/(?:[^@/\s]*@)?(\[[^\]]+\]|[^:/?\s"']+)/gim))
     if (DATA.test(m[1]) && !mine.includes("LOCAL_" + m[1]) && !/^(localhost|127(\.\d+){3}|\[::1\]|0\.0\.0\.0|host\.docker\.internal)$/i.test(m[2]))
       note(`${m[1]} in ${f} points at ${m[2]}, not at this computer, so the app here uses that database. The database skill can add a local one beside it, named LOCAL_${m[1]}.`);
   if (spawnSync("git", ["check-ignore", "-q", f]).status !== 0) fix(`${f} is not ignored by git, so its keys could be committed. Add it to .gitignore.`);
 }
-if (Object.keys({ ...pkg.dependencies, ...pkg.devDependencies }).length && !existsSync("node_modules")) {
-  const c = existsSync("checks.json") ? JSON.parse(readFileSync("checks.json", "utf8")) : {};
+const c = existsSync("checks.json") ? JSON.parse(readFileSync("checks.json", "utf8")) : {}, top = c.folder ? c.folder + "/" : "";
+const inner = top && existsSync(top + "package.json") ? JSON.parse(readFileSync(top + "package.json", "utf8")) : {};
+if ((Object.keys({ ...pkg.dependencies, ...pkg.devDependencies }).length && !existsSync("node_modules")) || (Object.keys({ ...inner.dependencies, ...inner.devDependencies }).length && !existsSync(top + "node_modules"))) {
   fix(`Packages are not installed. Type: ${c.install || "npm install"}`);
 }
 if (existsSync("foundry.json") && !mentor && !process.env.GITHUB_ACTIONS) {
@@ -83,13 +84,13 @@ const memory = Math.round(totalmem() / 2 ** 30);
 if (hasDb && memory < 12) note(`this computer has ${memory} GB of memory. Close other apps while the local database runs, and stop it when you finish: npx supabase stop`);
 
 // Tools that only some skills need.
-const all = { ...pkg.dependencies, ...pkg.devDependencies }, mac = process.platform === "darwin", win = process.platform === "win32";
+const all = { ...pkg.dependencies, ...pkg.devDependencies, ...inner.dependencies, ...inner.devDependencies }, mac = process.platform === "darwin", win = process.platform === "win32";
 if (existsSync("database.json") && /supabase|docker/.test(readFileSync("database.json", "utf8"))) {
   if (!out("docker", "--version")) fix("Docker is missing. The local database runs in it: https://www.docker.com/products/docker-desktop");
   else spawnSync("docker", ["info"], { stdio: "ignore", timeout: 15000 }).status === 0 ? ok("Docker is running, for the local database") : fix("Docker is installed but not running. Open it, and wait until it says it is ready.");
 }
 if (all.playwright || all["@playwright/test"]) {
-  const where = existsSync("node_modules") && out("node", "-e", "for(const n of ['playwright','@playwright/test'])try{console.log(require(n).chromium.executablePath());break}catch{}");
+  const where = (existsSync("node_modules") || existsSync(top + "node_modules")) && out("node", "-e", "for(const n of ['playwright','@playwright/test'])try{console.log(require(require.resolve(n,{paths:['./','./" + top + "']})).chromium.executablePath());break}catch{}");
   if (where) existsSync(where) ? ok("Playwright has its browser") : note("Playwright has no browser yet. /user-test, /tour and /receipts need it: npx playwright install chromium");
 } else note("Playwright is not in this project. /user-test, /tour and /receipts need it: npm i -D playwright, then npx playwright install chromium");
 out("ffmpeg", "-version") ? ok("ffmpeg, for tour videos") : note(`ffmpeg is missing. The /tour video needs it: ${mac ? "brew install ffmpeg" : win ? "winget install Gyan.FFmpeg" : "sudo apt install ffmpeg"}`);

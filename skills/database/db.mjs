@@ -26,6 +26,9 @@ const top = git("rev-parse", "--show-toplevel");
 if (!top) { console.error("This is not a git project."); process.exit(1); }
 process.chdir(top);
 const read = (f) => readFileSync(f, "utf8");
+/** Where the app is, when it is not at the top: "folder" in database.json. Its supabase/ or prisma/ folder is in there too. */
+const FOLDER = (() => { try { return JSON.parse(read("database.json")).folder || ""; } catch { return ""; } })();
+const inApp = (...p) => [FOLDER, ...p].filter(Boolean).join("/"), SUPA = `npx supabase${FOLDER ? ` --workdir ${FOLDER}` : ""}`;
 const KINDS = {
   supabase: { kind: "supabase", changes: "supabase/migrations", start: "npx supabase start", reset: "npx supabase db reset --local", new: "npx supabase migration new {name}", update: "npx supabase migration up --local", test: "npx supabase test db --local", preview: "npx supabase db push --dry-run --linked", apply: "npx supabase db push --linked" },
   prisma: { kind: "prisma", changes: "prisma/migrations", start: "", reset: "npx prisma migrate reset --force", new: "npx prisma migrate dev --name {name}", update: "npx prisma migrate deploy", test: "", preview: "npx prisma migrate status", apply: "npx prisma migrate deploy" },
@@ -37,7 +40,7 @@ const config = () => {
 };
 
 const DATA = /DATABASE|SUPABASE|POSTGRES|MYSQL|MONGO|REDIS|(^|_)(DB|PG)(_|$|HOST)|^DIRECT_URL$/i;
-const FILES = [".env", ".env.local", ".env.development", ".env.development.local"];
+const NAMES = [".env", ".env.local", ".env.development", ".env.development.local"], FILES = [...(FOLDER ? NAMES.map((f) => inApp(f)) : []), ...NAMES];
 const pairs = (f) => [...read(f).matchAll(/^[ \t]*(?:export[ \t]+)?([A-Za-z_]\w*)[ \t]*=[ \t]*(?:"([^"\n]*)"|'([^'\n]*)'|([^#\r\n]*))/gm)].map((m) => [m[1], (m[2] ?? m[3] ?? m[4] ?? "").trim()]);
 /** The LOCAL_ database settings, under the names the app uses. */
 const locals = () => Object.fromEntries(FILES.filter((f) => existsSync(f)).flatMap(pairs).filter(([k, v]) => v && k.startsWith("LOCAL_") && DATA.test(k.slice(6))).map(([k, v]) => [k.slice(6), v]));
@@ -52,7 +55,9 @@ function addresses() {
 const local = (h) => /^(localhost|127(\.\d+){3}|::1|0\.0\.0\.0|host\.docker\.internal)$|\.(localhost|test)$/.test(h);
 
 const stop = (m) => { console.error("STOP  " + m); process.exit(1); };
-const env = () => ({ ...process.env, ...locals() });
+/** An app in a folder of its own does not read the .env files at the top, so they are passed to it. */
+const passed = () => (FOLDER ? Object.fromEntries(NAMES.filter((f) => existsSync(f)).flatMap(pairs).filter(([k, v]) => v && !k.startsWith("LOCAL_"))) : {});
+const env = () => ({ ...passed(), ...process.env, ...locals() });
 const sh = (command, opt = {}) => spawnSync(command, { shell: true, stdio: "inherit", encoding: "utf8", maxBuffer: 1 << 28, env: env(), ...opt });
 
 /** Nothing below may reach a database that is not on this computer. */
@@ -70,7 +75,7 @@ function fill(c) {
   const names = [...new Set(all.filter((k) => !k.startsWith("LOCAL_") && DATA.test(k)))];
   if (!names.length) return;
   if (spawnSync("git", ["check-ignore", "-q", file]).status !== 0) stop(".env.local is not ignored by git. Add it to .gitignore first.");
-  const r = sh("npx supabase status -o json", { stdio: ["ignore", "pipe", "ignore"] });
+  const r = sh(`${SUPA} status -o json`, { stdio: ["ignore", "pipe", "ignore"] });
   let v; try { v = JSON.parse(r.stdout.slice(r.stdout.indexOf("{"))); } catch { return; }
   const value = (n) => (/SUPABASE_URL$/.test(n) ? v.API_URL : /(DATABASE|POSTGRES|DB)_(\w+_)?URL$|(DATABASE|POSTGRES|DB)_URL|^DIRECT_URL$/.test(n) ? v.DB_URL : /ANON_KEY$/.test(n) ? v.ANON_KEY : /PUBLISHABLE_(\w+_)?KEY$/.test(n) ? v.PUBLISHABLE_KEY : /SERVICE_ROLE(_KEY)?$/.test(n) ? v.SERVICE_ROLE_KEY : /SUPABASE_SECRET_KEY$/.test(n) ? v.SECRET_KEY : /JWT_SECRET$/.test(n) ? v.JWT_SECRET : "");
   let text = existsSync(file) ? read(file) : "";
@@ -87,7 +92,7 @@ function fill(c) {
 const stamp = () => join(git("rev-parse", "--git-common-dir") || ".", "harness-database.json");
 function built(c) {
   const h = (f) => createHash("sha256").update(read(f).replace(/\r\n/g, "\n")).digest("hex").slice(0, 16), walk = (d) => (existsSync(d) ? readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(join(d, e.name)) : [join(d, e.name)])) : []);
-  const seeds = ["supabase/seed.sql", ...walk("supabase/seeds"), ...["prisma/seed.ts", "prisma/seed.js"]].filter((f) => existsSync(f));
+  const seeds = [inApp("supabase/seed.sql"), ...walk(inApp("supabase/seeds")), inApp("prisma/seed.ts"), inApp("prisma/seed.js")].filter((f) => existsSync(f));
   return { files: Object.fromEntries((c.changes ? walk(c.changes) : []).sort().map((f) => [f.replaceAll("\\", "/"), h(f)])), seed: seeds.map(h).join() };
 }
 const remember = (c) => writeFileSync(stamp(), JSON.stringify(built(c)));
@@ -137,7 +142,7 @@ function live() {
   let diff = "", failed = "";
   try {
     mkdirSync(join(tmp, "supabase", "migrations"), { recursive: true });
-    copyFileSync("supabase/config.toml", join(tmp, "supabase", "config.toml"));
+    copyFileSync(inApp("supabase/config.toml"), join(tmp, "supabase", "config.toml"));
     for (const f of mine) if (ran.includes(id(f))) copyFileSync(join(c.changes, f), join(tmp, "supabase", "migrations", f));
     const d = sh(`npx supabase --workdir ${q(tmp)} db diff --db-url ${q(url.value)} --schema public --output-format json`, quiet);
     if (d.status !== 0) failed = (d.stderr || "").replaceAll(url.value, "<address>").trim().slice(-600);
@@ -157,15 +162,26 @@ function live() {
 const [cmd, ...rest] = process.argv.slice(2);
 if (cmd === "init") {
   if (existsSync("database.json")) { console.log("database.json is already here."); process.exit(0); }
-  const kind = existsSync("supabase") ? "supabase" : existsSync("prisma") ? "prisma" : "other", c = { ...KINDS[kind] };
+  // At the top, or in the folder that holds the app.
+  const nested = (k) => [...new Set(git("ls-files", "--", `*/${k}/*`).split("\n").filter((f) => !/node_modules|(^|\/)\./.test(f)).map((f) => f.slice(0, f.indexOf(`/${k}/`))))];
+  const kind = existsSync("supabase") || nested("supabase/migrations").length ? "supabase" : existsSync("prisma") || nested("prisma").length ? "prisma" : "other", c = { ...KINDS[kind] };
+  const homes = kind === "other" || existsSync(kind) ? [] : nested(kind === "supabase" ? "supabase/migrations" : "prisma"), folder = homes[0] || "";
+  if (homes.length > 1) stop(`There is more than one database here: ${homes.join(", ")}. Write database.json by hand for the one the team uses, with "folder" naming where it is.`);
+  if (folder) {
+    if (/\s/.test(folder)) stop(`The folder "${folder}" has a space in its name, which these commands cannot use. Rename it first.`);
+    if (kind === "supabase") for (const k of Object.keys(c)) c[k] = c[k].replace("npx supabase ", `npx supabase --workdir ${folder} `);
+    else for (const k of Object.keys(c)) if (c[k].startsWith("npx prisma ")) c[k] += ` --schema ${folder}/prisma/schema.prisma`;
+    c.changes = `${folder}/${c.changes}`; c.folder = folder;
+  }
   if (kind === "supabase") {
     // All of Supabase wants about 7 GB of memory. Leave out what this app does not use.
     const uses = (re) => !!git("grep", "-lE", re, "--", "*.ts", "*.tsx", "*.js", "*.jsx", "*.mjs", "*.svelte", "*.vue", "*.py", ":!.claude", ":!.agents");
-    const out = ["logflare", "vector", "imgproxy", ...(uses("\\.channel\\(") ? [] : ["realtime"]), ...(uses("\\.storage\\b") ? [] : ["storage-api"]), ...(existsSync("supabase/functions") ? [] : ["edge-runtime"])];
+    const out = ["logflare", "vector", "imgproxy", ...(uses("\\.channel\\(") ? [] : ["realtime"]), ...(uses("\\.storage($|[^A-Za-z0-9_])") ? [] : ["storage-api"]), ...(existsSync([folder, "supabase/functions"].filter(Boolean).join("/")) ? [] : ["edge-runtime"])];
     c.start += " -x " + out.join(",");
   }
   writeFileSync("database.json", JSON.stringify(c, null, 2) + "\n");
-  console.log(kind === "other" ? "Wrote database.json with blanks. Fill in this project's own commands." : `Wrote database.json for ${kind}. Read each command before using it.`);
+  console.log(kind === "other" ? "Wrote database.json with blanks. Fill in this project's own commands." : `Wrote database.json for ${kind}${folder ? `, in ${folder}/` : ""}. Read each command before using it.`);
+  if (kind === "supabase" && !existsSync(join(folder, "supabase", "config.toml"))) console.log(`NOTE  there is no supabase/config.toml, and nothing starts without it. Run: npx supabase${folder ? ` --workdir ${folder}` : ""} init`);
 } else if (cmd === "where") {
   const a = addresses();
   if (!a.length) console.log("No database address found in this shell or the .env files.");
@@ -206,7 +222,9 @@ function check() {
   const now = [...new Set([...git("ls-files", "--", c.changes).split("\n"), ...git("ls-files", "--others", "--exclude-standard", "--", c.changes).split("\n")])].filter((f) => f && existsSync(f));
   for (const f of was) if (/\.sql$/.test(f)) {
     if (!existsSync(f)) stop(f, "was deleted. It has already run somewhere. Add a new change that undoes it");
-    else if (git("hash-object", "--", f) !== git("rev-parse", `${base}:${f}`)) stop(f, "was edited after it was merged. It will not run again. Add a new change instead");
+    else if (git("hash-object", "--", f) === git("rev-parse", `${base}:${f}`)) continue;
+    else if (c.repaired?.includes(f)) look(f, 'was repaired after it was merged ("repaired" in database.json). It will not run again on the live database. Check that the repair only makes a rebuild from nothing work');
+    else stop(f, "was edited after it was merged. It will not run again. Add a new change instead");
   }
   const sql = now.filter((f) => /\.sql$/.test(f)), added = sql.filter((f) => !was.has(f)), numbers = {};
   for (const f of sql) { const n = /^(\d+)[_-]/.exec(basename(f))?.[1]; if (n) (numbers[n] ||= []).push(f); }

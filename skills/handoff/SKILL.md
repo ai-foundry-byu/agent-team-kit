@@ -11,15 +11,22 @@ description: Hand an app over to a student team or another developer. Checks tha
 The test of a handoff: someone who has never seen this app opens it, understands it, and has a first change
 approved, without asking the person who built it.
 
-The kit's location is worked out as in the `initial-build` skill. `/handoff check` does steps 1 and 5 only and
+`<kit>` below is the folder that holds this harness. Its location is worked out as in the `initial-build` skill. `/handoff check` does steps 1 and 5 only and
 changes nothing in the project.
 
 **Before you start:** the project needs a repository on GitHub, private unless the user says otherwise. If there
-is none, offer to create it, and wait for their yes. On the mentor's own computer, ask **them** to type
+is none, offer to create it, and wait for their yes: on `main`, with everything committed,
+`node <kit>/student-build/project.mjs new client <name> --from .` (or `new product`) shows what it will do, and `--go` does it. Make it now, before the
+branch in step 2, because what is there becomes `main` with no review. On the mentor's own computer, ask **them** to type
 `git config student-build.role mentor`, or the guard you are about to install will stop their own work.
 
 If the user is not there to answer and told you to go on, choose the cautious option, and list every choice you
 made for them at the end.
+
+**Does a merge put the app live?** Look at the host's settings and in `.github/workflows/`: Vercel and Netlify publish every change to `main` unless
+told not to. The pack tells students that merged is not live, so make it true before anyone joins. On Vercel, put
+`"git": {"deploymentEnabled": {"main": false}}` in `vercel.json` and release from a version tag ([`RELEASE-PIPELINE.md`](../../docs/RELEASE-PIPELINE.md)). This changes how the user
+releases, so they decide. If they keep it, say so at the top of `HANDOFF.md`, and turn the trust switch off, so nothing goes live without them.
 
 ## 1. What is missing?
 
@@ -42,7 +49,15 @@ On a branch:
 node <kit>/student-build/install.mjs . --only
 ```
 
-Read what it prints and settle each line, `KEPT` above all: it means an older file is still in charge. Then:
+Read what it prints and settle each line. `KEPT` matters most, because an older file is still in charge:
+
+- **A skill with the same name.** The team's flow needs the pack's. Move anything true only of this app into `CLAUDE.md`, then run it again with
+  `--take <names>`. The old one stays in git's history.
+- **`.githooks/pre-push`:** use the pack's. An older one lets anyone push to `main`.
+- **`LOOK` lines** list the user's own skills and automatic commands that the team would get too. Remove any that push, release, give
+  access or reach live data.
+
+Then:
 
 - **`checks.json`**: run each command. All must pass today. For an app with no tests, write one for the main
   path first.
@@ -82,7 +97,7 @@ To turn it on later, the mentor changes the line in `HANDOFF.md` and runs `proje
 - Prices, letters and private notes stay in the user's own OneDrive. Check that none are in the repository **or its history**.
 
 "Yours now" holds one tiny practice change per student, for `/onboard`, and then three to five tasks, smallest
-first. The first can be finished in a day and seen on the screen. Give each one a line on what done looks like. If the project uses a task board, put them there and
+first. The practice change shows on a screen and touches no risky file, no database and no service. The first task can be finished in a day and seen on the screen. Give each one a line on what done looks like. If the project uses a task board, put them there and
 link to it.
 
 ## 4. Try it as a newcomer
@@ -96,7 +111,7 @@ Remove the temporary folder and stop anything it started.
 
 ## 5. The checks nobody can skip
 
-**Not on GitHub yet?** `node <kit>/student-build/project.mjs new client <name> --from . --team <usernames>` shows what it will do, and `--go`
+**Not on GitHub yet?** Switch to `main` first. `node <kit>/student-build/project.mjs new client <name> --from . --team <usernames>` shows what it will do, and `--go`
 does it: a private repository named `client-<name>` (or `product-<name>`), a search of the whole history for keys, the code, the
 protection below, and an invitation for each student to that one project. It refuses if every member of the organization could open it.
 The user says yes before `--go`. **Leave out `--team` until each student has signed the client's confidentiality terms.** Then
@@ -138,7 +153,9 @@ switch off for now.
 ## 6. Finish
 
 Run `node <kit>/student-build/install.mjs . --check`. It must say ready. Open the pull request for the user to
-merge; do not merge it or invite anyone yourself.
+merge; do not merge it or invite anyone yourself. GitHub does not let anyone approve their own pull request, so the user, as an owner of the
+organization, merges it without an approval once the checks pass: `gh pr merge <number> --merge --admin`, or "Merge without waiting for
+requirements" on the page. Their own later changes go out the same way.
 
 Then give the user:
 

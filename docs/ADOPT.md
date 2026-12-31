@@ -40,7 +40,7 @@ rm -rf /tmp/builder-consultant-harness
 Prefer to keep it around for updates? Clone it once to a permanent spot and re-run its installer against any project:
 
 ```bash
-gh repo clone ai-foundry-byu/builder-consultant-harness ~/tools/Builder-Consultant Harness      # once
+gh repo clone ai-foundry-byu/builder-consultant-harness ~/tools/builder-consultant-harness      # once
 ~/tools/builder-consultant-harness/install.sh /path/to/any/project           # any time
 ```
 

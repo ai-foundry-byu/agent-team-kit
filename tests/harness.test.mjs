@@ -3,7 +3,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { mkdtempSync, mkdirSync, writeFileSync, chmodSync, readFileSync, existsSync, readdirSync, realpathSync } from "node:fs";
+import { mkdtempSync, mkdirSync, writeFileSync, chmodSync, readFileSync, existsSync, readdirSync, realpathSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, delimiter } from "node:path";
 
@@ -231,6 +231,39 @@ test("the skills agree: each says what comes before and after, and every command
 });
 const PLACES = new Set([]);
 
+test("an app in a folder of its own is found, with its database, its settings and its tests", () => {
+  const dir = join(base, "nested"), at = (f, t) => { mkdirSync(join(dir, f, ".."), { recursive: true }); writeFileSync(join(dir, f), t); }, get = (f) => readFileSync(join(dir, f), "utf8");
+  const g = (...a) => run("git", ["-C", dir, ...a]), n = (...a) => run(process.execPath, a, { cwd: dir }), pack = (...a) => n(join(kit, "student-build", "install.mjs"), dir, ...a);
+  mkdirSync(dir); g("init", "-q", "-b", "main"); g("config", "user.name", "T"); g("config", "user.email", "t@example.com");
+  at("app/package.json", '{"name":"shop","scripts":{"dev":"next dev","test":"vitest","build":"next build"},"dependencies":{"next":"1"}}'); at("app/package-lock.json", "{}");
+  at("video/package.json", '{"name":"clips","scripts":{"dev":"remotion studio"},"dependencies":{"remotion":"1"}}');
+  at("app/.env.example", "DATABASE_URL=\nAI_KEY=\n# AI_MODEL=\n"); at("app/lib/ai.ts", 'process.env.AI_KEY; process.env.AI_MODEL; db.storage\n  .from("x")');
+  at("app/supabase/migrations/1_a.sql", "create table orders (id int);\nalter table orders enable row level security;\n");
+  at(".claude/skills/release/SKILL.md", "the owner's own"); at(".claude/skills/grant/SKILL.md", "gives access"); at(".claude/settings.json", '{"hooks":{"SessionStart":[{"hooks":[{"type":"command","command":"node mine.mjs"}]}]}}');
+  g("add", "-A"); g("commit", "-qm", "a");
+  let r = pack(); assert.equal(r.code, 0, r.out);
+  assert.deepEqual(JSON.parse(get("checks.json")), { folder: "app", install: "npm --prefix app ci", run: ["npm --prefix app run test -- --run"], ci: ["npm --prefix app run build"] });
+  assert.equal(JSON.parse(get("package.json")).scripts.dev, "node .claude/skills/database/db.mjs run npm --prefix app run dev");
+  // A setting the app can run without is marked, and then nothing asks for it.
+  assert.match(get(".env.example"), /^AI_KEY=$/m); assert.match(pack("--check").out, /reads AI_MODEL\./);
+  at(".env.example", get(".env.example").replace("# AI_MODEL=", "# AI_MODEL=  # optional")); assert.doesNotMatch(pack("--check").out, /AI_MODEL/);
+  r = n("scripts/doctor.mjs"); assert.doesNotMatch(r.out, /AI_MODEL/); assert.match(r.out, /missing: AI_KEY/); assert.match(r.out, /not installed\. Type: npm --prefix app ci/);
+  // A skill the project already had is one or the other, never half of each. Its own skills and commands are pointed out.
+  assert.match(r = pack().out, /KEPT .*its own release/); assert.match(r, /LOOK .*grant/); assert.match(r, /SessionStart: node mine\.mjs/);
+  assert.equal(get(".claude/skills/release/SKILL.md"), "the owner's own"); assert.ok(!existsSync(join(dir, ".agents/skills/release")));
+  assert.doesNotMatch(pack("--take", "release").out, /KEPT .*release/); assert.match(get(".claude/skills/release/SKILL.md"), /^---\nname: release/); assert.ok(existsSync(join(dir, ".agents/skills/release/SKILL.md")));
+  // The database, where it is.
+  const db = ".claude/skills/database/db.mjs"; r = n(db, "init"); assert.equal(r.code, 0, r.out); assert.match(r.out, /no supabase\/config\.toml.*--workdir app init/);
+  const c = JSON.parse(get("database.json")); assert.equal(c.changes, "app/supabase/migrations"); assert.equal(c.reset, "npx supabase --workdir app db reset --local"); assert.doesNotMatch(c.start, /storage-api/);
+  // The app's own settings files count too, and what is in the one at the top reaches the app.
+  at("database.json", JSON.stringify({ ...c, start: "", update: "node -e 0", reset: "node -e 0", test: "" })); at(".env.local", "AI_KEY=k\nLOCAL_DATABASE_URL=postgresql://a:b@127.0.0.1:5/p\n"); at("show.cjs", "console.log(process.env.AI_KEY, process.env.DATABASE_URL)");
+  assert.match(n(db, "run", "node", "show.cjs").out, /k postgresql:\/\/a:b@127\.0\.0\.1:5\/p/);
+  at("app/.env.local", "POSTGRES_URL=postgresql://a:b@db.x.supabase.co/p\n"); r = n(db, "run", "node", "show.cjs"); assert.equal(r.code, 1); assert.match(r.out, /POSTGRES_URL -> db\.x\.supabase\.co  \(app\/\.env\.local\)/); rmSync(join(dir, "app/.env.local"));
+  // A merged file is not edited, unless the owner says it was repaired so that it rebuilds.
+  g("add", "-A"); g("commit", "-qm", "b", "--no-verify"); g("switch", "-qc", "fix"); at("app/supabase/migrations/1_a.sql", get("app/supabase/migrations/1_a.sql") + "alter table orders add column if not exists note text;\n");
+  assert.match(n(db, "check").out, /STOP .*edited after it was merged/); at("database.json", JSON.stringify({ ...c, repaired: ["app/supabase/migrations/1_a.sql"] })); r = n(db, "check"); assert.equal(r.code, 0, r.out); assert.match(r.out, /LOOK .*repaired/);
+});
+
 test("a new project is private, clean and closed to everyone else before anything is sent", () => {
   const win = process.platform === "win32", bin = join(base, "bin2"), log = join(base, "calls.txt"), src = join(base, "house"), far = join(base, "house.git");
   for (const d of [bin, src]) mkdirSync(d, { recursive: true });
@@ -245,6 +278,8 @@ test("a new project is private, clean and closed to everyone else before anythin
   if (win) return; // The real gh is a program Windows can start. This stand-in is not.
   let r = p(cmd, { BASEP: "read" }); assert.equal(r.code, 1); assert.match(r.out, /Every member .* can open every private project/);
   r = p(cmd); assert.equal(r.code, 0, r.out); assert.match(r.out, /would make ai-foundry-byu\/product-house-tool, private/); assert.match(r.out, /Nothing was changed/); assert.doesNotMatch(calls(), /create|PUT/);
+  // What is on a branch would become main with nobody looking at it.
+  g("switch", "-qc", "handoff"); r = p([...cmd, "--go"]); assert.equal(r.code, 1); assert.match(r.out, /on the branch "handoff"/); assert.doesNotMatch(calls(), /create|PUT/); g("switch", "-q", "main");
   // A key that was committed once and removed later still counts, and so does an .env file.
   const jwt = (role) => "eyJhbGciOiJIUzI1NiJ9." + Buffer.from(JSON.stringify({ iss: "supabase", role })).toString("base64url") + ".abc";
   assert.equal(keys().code, 0); writeFileSync(join(src, "k.txt"), jwt("anon")); g("add", "-A"); g("commit", "-qm", "public key"); assert.equal(keys().code, 0);
