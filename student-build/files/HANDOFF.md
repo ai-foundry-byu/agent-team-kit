@@ -49,6 +49,10 @@ The proof behind this page is in `receipts/`. Open `receipts/index.html`.
 
 Everything marked "not yet" in `FOUNDATION.md` is yours after that.
 
+## The team
+| Person | GitHub username | Reviews whose work |
+|---|---|---|
+
 ## Who to ask
 | About | Person | How |
 |---|---|---|

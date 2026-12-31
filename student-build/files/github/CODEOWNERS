@@ -7,11 +7,15 @@
 /scripts/hooks/      @REPLACE-WITH-MENTOR
 /scripts/checks.mjs  @REPLACE-WITH-MENTOR
 /.claude/settings.json @REPLACE-WITH-MENTOR
+/.claude/skills/     @REPLACE-WITH-MENTOR
+/.agents/skills/     @REPLACE-WITH-MENTOR
 /.codex/             @REPLACE-WITH-MENTOR
 /foundry.json        @REPLACE-WITH-MENTOR
 /checks.json         @REPLACE-WITH-MENTOR
 /AGENTS.md           @REPLACE-WITH-MENTOR
 /CLAUDE.md           @REPLACE-WITH-MENTOR
+/HANDOFF.md          @REPLACE-WITH-MENTOR
+# HANDOFF.md holds the trust switch.
 **/migrations/       @REPLACE-WITH-MENTOR
 /data-changes/       @REPLACE-WITH-MENTOR
 /database.json       @REPLACE-WITH-MENTOR

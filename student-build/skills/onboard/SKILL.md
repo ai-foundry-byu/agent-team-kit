@@ -19,8 +19,9 @@ If they have finished before on this computer, do steps 1 to 4 and stop.
 
 ## 1. Have they signed?
 
-Read only the "Confidentiality" line of `HANDOFF.md`. If the client has terms to sign, have the student open their own signed copy, where
-that line says it is. If there is none, or the line is blank, **stop there**: do step 2 up to installing the packages, and give them one line to send the
+Ask first: "Have you signed your Foundry letter?" If not, that comes before anything else, and their mentor has it. Then read only the
+"Confidentiality" line of `HANDOFF.md`. If it says there is nothing to sign, go on. If the client has terms to sign, have the student open their own signed copy, where
+that line says it is. If they have no signed copy, or the line is blank, **stop there**: do step 2 up to installing the packages, and give them one line to send the
 mentor. Until it is signed, do not open `field/`, the client's files or the notes from a call, and do not explain the client's work.
 
 ## 2. Get the computer ready
@@ -104,7 +105,7 @@ on the screen. Then go through the whole route once:
 
 1. `git switch -c <short-name>`.
 2. Find the file together. Show how you found it.
-3. Change it and look at it in the app.
+3. Take a picture of the screen as it is now. Then change it, and look at it in the app.
 4. Commit, then use the `open-pr` skill. It shows them what they changed. Go through it with them:
    Today next to After, the number on the picture and the line in the code it stands for. This is how every change
    on this team is reviewed.

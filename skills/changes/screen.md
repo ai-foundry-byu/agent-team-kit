@@ -2,9 +2,11 @@
 
 The real screen today, next to after the change.
 
+**If only words or looks change,** take the Today picture before editing anything. That is all this needs.
+
 **After it is built:** take both pictures from the running app, at the same size, signed in as the same demo
 person, on the same records. For Today, run the main branch in a second folder (`git worktree add`) on any free
-port, with its own database, seeded the same way and for the same date. Remove the folder after. Do not stash or switch the user's work.
+port. The same local database will do, unless the change touches the database: then give it its own, seeded the same way and for the same date. Install its packages, and pass the port to the app's own start command (`npm run dev -- -p 3005`). Remove the folder after. Do not stash or switch the user's work.
 
 **Before it is built:** make one file with the `mockup` skill. Today is the frozen real screen. After is a copy
 of it with only the change applied.

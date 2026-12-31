@@ -38,7 +38,7 @@ fi
 
 if [ $status -ne 0 ]; then
   echo ""
-  echo "  Bypass (you own what you commit): git commit --no-verify"
+  echo "  Nothing was committed. Fix the cause above, then commit again."
 fi
 
 exit $status

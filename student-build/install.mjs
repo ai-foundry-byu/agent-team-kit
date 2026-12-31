@@ -249,7 +249,7 @@ function startFromTop(c) {
   say("ok", `the app is in ${APP}/. "npm run dev" at the top starts it, and .env.local goes at the top`);
   if (has(at("package.json"))) return;
   const s = JSON.parse(read(at(APP, "package.json"))).scripts || {}, call = /^(\S+ \S+ \S+)/.exec(c.install)[1], db = has(at(APP, "supabase")) || has(at(APP, "prisma")) || has(at("supabase"));
-  const scripts = Object.fromEntries(["dev", "build", "test", "lint", "typecheck"].filter((n) => s[n]).map((n) => [n, `${n === "dev" && db ? "node .claude/skills/database/db.mjs run " : ""}${call} run ${n}`]));
+  const scripts = Object.fromEntries(["dev", "build", "test", "lint", "typecheck"].filter((n) => s[n]).map((n) => [n, `${n === "dev" && db ? "node .claude/skills/database/db.mjs run " : ""}${call} run ${n}${/^npm /.test(call) ? " --" : ""}`]));
   fs.writeFileSync(at("package.json"), JSON.stringify({ name: path.basename(target).toLowerCase().replace(/[^a-z0-9-]+/g, "-"), private: true, description: `Starts the app in ${APP}/ from the top of the project. Its packages are in ${APP}/package.json.`, scripts }, null, 2) + "\n");
 }
 

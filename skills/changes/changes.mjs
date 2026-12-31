@@ -79,6 +79,9 @@ const added = (c) => (c.untracked ? fs.readFileSync(c.file, "utf8") : git("diff"
 const why = { screen: [], logic: [], schema: [], data: [], code: [] }, look = [];
 for (const c of list) {
   why.code.push(c.file);
+  // First, because the rules themselves are ordinary text files.
+  if (approver(c.file)) look.push(`${c.file}: on the project's list of risky files (${approver(c.file)})`);
+  else if (LOCK.test(c.file) && !list.some((x) => /(^|\/)package\.json$/.test(x.file))) look.push(`${c.file}: outside packages`);
   if (TEST.test(c.file) || WORDS.test(c.file) || LOCK.test(c.file)) continue;
   const text = c.add < 20000 ? added(c) : "";
   const code = CODE.test(c.file) && !SCREEN.test(c.file), whole = code && fs.existsSync(c.file) ? fs.readFileSync(c.file, "utf8") : "";
@@ -87,7 +90,6 @@ for (const c of list) {
   if ((MIGRATION.test(c.file) && ROWS.test(text)) || /backfill|data-changes\//i.test(c.file)) why.data.push(c.file), look.push(`${c.file}: adds, changes or removes records`);
   if (SCREEN.test(c.file) || (code && MARKUP.test(text))) why.screen.push(c.file);
   if (!MIGRATION.test(c.file) && CODE.test(c.file) && (!SCREEN.test(c.file) || /\b(fetch|onsubmit|action=|use server|mutate|insert|update|delete)\b/i.test(text))) why.logic.push(c.file);
-  if (approver(c.file)) look.push(`${c.file}: on the project's list of risky files (${approver(c.file)})`);
   if (RULES.test(text) || ACCESS.test(c.file)) look.push(`${c.file}: who can see or do what`);
   if (OUTSIDE.test(text)) look.push(`${c.file}: money, or messages to real people`);
   if (/^(\.github|\.githooks)\//.test(c.file) || /(^|\/)(package\.json|requirements\.txt|pyproject\.toml|Gemfile|go\.mod)$/.test(c.file)) look.push(`${c.file}: outside packages, or how the project is checked`);

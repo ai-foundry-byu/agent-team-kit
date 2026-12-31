@@ -51,6 +51,14 @@ test("the pre-push check stops a push to main", () => {
   git("remote", "set-url", "origin", far); git("config", "core.hooksPath", ".githooks");
   const r = run("git", ["push", "origin", "main"]);
   assert.notEqual(r.code, 0); assert.match(r.out, /Stopped: main only changes/);
+  // A key on a branch is caught whichever branch the folder is on, and still after a later commit takes it out.
+  const push = (b) => run("git", ["push", "origin", b]), key = "sk-" + "ant-" + "x".repeat(30);
+  git("switch", "-qc", "leak"); put("k.ts", `const k = "${key}"`); git("add", "-A"); git("commit", "-qm", "k", "--no-verify"); git("switch", "-q", "main");
+  let p = push("leak"); assert.notEqual(p.code, 0); assert.match(p.out, /shaped like a real key, in k\.ts/); assert.doesNotMatch(p.out, /xxxxx/);
+  git("switch", "-q", "leak"); git("rm", "-qf", "k.ts"); git("commit", "-qm", "out", "--no-verify"); p = push("leak"); assert.notEqual(p.code, 0); assert.match(p.out, /git reset --soft/);
+  // The way out that it prints works.
+  git("reset", "-q", "--soft", "main"); put("fine.txt", "x"); git("add", "-A"); git("commit", "-qm", "clean", "--no-verify"); p = push("leak"); assert.equal(p.code, 0, p.out);
+  git("switch", "-q", "main"); git("branch", "-qD", "leak");
   git("remote", "set-url", "origin", "https://github.com/example/shop.git");
 });
 
@@ -104,6 +112,8 @@ test("the changes script sorts a change and knows when its page is out of date",
   r = node(c, "--still", "changes/x"); assert.match(r.out, /SAME/);
   put("web/page.tsx", "export default () => <button>Send</button>\n");
   r = node(c, "--still", "changes/x"); assert.match(r.out, /DIFFERENT/);
+  // The rules are text files, and changing one is still risky.
+  put("HANDOFF.md", readFileSync(join(app, "HANDOFF.md"), "utf8") + "\nx\n"); assert.match(node(c).out, /HANDOFF\.md: on the project's list of risky files/);
 });
 
 test("foundry sets itself up, opens only on a Team account, and each account stays in its own folders", () => {
@@ -243,7 +253,7 @@ test("an app in a folder of its own is found, with its database, its settings an
   g("add", "-A"); g("commit", "-qm", "a");
   let r = pack(); assert.equal(r.code, 0, r.out);
   assert.deepEqual(JSON.parse(get("checks.json")), { folder: "app", install: "npm --prefix app ci", run: ["npm --prefix app run test -- --run"], ci: ["npm --prefix app run build"] });
-  assert.equal(JSON.parse(get("package.json")).scripts.dev, "node .claude/skills/database/db.mjs run npm --prefix app run dev");
+  assert.equal(JSON.parse(get("package.json")).scripts.dev, "node .claude/skills/database/db.mjs run npm --prefix app run dev --");
   // A setting the app can run without is marked, and then nothing asks for it.
   assert.match(get(".env.example"), /^AI_KEY=$/m); assert.match(pack("--check").out, /reads AI_MODEL\./);
   at(".env.example", get(".env.example").replace("# AI_MODEL=", "# AI_MODEL=  # optional")); assert.doesNotMatch(pack("--check").out, /AI_MODEL/);

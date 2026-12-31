@@ -43,7 +43,8 @@ choice first on the page as one question.
 both, explain what each side wanted and let the student decide.
 
 **3. Check it.**
-- Run `node scripts/checks.mjs --ci`. If something fails, fix the cause.
+- **Stop the running app first,** then run `node scripts/checks.mjs --ci`. It builds the app and, if there is a local database, makes it again from
+  the synthetic data, so say so if the student has records there they want to keep. If something fails, fix the cause. Start the app again afterward.
 - Does other code use what changed? Follow the `regression-check` skill. This is the one place it runs.
 - **Risky, or nobody would notice it (rows 2 and 4)? Look for bugs in the code.** In Claude Code, run the built-in
   `/code-review medium`. In another tool, give a fresh agent only the difference from `main` and ask for mistakes. Confirm each one before
@@ -85,7 +86,7 @@ Reviews page, under **GitHub accounts**. Give the student one line to send them.
 1. Commit the "What changed" page. Push the branch and open the pull request. Its description is the page. Pictures need full
    addresses there, using the commit so they last:
    `https://github.com/<owner>/<repo>/blob/<commit>/changes/<name>/<picture>?raw=true`. Link the page too.
-2. Ask the one reviewer from the table. For row 2 with the trust switch off, GitHub already asked the mentor, from
+2. Ask the one reviewer from the table: `gh pr edit <number> --add-reviewer <username>`. The usernames are under "The team" in `HANDOFF.md`; if theirs is missing, ask the student and add it. For row 2 with the trust switch off, GitHub already asked the mentor, from
    `CODEOWNERS`, so do not ask the teammate too. Give the student the link and one line they can send.
 3. **Then show them the "What changed" page,** with two or three lines on what matters most. If something in it is not what
    they meant, change it and push again.

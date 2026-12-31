@@ -22,7 +22,7 @@ import { homedir } from "node:os";
 import { basename, delimiter, join, relative, resolve, sep, isAbsolute } from "node:path";
 import { fileURLToPath } from "node:url";
 
-const VERSION = 3; // Raise this with every change. The newest copy a computer has seen is the one it keeps.
+const VERSION = 4; // Raise this with every change. The newest copy a computer has seen is the one it keeps.
 const win = process.platform === "win32", mac = process.platform === "darwin", home = homedir();
 const HUB = join(home, "foundry"), CONFIG = join(home, ".claude-foundry"), BIN = join(home, ".local", "bin"), SELF = join(CONFIG, "foundry.mjs");
 const NODE = join(home, ".local", "share", "foundry-node", "bin"), TODO = join(CONFIG, "start.json"), OPENER = join(CONFIG, "open-in-foundry-chrome");
@@ -110,12 +110,13 @@ function setup() {
   if (!on(BIN) || (existsSync(NODE) && !on(NODE))) {
     if (win) {
       const r = spawnSync("powershell.exe", ["-NoProfile", "-Command", "$p=[Environment]::GetEnvironmentVariable('Path','User'); if (($p -split ';') -notcontains $env:FOUNDRY_BIN) { [Environment]::SetEnvironmentVariable('Path', ($p.TrimEnd(';') + ';' + $env:FOUNDRY_BIN).TrimStart(';'), 'User') }"], { env: { ...process.env, FOUNDRY_BIN: BIN } });
-      say(r.status === 0 ? `ok    added ${BIN} to your PATH` : `FIX   add ${BIN} to your PATH`);
+      say(r.status === 0 ? `ok    added ${BIN} to your PATH. The foundry command works in a new terminal window, not in this one` : `FIX   add ${BIN} to your PATH`);
     } else {
       const rc = join(home, /bash/.test(process.env.SHELL || "") ? (mac ? ".bash_profile" : ".bashrc") : ".zshrc"), line = 'export PATH="$HOME/.local/bin:' + (existsSync(NODE) ? "$HOME/.local/share/foundry-node/bin:" : "") + '$PATH"';
       const now = existsSync(rc) ? readFileSync(rc, "utf8") : "";
       if (!now.includes(line)) writeFileSync(rc, (now && !now.endsWith("\n") ? now + "\n" : now) + line + "\n");
       say(`ok    ${rc} adds ${BIN} to your PATH`);
+      say("NOTE  the foundry command works in a new terminal window, not in this one.");
     }
   }
 }

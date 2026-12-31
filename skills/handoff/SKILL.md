@@ -59,7 +59,8 @@ Read what it prints and settle each line. `KEPT` matters most, because an older 
 
 Then:
 
-- **`checks.json`**: run each command. All must pass today. For an app with no tests, write one for the main
+- **`checks.json`**: run each command. All must pass today, and `git status` must be the same afterward: a file the build rewrites
+  comes out of git (`git rm --cached`, and a line in `.gitignore`). For an app with no tests, write one for the main
   path first.
 - **`.github/CODEOWNERS`**: put in the mentor's GitHub name, and add this app's folders for sign-in,
   permissions, database changes and payments. This is the list of risky files. The mentor approves a change to one,
