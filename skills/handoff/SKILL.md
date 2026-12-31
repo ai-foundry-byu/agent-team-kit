@@ -66,6 +66,8 @@ Then:
 - **`checks.json`**: run each command. All must pass today, and `git status` must be the same afterward: a file the build rewrites
   comes out of git (`git rm --cached`, and a line in `.gitignore`). For an app with no tests, write one for the main
   path first.
+- **A long test suite.** What runs before a push should take about a minute: put the rest under `ci`. GitHub stops after 20 minutes, so split a longer one
+  in `.github/workflows/checks.yml` and keep a last job named `checks` that needs all the parts.
 - **What only the user types:** list the names of `package.json` commands that go live or touch live data under `"mentorOnly"` in `foundry.json`, such as
   `["ship", "db:push"]`. The guard stops the team's agents from running them.
 - **What the team may read.** Look in `field/`, `docs/` and the history for quotes from calls, names of the client's people, candid remarks, prices and private links.
@@ -155,6 +157,9 @@ nothing enforces it. GitHub Team costs a few dollars a person each month. Teache
 
 Owners of the organization can skip these rules, which is how the mentor's own changes go straight out. So do not make students
 owners or admins. Give them write access.
+
+**Does the user push to `main` many times a day?** Then add `--busy`. Otherwise every student's pull request falls behind each time, and has to be brought up
+to date and checked again before it can merge. The checks also run on `main` after each merge, so a clash still shows.
 
 **Keys.** The team uses the same service keys as the mentor (AI, email, maps). `node scripts/keys.mjs share` writes them to one file
 to AirDrop, and leaves out three kinds: the live database, live payment keys and admin keys. The mentor can add those with `--live` for a person who needs

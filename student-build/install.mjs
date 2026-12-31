@@ -236,7 +236,7 @@ function detectChecks() {
     const real = (n) => s[n] && !/no test specified/.test(s[n]) && !/--watch/.test(s[n]);
     const there = { npm: `npm --prefix ${APP}`, pnpm: `pnpm --dir ${APP}`, yarn: `yarn --cwd ${APP}`, bun: `bun --cwd ${APP}` }[pm], call = APP ? there : pm;
     if (APP) c.install = c.install.replace(pm, there);
-    for (const n of [["typecheck", "check", "type-check"], ["lint"], ["test:unit", "test"]]) { const k = n.find(real); if (k) c.run.push(`${call} run ${k}${/^vitest( |$)/.test(s[k]) && !/ run\b/.test(s[k]) ? " -- --run" : ""}`); }
+    for (const n of [["typecheck", "check", "type-check"], ["lint"], ["test:unit", "test"]]) { const k = n.find(real); if (k === undefined || (/^test/.test(k) && Object.entries(s).some(([x, b]) => /^(type-?check|check|lint)$/.test(x) && c.run.some((y) => y.includes(` run ${x}`)) && /\b(vitest|jest|playwright|node --test|run test|npm test)\b/.test(b)))) continue; c.run.push(`${call} run ${k}${/^vitest( |$)/.test(s[k]) && !/ run\b/.test(s[k]) ? " -- --run" : ""}`); }
     if (real("build")) c.ci.push(`${call} run build`);
   }
   fs.writeFileSync(at("checks.json"), JSON.stringify(c, null, 2) + "\n");

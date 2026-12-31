@@ -5,8 +5,9 @@
  *   node project.mjs new client  <name> [--from <folder>] [--team user1,user2]        shows what it will do
  *   node project.mjs new product <name> [--from <folder>] [--team user1,user2] --go   does it
  *   node project.mjs invite <repo> user1,user2 [--go]
- *   node project.mjs protect <repo> [--trust | --reviews <app id>] [--go]              put the rules on a project already there
+ *   node project.mjs protect <repo> [--trust | --reviews <app id>] [--busy] [--go]              put the rules on a project already there
  *        --trust: the team approves everything. --reviews: the project's Reviews page decides, through that GitHub App
+ *        --busy: a pull request need not have the newest main in it. For a project whose owner pushes to main many times a day
  *   node project.mjs access                                                           who can see each private project
  *
  * --org picks another organization. Students are invited to one project, not to the organization, so each sees only its own.
@@ -65,7 +66,7 @@ function protect(repo) {
   const path = `repos/${repo}/branches/main/protection`, need = PAGE ? [{ context: "checks" }, { context: "Foundry review", app_id: +PAGE }] : [{ context: "checks" }];
   // GitHub takes one of these two lists. Only the second can say which app must report a check.
   const list = PAGE ? { checks: need } : { contexts: ["checks"] };
-  const p = send("PUT", path, { required_status_checks: { strict: true, ...list }, enforce_admins: false, required_pull_request_reviews: { required_approving_review_count: PAGE ? 0 : 1, require_code_owner_reviews: !PAGE && !TRUST, dismiss_stale_reviews: !PAGE }, restrictions: null, allow_force_pushes: false, allow_deletions: false });
+  const p = send("PUT", path, { required_status_checks: { strict: !args.includes("--busy"), ...list }, enforce_admins: false, required_pull_request_reviews: { required_approving_review_count: PAGE ? 0 : 1, require_code_owner_reviews: !PAGE && !TRUST, dismiss_stale_reviews: !PAGE }, restrictions: null, allow_force_pushes: false, allow_deletions: false });
   if (!p.ok) return console.log(/upgrade|403/i.test(p.err + p.out) ? `NOTE  main is NOT protected. ${ORG}'s GitHub plan does not allow it on private projects. It needs GitHub Team` : `NOTE  main is NOT protected: ${p.err}`), false;
   // Read it back. What GitHub kept is what counts.
   let on = {}; try { on = JSON.parse(api(path).out); } catch {}

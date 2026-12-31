@@ -13,7 +13,7 @@ straight to `main`, this section wins.
 
 **How work moves**
 
-1. One branch per piece of work. Never commit to `main`.
+1. One branch per piece of work. Never commit to `main`. Only the mentor's own computer may (`git config --get student-build.role` says `mentor`).
 2. For anything bigger than a small fix, agree on what "done" means first (the `spec` skill), and look at a
    mockup before building a new screen (the `mockup` skill).
 3. Push the branch every day. Never split a change because it is long.

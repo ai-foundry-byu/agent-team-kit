@@ -382,6 +382,7 @@ test("a new project is private, clean and closed to everyone else before anythin
   const rules = () => JSON.parse(readFileSync(log + ".rules", "utf8"));
   assert.equal(rules().required_pull_request_reviews.require_code_owner_reviews, true);
   r = p(["protect", "product-house-tool", "--trust", "--go"], { TEAM: "yes" }); assert.equal(r.code, 0, r.out); assert.match(r.out, /from any teammate/); assert.deepEqual(tags(), ["update", "deletion"]);
+  assert.equal(rules().required_status_checks.strict, true); r = p(["protect", "product-house-tool", "--busy", "--go"], { TEAM: "yes" }); assert.equal(r.code, 0, r.out); assert.equal(rules().required_status_checks.strict, false); p(["protect", "product-house-tool", "--trust", "--go"], { TEAM: "yes" });
   assert.equal(rules().required_pull_request_reviews.require_code_owner_reviews, false); assert.equal(rules().required_pull_request_reviews.required_approving_review_count, 1);
   r = p(["protect", "product-house-tool", "--reviews", "77", "--go"], { TEAM: "yes" }); assert.equal(r.code, 0, r.out);
   assert.equal(rules().required_pull_request_reviews.required_approving_review_count, 0); assert.deepEqual(rules().required_status_checks.checks, [{ context: "checks" }, { context: "Foundry review", app_id: 77 }]);
