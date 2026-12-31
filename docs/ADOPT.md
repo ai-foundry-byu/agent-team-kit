@@ -89,7 +89,7 @@ The collaborator-only pieces lie dormant until you add someone, so there is noth
 1. Create and `git init` the project (or clone your starter), make a first commit.
 2. One person runs the pull-it-in block, customizes for the stack, commits, and **pushes**.
 3. The other clones the **project** and runs `./bootstrap.sh`.
-4. Both read "Collaboration model, end to end" in the [README](../README.md): claim lanes, pull-rebase often, agree who cuts release tags (see [`RELEASE-PIPELINE.md`](./RELEASE-PIPELINE.md)).
+4. Both read [Collaboration model, end to end](./PARALLEL-AGENTS.md#collaboration-model-end-to-end): claim lanes, pull-rebase often, agree who cuts release tags (see [`RELEASE-PIPELINE.md`](./RELEASE-PIPELINE.md)).
 5. (optional) Build the feedback loop from the spec.
 
 ### C. Solo project, adding a second person (transition)
