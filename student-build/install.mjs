@@ -95,7 +95,7 @@ function check() {
   const reads = new Set([...git("grep", "-hoE", "env\\.[A-Z][A-Z0-9_]+", "--", "*.js", "*.jsx", "*.ts", "*.tsx", "*.mjs", "*.cjs", "*.svelte", "*.vue", ":!scripts", ":!.claude", ":!.agents").matchAll(/env\.(\w+)/g)].map((m) => m[1]));
   const sample = [".env.example", ".env.sample"].find((f) => has(at(f))), off = sample ? [...read(at(sample)).matchAll(/^#\s*([A-Z][A-Z0-9_]*)=(.*)$/gm)].filter((m) => !/#\s*optional\b/i.test(m[2])).map((m) => m[1]).filter((n) => reads.has(n)) : [];
   if (off.length) todo.push(`${sample}: the app reads ${off.join(", ")}. Take the # off each one the app cannot run without. For one it can, keep the # and end the line with "# optional"`);
-  if ((has(at("supabase")) || has(at(inApp("supabase")))) && !has(at("database.json"))) todo.push("this app has a database and no database.json, so students have no local one. Run the database skill's setup");
+  if (git("ls-files", "--", "supabase/*", "*/supabase/*.sql", "prisma/schema.prisma", "*/prisma/schema.prisma") && !has(at("database.json"))) todo.push("this app has a database and no database.json, so students have no local one. Run the database skill's setup, or if students do not need one, write database.json with blanks and say why in HANDOFF.md");
   if (has(at("HANDOFF.md")) && /<[A-Za-z][^>\n]*>/.test(read(at("HANDOFF.md")).replace(/<!--[\s\S]*?-->|<https?:[^>]*>/g, ""))) todo.push("HANDOFF.md still has <blanks>");
   if (has(at(".github/CODEOWNERS")) && read(at(".github/CODEOWNERS")).includes("REPLACE-WITH-MENTOR")) todo.push(".github/CODEOWNERS has no mentor");
   if (!has(at("checks.json")) || !JSON.parse(read(at("checks.json"))).run?.length) todo.push("checks.json has no commands, so nothing is tested");

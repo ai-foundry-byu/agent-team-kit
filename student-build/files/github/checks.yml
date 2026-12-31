@@ -18,6 +18,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: NODE_VERSION
-      # Not a JavaScript app? Add its setup step here (for example actions/setup-python).
+      # Python, or anything else this project needs, goes in .github/actions/setup/action.yml, not here, so that updates to the pack keep it.
+      - if: hashFiles('.github/actions/setup/action.yml') != ''
+        uses: ./.github/actions/setup
       - run: corepack enable
       - run: node scripts/checks.mjs --ci

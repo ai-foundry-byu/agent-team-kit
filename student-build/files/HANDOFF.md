@@ -13,7 +13,7 @@ Written by <mentor> for <team> on <date>. After this, the page belongs to the te
 - **Weekly tour:** <which day, and who receives it>
 - **Client calls:** <may they be recorded and used with an AI assistant? yes, who agreed and when | no | ask first>
 - **Client files, transcripts and recordings:** <the link to the shared library, named like this repository | none yet: the mentor keeps them>
-- **Confidentiality:** <what each person signs before seeing the client's work, and where their signed copy is | nothing to sign>. <What may not leave this repo, or go into an AI tool or a web search>
+- **Confidentiality, and what each person signs:** <the client's terms, BYU's assignment form for a Foundry product, or nothing besides the Foundry letter; and where their signed copy is>. <What may not leave this repo, or go into an AI tool or a web search>
 
 ## See it in ten minutes
 1. <Open this address, sign in as this demo person>

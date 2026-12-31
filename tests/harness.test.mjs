@@ -258,6 +258,8 @@ test("an app in a folder of its own is found, with its database, its settings an
   assert.match(get(".env.example"), /^AI_KEY=$/m); assert.match(pack("--check").out, /reads AI_MODEL\./);
   at(".env.example", get(".env.example").replace("# AI_MODEL=", "# AI_MODEL=  # optional")); assert.doesNotMatch(pack("--check").out, /AI_MODEL/);
   r = n("scripts/doctor.mjs"); assert.doesNotMatch(r.out, /AI_MODEL/); assert.match(r.out, /missing: AI_KEY/); assert.match(r.out, /not installed\. Type: npm --prefix app ci/);
+  const was = get("checks.json"); at("checks.json", JSON.stringify({ ...JSON.parse(was), needs: [{ run: "node --version", match: "v\\d", say: "Node" }, { run: "node --version", match: "^v1\\.", say: "Node 1: https://example.com" }] }));
+  r = n("scripts/doctor.mjs"); assert.match(r.out, /ok    Node\r?\n/); assert.match(r.out, /FIX   This app needs Node 1: https/); at("checks.json", was);
   // A skill the project already had is one or the other, never half of each. Its own skills and commands are pointed out.
   assert.match(r = pack().out, /KEPT .*its own release/); assert.match(r, /LOOK .*grant/); assert.match(r, /SessionStart: node mine\.mjs/);
   assert.equal(get(".claude/skills/release/SKILL.md"), "the owner's own"); assert.ok(!existsSync(join(dir, ".agents/skills/release")));

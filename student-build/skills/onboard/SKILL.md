@@ -20,7 +20,8 @@ If they have finished before on this computer, do steps 1 to 4 and stop.
 ## 1. Have they signed?
 
 Ask first: "Have you signed your Foundry letter?" If not, that comes before anything else, and their mentor has it. Then read only the
-"Confidentiality" line of `HANDOFF.md`. If it says there is nothing to sign, go on. If the client has terms to sign, have the student open their own signed copy, where
+"Confidentiality" line of `HANDOFF.md`. If it says there is nothing else to sign, go on. If there is a form to sign, such as the client's terms or BYU's
+assignment form for a Foundry product, the same rule holds. If the client has terms to sign, have the student open their own signed copy, where
 that line says it is. If they have no signed copy, or the line is blank, **stop there**: do step 2 up to installing the packages, and give them one line to send the
 mentor. Until it is signed, do not open `field/`, the client's files or the notes from a call, and do not explain the client's work.
 
@@ -40,9 +41,9 @@ Then, in order:
    `node scripts/keys.mjs take --wait`, which picks it up when it arrives. Never by chat, Slack, email or GitHub. While waiting, go on to
    "Teach them what they inherited". If nobody can send them today, go on with whatever runs without them, and say what does not.
 3. **Install the packages,** with the command in `checks.json`.
-4. **Start the app** with `npm run dev` in the background. If it has a database, that starts the local one, fills it and writes its settings.
+4. **Start the app** with `npm run dev` in the background, unless `HANDOFF.md` gives another command. If it has a database, that starts the local one, fills it and writes its settings.
    The first time takes a few minutes. Say so.
-5. **See it work.** Open it with `node scripts/foundry.mjs chrome <address>`, sign in as the demo person in `HANDOFF.md`, and finish the main job once.
+5. **See it work.** Open it with `node scripts/foundry.mjs chrome <address>`, sign in as the demo person in `HANDOFF.md` if it has a sign-in, and finish the main job once.
 6. **`node scripts/foundry.mjs done --url <address>`.** It checks the computer again and that the app answers. Only its `ok` means ready. Until then,
    typing `foundry` brings them back here.
 

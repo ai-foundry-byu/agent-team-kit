@@ -23,6 +23,10 @@ branch in step 2, because what is there becomes `main` with no review. On the me
 If the user is not there to answer and told you to go on, choose the cautious option, and list every choice you
 made for them at the end.
 
+**Is this repository where the work happens?** If the user works in another folder and copies code here, or publishes from there, a student's merged change
+can be overwritten, or never reach the live app. Make the repository the one place everyone works, or have a tested way to bring merged changes back
+before the next copy. No student starts until one of these is true.
+
 **Does a merge put the app live?** Look at the host's settings and in `.github/workflows/`: Vercel and Netlify publish every change to `main` unless
 told not to. The pack tells students that merged is not live, so make it true before anyone joins. On Vercel, put
 `"git": {"deploymentEnabled": {"main": false}}` in `vercel.json` and release from a version tag ([`RELEASE-PIPELINE.md`](../../docs/RELEASE-PIPELINE.md)). This changes how the user
@@ -62,6 +66,11 @@ Then:
 - **`checks.json`**: run each command. All must pass today, and `git status` must be the same afterward: a file the build rewrites
   comes out of git (`git rm --cached`, and a line in `.gitignore`). For an app with no tests, write one for the main
   path first.
+- **What the computer needs** beyond Node: list each one under `"needs"` in `checks.json`, and the doctor checks it on every student's computer:
+  `{ "run": "python3 --version", "match": "3\\.1[2-9]", "say": "Python 3.12 or newer: https://www.python.org/downloads" }`. GitHub needs the same tools: put
+  their setup steps in `.github/actions/setup/action.yml`, which the checks use when it is there and updates to the pack leave alone.
+- **Not a web app?** Add a `package.json` with no packages, whose `dev` starts whatever a newcomer should see first. `FOUNDATION.md` can say
+  "not needed" often.
 - **`.github/CODEOWNERS`**: put in the mentor's GitHub name, and add this app's folders for sign-in,
   permissions, database changes and payments. This is the list of risky files. The mentor approves a change to one,
   or the teammate does once the trust switch is on. Either way it is one approval, never two.
