@@ -55,6 +55,11 @@ test("the guard reads what a named command runs, and keeps going live for whoeve
   put("package.json", was); put("foundry.json", f); put("HANDOFF.md", h);
 });
 
+test("the guard stops killing by port, which can take Docker down", () => {
+  for (const c of ["lsof -ti tcp:3000 -sTCP:LISTEN | xargs kill", "lsof -ti:3000 | xargs -r kill -9", "kill -9 $(lsof -ti:3000)", "npx kill-port 3000"]) assert.equal(guard(c), 2, c);
+  for (const c of ["lsof -nP -iTCP:3000", "kill 4312", "git commit -m 'never lsof -ti:3000 | xargs kill'"]) assert.equal(guard(c), 0, c);
+});
+
 test("the pre-push check stops a push to main", () => {
   const far = join(base, "far.git"); run("git", ["init", "-q", "--bare", far]);
   git("remote", "set-url", "origin", far); git("config", "core.hooksPath", ".githooks");

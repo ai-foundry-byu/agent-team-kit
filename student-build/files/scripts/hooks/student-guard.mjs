@@ -75,6 +75,8 @@ if (!mentor) for (let i = 0; i < parts.length && i < 50; i++) {
   if (name && json("foundry.json").mentorOnly?.includes(name)) stop(`"${name}" is for the mentor. foundry.json lists it.`);
   if (body) parts.push(...body.split(/&&|\|\||;/).map((s) => s.trim()).filter((s) => !parts.includes(s)));
 }
+// Docker can hold the same port as an app, so killing whatever is on a port can stop every database on the computer.
+if (/\blsof\b[^\n;&]*\|\s*xargs\b[^\n;&|]*\bkill\b|\bkill\b[^\n;&|]*(\$\(|`)\s*lsof\b|\bfuser\s+(-\w+\s+)*-\w*k|\bkill-port\b/.test(bare)) stop("This stops whatever is on that port, which can be Docker and every database in it. Run lsof alone, check that the command is your own server, then kill that process id.");
 const teamReleases = /trust switch:[*\s]*on\b/i.test(handoff());
 for (const c of parts) if (!mentor && !teamReleases && /\bvercel\b.*(\s--prod\b|\s(promote|rollback|alias)\b)|\bgh\s+(release\s+create|workflow\s+run)\b|\bnetlify\s+deploy\b.*\s--prod\b|\b(fly|flyctl|wrangler|firebase)\s+deploy\b/.test(c)) stop("This puts the app live, and HANDOFF.md says the mentor does that. Send your work with the open-pr skill.");
 for (const c of parts) {
