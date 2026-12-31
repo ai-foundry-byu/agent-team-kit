@@ -86,6 +86,8 @@ function fill(c) {
     if (k in now) text = text.replace(new RegExp(`^([ \\t]*(?:export[ \\t]+)?${k}[ \\t]*=).*$`, "m"), (_, a) => a + x); else add.push(`${k}=${x}`);
   }
   if (add.length) text = (text && !text.endsWith("\n") ? text + "\n" : text) + (/^# This computer's database/m.test(text) ? "" : (text ? "\n" : "") + "# This computer's database. Written by db.mjs, and used by npm run dev.\n") + add.join("\n") + "\n";
+  const blank = names.filter((n) => !value(n) && /(ANON|PUBLISHABLE|SERVICE_ROLE|SECRET)(_\w*)?(_KEY)?$/.test(n) && /SUPABASE/.test(n));
+  if (blank.length) console.log(`NOTE  Supabase gave no local value for ${blank.join(", ")}. If "start" in database.json leaves out gotrue (sign-in), its keys are not made. Take gotrue out of that list.`);
   if (text !== was) { writeFileSync(file, text, { mode: 0o600 }); console.log(`ok    .env.local has this computer's database settings`); }
 }
 /** What the local database was last built from. Kept beside git's own files, so it is never committed. */

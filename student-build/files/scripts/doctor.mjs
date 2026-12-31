@@ -53,13 +53,15 @@ const mine = [".env", ".env.local"].filter((f) => existsSync(f)).flatMap(names);
 if (example) {
   const missing = names(example).filter((n) => !n.startsWith("LOCAL_") && !mine.includes(n) && !(DATA.test(n) && mine.includes("LOCAL_" + n)));
   const data = missing.filter((n) => DATA.test(n)), keys = missing.filter((n) => !DATA.test(n));
-  if (keys.length) fix(`Your .env.local is missing: ${keys.join(", ")}. Ask a teammate to run: node scripts/keys.mjs share`);
+  const own = keys.filter((n) => !/OAUTH|CLIENT|SUPABASE|PUBLIC/.test(n) && /(SESSION|COOKIE|JWT|AUTH|SIGNING|ENCRYPTION|CSRF)\w*(SECRET|KEY|SALT)$/.test(n)), asked = keys.filter((n) => !own.includes(n));
+  if (own.length) fix(`Make up this computer's own ${own.join(", ")}: node scripts/keys.mjs make`);
+  if (asked.length) fix(`Your .env.local is missing: ${asked.join(", ")}. Ask a teammate to run: node scripts/keys.mjs share`);
   if (data.length) fix(hasDb ? `No local database settings yet: ${data.join(", ")}. This starts it and writes them: node ${DB} run node -v` : `No database settings: ${data.join(", ")}. The database skill sets up a local one.`);
   if (!missing.length) ok("every setting in " + example + " has a value here");
 }
 // A setting the code reads that nobody listed breaks the app for the next person.
 const listed = example ? [...names(example), ...[...readFileSync(example, "utf8").matchAll(/^#\s*([A-Z][A-Z0-9_]*)=.*#\s*optional\b/gim)].map((m) => m[1])] : [];
-const used = new Set([...out("git", "grep", "-hoE", "(process\\.env\\.|import\\.meta\\.env\\.)[A-Z][A-Z0-9_]+", "--", "*.js", "*.jsx", "*.ts", "*.tsx", "*.mjs", "*.mts", "*.cjs", "*.vue", "*.svelte", ":!scripts/hooks", ":!scripts/foundry.mjs", ":!scripts/doctor.mjs", ":!scripts/keys.mjs", ":!scripts/checks.mjs", ":!.claude", ":!.agents").matchAll(/env\.([A-Z][A-Z0-9_]+)/g)].map((m) => m[1]));
+const used = new Set([...out("git", "grep", "-hoE", "(process\\.env\\.|import\\.meta\\.env\\.)[A-Z][A-Z0-9_]+", "--", "*.js", "*.jsx", "*.ts", "*.tsx", "*.mjs", "*.mts", "*.cjs", "*.vue", "*.svelte", ":!scripts", ":!checks", ":!tests", ":!test", ":!*/scripts/*", ":!.claude", ":!.agents").matchAll(/env\.([A-Z][A-Z0-9_]+)/g)].map((m) => m[1]));
 const unlisted = [...used].filter((n) => !listed.includes(n) && !/^(NODE_ENV|CI|PORT|HOME|PATH|TMPDIR|DEBUG|DEV|PROD|MODE|SSR|BASE_URL|VERCEL\w*|NEXT_RUNTIME|GITHUB_\w+)$/.test(n));
 if (unlisted.length) note(`the code reads ${unlisted.slice(0, 8).join(", ")}${unlisted.length > 8 ? ` and ${unlisted.length - 8} more` : ""}, but .env.example does not list ${unlisted.length > 1 ? "them" : "it"}. Add the name, with no value. If the app runs without it, write it as "# NAME=  # optional".`);
 for (const f of [".env", ".env.local"].filter((f) => existsSync(f))) {

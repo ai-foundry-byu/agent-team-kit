@@ -23,6 +23,9 @@ dependencies) or a change whose first audience could do irreversible harm
 outside the team, use road B: `/stage`, let people try it, then `/promote`,
 which releases the exact commit staging served instead of HEAD.
 
+**How does this app go live?** Read that line in `HANDOFF.md` first. The steps below assume that pushing a version tag does it. If this project uses its
+own command, use that in place of the tag push in step 7, and do the rest the same.
+
 **Who runs it:** the owner or mentor, with the procedure below. On a student team whose trust switch is on, anyone on the team, with
 [the team release](#on-a-student-team) instead. If a student's work has not been reviewed and merged yet, offer `/open-pr` first.
 

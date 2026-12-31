@@ -4,6 +4,7 @@
  *
  *   node scripts/keys.mjs share          writes one file to Downloads, to AirDrop or put on a USB stick
  *   node scripts/keys.mjs share --live   the same, with the live database, live payment and admin keys
+ *   node scripts/keys.mjs make           makes up this computer's own sign-in secrets, which nobody shares
  *   node scripts/keys.mjs take [file]    adds the file's keys to .env.local here, then deletes the file
  *   node scripts/keys.mjs take --replace ... and replaces values that are different here
  *   node scripts/keys.mjs take --wait    ... and waits up to 9 minutes for the file to arrive
@@ -12,6 +13,7 @@
  */
 import { existsSync, readFileSync, writeFileSync, readdirSync, statSync, rmSync, chmodSync } from "node:fs";
 import { execFileSync, spawnSync } from "node:child_process";
+import { randomBytes } from "node:crypto";
 import { homedir } from "node:os";
 import { basename, dirname, join, resolve } from "node:path";
 
@@ -24,20 +26,33 @@ try { name = basename(execFileSync("git", ["remote", "get-url", "origin"], { enc
 name = (name || basename(process.cwd())).replace(/[^\w.-]+/g, "-") + "-keys";
 const [cmd, ...rest] = process.argv.slice(2), has = (f) => rest.includes(f), MINE = ".env.local";
 
-if (cmd === "share") {
+/** What signs people in. Whoever holds the live one can sign in as anybody, and a made-up one works just as well on a laptop. */
+const signs = (k) => !/OAUTH|CLIENT/.test(k) && (/(SESSION|COOKIE|JWT|AUTH|SIGNING|ENCRYPTION|CSRF)\w*(SECRET|KEY|SALT|PASSWORD)$/.test(k) || /(ACCESS|PASSWORD)_HASH$/.test(k));
+
+if (cmd === "make") {
+  const example = [".env.example", ".env.sample"].find((f) => existsSync(f));
+  if (!example) stop("There is no .env.example to read the names from.");
+  if (spawnSync("git", ["check-ignore", "-q", MINE]).status !== 0) stop(".env.local is not ignored by git. Add it to .gitignore first.");
+  let text = existsSync(MINE) ? readFileSync(MINE, "utf8") : "";
+  const mine = parse(text), add = [...parse(readFileSync(example, "utf8")).keys()].filter((k) => signs(k) && !/HASH$/.test(k) && !/^(NEXT_PUBLIC|VITE|PUBLIC)_|SUPABASE/.test(k) && !mine.get(k));
+  for (const k of add) { const line = `${k}=${randomBytes(32).toString("hex")}`; text = mine.has(k) ? text.replace(new RegExp(`^[ \\t]*(?:export[ \\t]+)?${k}[ \\t]*=[^\\n]*`, "m"), line) : text + (text && !text.endsWith("\n") ? "\n" : "") + line + "\n"; }
+  if (add.length) { writeFileSync(MINE, text, { mode: 0o600 }); chmodSync(MINE, 0o600); }
+  console.log(add.length ? "Made up for this computer: " + add.join(", ") : "Nothing to make up.");
+} else if (cmd === "share") {
   if (!existsSync(MINE)) stop("There is no .env.local here.");
   const all = parse(readFileSync(MINE, "utf8"));
   // The names are ordinary, so look at where an address points and at how a key starts.
   const far = (v) => { const h = /^["']?[a-z][\w+.-]*:\/\/(?:[^@/\s]*@)?(\[[^\]]+\]|[^:/?\s"']+)/i.exec(v)?.[1]; return !!h && !/^(localhost|127(\.\d+){3}|\[::1\]|0\.0\.0\.0|host\.docker\.internal)$/i.test(h); };
   const hosted = [...all].some(([k, v]) => /SUPABASE.*URL/.test(k) && far(v));
-  const isLive = (k, v) => /^(VERCEL_TOKEN|SUPABASE_ACCESS_TOKEN)$/.test(k) || /^["']?(sk|rk)_live_/.test(v) || /(^|_)ADMIN_(API_)?(KEY|TOKEN|SECRET|PASSWORD)$/.test(k) || (/DATABASE|POSTGRES|MYSQL|MONGO|(^|_)DB_/.test(k) && far(v)) || (hosted && /SERVICE_ROLE|SUPABASE_SECRET|DB_PASSWORD|SUPABASE_ACCESS_TOKEN/.test(k));
+  const isLive = (k, v) => /^(VERCEL_TOKEN|SUPABASE_ACCESS_TOKEN)$/.test(k) || /^["']?(sk|rk)_live_/.test(v) || signs(k) || /(^|_)ADMIN_(API_)?(KEY|TOKEN|SECRET|PASSWORD)$/.test(k) || (/DATABASE|POSTGRES|MYSQL|MONGO|(^|_)DB_/.test(k) && far(v)) || (hosted && /SERVICE_ROLE|SUPABASE_SECRET|DB_PASSWORD|SUPABASE_ACCESS_TOKEN/.test(k));
   // Each computer writes its own LOCAL_ database settings, when the app has a database.json.
   const full = [...all].filter(([k, v]) => v && !(k.startsWith("LOCAL_") && existsSync("database.json"))), send = full.filter(([k, v]) => has("--live") || !isLive(k, v)), held = full.filter(([k, v]) => !has("--live") && isLive(k, v)).map(([k]) => k);
   const down = join(homedir(), "Downloads"), file = join(existsSync(down) ? down : homedir(), name + ".env");
   writeFileSync(file, send.map(([k, v]) => `${k}=${v}`).join("\n") + "\n", { mode: 0o600 });
   chmodSync(file, 0o600);
   console.log(`Wrote ${send.length} keys to ${file}\n  ${send.map(([k]) => k).join(", ")}`);
-  if (held.length) console.log(`Left out, because they reach live data, a release, real money or an admin account: ${held.join(", ")}. Add --live to include them.`);
+  if (held.length) console.log(`Left out, because they reach live data, a release, real money, an admin account or everyone's sign-in: ${held.join(", ")}. Add --live to include them.`);
+  if (held.some((k) => signs(k) && !/HASH$/.test(k))) console.log("Each person makes up their own sign-in secrets: node scripts/keys.mjs make");
   console.log("Mac to Mac: AirDrop it. Otherwise: a USB stick. Then delete it. They run: node scripts/keys.mjs take");
 } else if (cmd === "take") {
   if (spawnSync("git", ["check-ignore", "-q", MINE]).status !== 0) stop(".env.local is not ignored by git. Add it to .gitignore first.");
@@ -66,4 +81,4 @@ if (cmd === "share") {
   if (kept.length) console.log(`Different here, and kept: ${kept.join(", ")}. Run it again with --replace to use theirs. The file is still at ${found}`);
   else { rmSync(found); console.log("Deleted " + found); }
   if (!added.length && !changed.length && !kept.length) console.log("You already had all of them.");
-} else { console.error("node scripts/keys.mjs share [--live] | take [file] [--replace]"); process.exit(1); }
+} else { console.error("node scripts/keys.mjs share [--live] | make | take [file] [--replace]"); process.exit(1); }

@@ -46,6 +46,15 @@ test("the guard allows everyday work and stops the rest", () => {
   assert.equal(guard("psql $env:DATABASE_URL", "PowerShell"), 2); assert.equal(guard("psql $env:LOCAL_DB", "PowerShell"), 0);
 });
 
+test("the guard reads what a named command runs, and keeps going live for whoever releases", () => {
+  const was = readFileSync(join(app, "package.json"), "utf8"), f = readFileSync(join(app, "foundry.json"), "utf8"), h = readFileSync(join(app, "HANDOFF.md"), "utf8");
+  put("package.json", JSON.stringify({ name: "shop", scripts: { dev: "next dev", ship: "node ship.mjs", live: "npm run build && npx vercel deploy --prod", wipe: "supabase db push" } })); put("foundry.json", '{"mentorOnly":["ship"]}');
+  for (const c of ["npm run ship", "npm run live", "npm run wipe", "npx vercel --prod", "vercel promote x"]) assert.equal(guard(c), 2, c);
+  for (const c of ["npm run dev", "npx vercel", "vercel env ls", "npm test"]) assert.equal(guard(c), 0, c);
+  put("HANDOFF.md", h.replace(/\*\*Trust switch:\*\*.*/, "**Trust switch:** on")); assert.equal(guard("npm run live"), 0); assert.equal(guard("npm run ship"), 2);
+  put("package.json", was); put("foundry.json", f); put("HANDOFF.md", h);
+});
+
 test("the pre-push check stops a push to main", () => {
   const far = join(base, "far.git"); run("git", ["init", "-q", "--bare", far]);
   git("remote", "set-url", "origin", far); git("config", "core.hooksPath", ".githooks");
@@ -78,6 +87,17 @@ test("keys pass from one person to another, live ones held back", () => {
   const t = node("scripts/keys.mjs", "take");
   assert.equal(t.code, 0, t.out); assert.equal(existsSync(file), false);
   assert.equal(readFileSync(join(app, ".env.local"), "utf8"), 'AI_KEY=sk-1$&x\nPORT=4000\nPEM="line one\nline two"\n');
+});
+
+test("the secret that signs people in is never shared, and each computer makes its own", () => {
+  const old = readFileSync(join(app, ".env.example"), "utf8"), mine = readFileSync(join(app, ".env.local"), "utf8");
+  put(".env.example", "SESSION_SECRET=\nNEXTAUTH_SECRET=\nGOOGLE_OAUTH_CLIENT_SECRET=\n"); put(".env.local", "SESSION_SECRET=live-one\nACCESS_HASH=h\nGOOGLE_OAUTH_CLIENT_SECRET=g\n");
+  const s = node("scripts/keys.mjs", "share"); assert.match(s.out, /Left out.*SESSION_SECRET, ACCESS_HASH/); assert.match(s.out, /keys\.mjs make/);
+  const file = join(home, "Downloads", "shop-keys.env"); assert.equal(readFileSync(file, "utf8"), "GOOGLE_OAUTH_CLIENT_SECRET=g\n"); rmSync(file);
+  put(".env.local", "SESSION_SECRET=\r\n"); assert.match(node("scripts/doctor.mjs").out, /Make up this computer's own NEXTAUTH_SECRET/);
+  const m = node("scripts/keys.mjs", "make"); assert.equal(m.code, 0, m.out); const now = readFileSync(join(app, ".env.local"), "utf8");
+  assert.match(now, /^SESSION_SECRET=[0-9a-f]{64}$/m); assert.match(now, /^NEXTAUTH_SECRET=[0-9a-f]{64}$/m); assert.doesNotMatch(now, /GOOGLE/); assert.doesNotMatch(m.out, /[0-9a-f]{64}/);
+  assert.match(node("scripts/keys.mjs", "make").out, /Nothing to make up/); put(".env.example", old); put(".env.local", mine);
 });
 
 test("the database check reads change files, and rebuild refuses a database that is not local", () => {

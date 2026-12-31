@@ -66,6 +66,10 @@ Then:
 - **`checks.json`**: run each command. All must pass today, and `git status` must be the same afterward: a file the build rewrites
   comes out of git (`git rm --cached`, and a line in `.gitignore`). For an app with no tests, write one for the main
   path first.
+- **What only the user types:** list the names of `package.json` commands that go live or touch live data under `"mentorOnly"` in `foundry.json`, such as
+  `["ship", "db:push"]`. The guard stops the team's agents from running them.
+- **What the team may read.** Look in `field/`, `docs/` and the history for quotes from calls, names of the client's people, candid remarks, prices and private links.
+  Students get all of it, history included. Show the user the list, by file and line, before anyone is invited.
 - **What the computer needs** beyond Node: list each one under `"needs"` in `checks.json`, and the doctor checks it on every student's computer:
   `{ "run": "python3 --version", "match": "3\\.1[2-9]", "say": "Python 3.12 or newer: https://www.python.org/downloads" }`. GitHub needs the same tools: put
   their setup steps in `.github/actions/setup/action.yml`, which the checks use when it is there and updates to the pack leave alone.
@@ -112,12 +116,12 @@ link to it.
 
 ## 4. Try it as a newcomer
 
-Clone the branch into a new temporary folder. Do not copy anything from the working folder, including `.env`.
+Clone the branch into a new folder inside the home folder, because Docker often cannot see the system's temporary one. Do not copy anything from the working folder, including `.env`.
 Give a fresh agent only that folder and this: "You are a new student developer. Run the onboard skill. Get the
 app running and explain what it is for. Write down everything you had to guess."
 
 Fix the project or the page for each guess. Then do it again with another fresh agent, until it gets through.
-Remove the temporary folder and stop anything it started.
+Remove that folder and stop anything it started.
 
 ## 5. The checks nobody can skip
 
