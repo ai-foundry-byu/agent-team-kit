@@ -9,16 +9,16 @@
   call.py status           is it recording, what arrived last, how late the words run
   call.py resume [DIR]     restart the recorder after a crash
   call.py stop [DIR]       end the call and write the final files
-  call.py check            is this Mac ready: Yogurt or Wispr Flow, and screen pictures
+  call.py check            is this computer ready: Yogurt or Wispr Flow, and screen pictures
 
-DIR defaults to the newest call. Everything stays in ~/calls on this Mac.
-Standard library only, macOS only. The transcript files are only ever read.
+DIR defaults to the newest call. Everything stays in ~/calls on this computer.
+Standard library only, on a Mac or Windows 10 or 11. On Windows it reads Yogurt, not Wispr Flow. The transcript files are only ever read.
 
 Whichever app is recording is used. If both are, the one that is used is printed at the start.
 
 Settings (environment variables, all optional):
   LISTEN_APP     "yogurt" or "wispr", to look at only that one
-  LISTEN_ME      your first name, for your own lines (default: from your Mac account)
+  LISTEN_ME      your first name, for your own lines (default: from your account on this computer)
   LISTEN_HOME    where calls are kept (default ~/calls)
   LISTEN_SOURCE  folder of recordings, for any other transcriber.
                  It needs <recording>/live.ndjson, one JSON object per line, appended live:
@@ -28,19 +28,28 @@ Settings (environment variables, all optional):
 """
 import datetime as dt, html, json, os, re, signal, subprocess, sys, threading, time
 import yogurt
+WIN = sys.platform == "win32"
+if WIN:
+    import windows
+    for out in (sys.stdout, sys.stderr): out.reconfigure(encoding="utf-8", errors="replace")
 
-HOME = os.path.expanduser(os.environ.get("LISTEN_HOME", "~/calls"))
+
+def slashes(p): return p.replace("\\", "/") if WIN else p  # one form that PowerShell, Git Bash and Python all take
+
+
+HOME = slashes(os.path.expanduser(os.environ.get("LISTEN_HOME", "~/calls")))
 APPS = {"Yogurt": yogurt.OUT, "Wispr Flow": os.path.expanduser("~/Library/Application Support/Wispr Flow/meetings")}
+if WIN: del APPS["Wispr Flow"]  # where it keeps its files on Windows is not known
 if os.environ.get("LISTEN_SOURCE"): APPS = {"Your transcriber": os.path.expanduser(os.environ["LISTEN_SOURCE"])}
 elif os.environ.get("LISTEN_APP"):
     APPS = {k: v for k, v in APPS.items() if k.lower().startswith(os.environ["LISTEN_APP"].lower())}
-    if not APPS: sys.exit('LISTEN_APP must be "yogurt" or "wispr".')
+    if not APPS: sys.exit('LISTEN_APP must be "yogurt" on Windows.' if WIN else 'LISTEN_APP must be "yogurt" or "wispr".')
 MAX_HOURS = 4  # a forgotten recorder stops itself
 
 
 def my_name():
     try:
-        full = subprocess.run(["id", "-F"], capture_output=True, text=True).stdout.split()
+        full = (windows.my_name() if WIN else subprocess.run(["id", "-F"], capture_output=True, text=True).stdout).split()
         return os.environ.get("LISTEN_ME") or (full[0] if full else "Me")
     except OSError: return os.environ.get("LISTEN_ME") or "Me"
 
@@ -52,14 +61,32 @@ def die(msg):
     print(msg, file=sys.stderr); sys.exit(1)
 
 
-def load(d):
-    with open(f"{d}/call.json") as f: return json.load(f)
+def patient(do):
+    """On Windows a file cannot be replaced while someone reads it, or read while it is replaced. Both take an instant."""
+    for _ in range(100 if WIN else 0):
+        try: return do()
+        except PermissionError: time.sleep(0.02)
+    return do()
+
+
+def read(path):
+    def do():
+        with open(path, encoding="utf-8") as f: return f.read()
+    return patient(do)
+
+
+def load(d): return json.loads(read(f"{d}/call.json"))
+
+
+def born(path):
+    s = os.stat(path)
+    return getattr(s, "st_birthtime", s.st_ctime)  # Python before 3.12 on Windows has it only as st_ctime
 
 
 def write(path, text):
     tmp = f"{path}.{os.getpid()}.tmp"
     with open(tmp, "w", encoding="utf-8") as f: f.write(text)
-    os.replace(tmp, path)
+    patient(lambda: os.replace(tmp, path))
 
 
 def save(d, c): write(f"{d}/call.json", json.dumps(c, indent=1))
@@ -77,9 +104,9 @@ def recordings(app, since, until):
     for n in (os.listdir(src) if os.path.isdir(src) else []):
         p = f"{src}/{n}/live.ndjson"
         if os.path.exists(p) and os.path.getmtime(p) >= since \
-                and os.stat(f"{src}/{n}").st_birthtime <= until:
+                and born(f"{src}/{n}") <= until:
             out.append(p)
-    return sorted(out, key=lambda p: os.stat(os.path.dirname(p)).st_birthtime)
+    return sorted(out, key=lambda p: born(os.path.dirname(p)))
 
 
 def rows(path):
@@ -113,7 +140,7 @@ def trouble(app, since):
         ages = [now - os.path.getmtime(f"{d}/{f}") for f in os.listdir(d) if os.path.exists(f"{d}/{f}")]
         if not ages or min(ages) > 60 or now - min(ages) < since: continue  # not being written to now
         if not os.path.exists(f"{d}/live.ndjson"):
-            if now - os.stat(d).st_birthtime > 90 and not os.path.exists(f"{d}/refined.ndjson"):
+            if now - born(d) > 90 and not os.path.exists(f"{d}/refined.ndjson"):
                 return f"{app} has been recording for over a minute with no live transcript where it used to be. If people have been talking, an update may have moved it. {still}"
             continue
         said = [r for r in rows(f"{d}/live.ndjson") if not (isinstance(r, dict) and ("marker" in r or "meta" in r))][-5:]
@@ -155,12 +182,13 @@ def snaps(d):
     return [(dt.datetime.strptime(f[:15], "%Y%m%d-%H%M%S").timestamp(), f) for f in fs]
 
 
-def clock(t): return dt.datetime.fromtimestamp(t).strftime("%-I:%M:%S %p")
+def clock(t): return dt.datetime.fromtimestamp(t).strftime("%I:%M:%S %p").lstrip("0")
 
 
 def timeline(d, c):
     ls, ss = lines(c), snaps(d)
-    title = c["name"] + ", " + dt.datetime.fromtimestamp(c["started"]).strftime("%B %-d, %Y")
+    day = dt.datetime.fromtimestamp(c["started"])
+    title = f"{c['name']}, {day:%B} {day.day}, {day:%Y}"
     parts = [(None, None)] + ss
     md = [f"# {title}", "", "Rough live transcript. Each snapshot is followed by what was said until the next one.", ""]
     h = ["<!doctype html><meta charset=utf-8><title>", html.escape(title), "</title><style>body{font:16px/1.5 system-ui;margin:24px auto;max-width:1400px;padding:0 16px}section{display:grid;grid-template-columns:3fr 2fr;gap:20px;padding:16px 0;border-top:1px solid #ddd}img{width:100%}time{color:#666;font-size:14px}p{margin:4px 0}</style><h1>", html.escape(title), "</h1><p>Rough live transcript. Each snapshot sits beside what was said until the next one.</p>"]
@@ -195,6 +223,9 @@ def same(a, b):
 def shoot(d, c, last=None, tag=""):
     """One snapshot. Returns (path or None if the screen has not changed, its thumbnail)."""
     p = f"{d}/{dt.datetime.now():%Y%m%d-%H%M%S}{tag}.jpg"
+    if WIN:
+        new, small = windows.picture(p, c["display"], 2000, last, same)
+        return p if new else None, small
     r = subprocess.run(["screencapture", "-x", "-D", str(c["display"]), "-t", "jpg", p],
                        capture_output=True, text=True, timeout=20)
     if not os.path.exists(p):
@@ -208,13 +239,18 @@ def shoot(d, c, last=None, tag=""):
 
 def alive(d):
     try:
-        with open(f"{d}/recorder.pid") as f: pid = int(f.read())
+        pid = int(read(f"{d}/recorder.pid"))
+        if WIN:  # the recorder holds this lock until it ends, however it ends
+            free = windows.hold(f"{d}/recorder.lock")
+            return free.close() if free else pid
         cmd = subprocess.run(["ps", "-p", str(pid), "-o", "command="], capture_output=True, text=True).stdout
         return pid if "call.py" in cmd and d in cmd else None
     except (OSError, ValueError): return None
 
 
 def record(d):
+    lock = windows.hold(f"{d}/recorder.lock", wait=True) if WIN else True  # kept until this process ends
+    if not lock: return
     write(f"{d}/recorder.pid", str(os.getpid()))
     last, built, stop = None, 0, time.time() + MAX_HOURS * 3600
     if "Yogurt" in APPS and load(d).get("app") in (None, "Yogurt"):  # ends with this process
@@ -225,7 +261,7 @@ def record(d):
         if c["snaps"]:
             try:
                 _, last = shoot(d, c, last)
-                if os.path.exists(f"{d}/snap-error.txt"): os.remove(f"{d}/snap-error.txt")
+                if os.path.exists(f"{d}/snap-error.txt"): patient(lambda: os.remove(f"{d}/snap-error.txt"))
             except Exception as e: write(f"{d}/snap-error.txt", str(e))
         if t - built > 30:
             try: timeline(d, c)
@@ -238,8 +274,8 @@ def record(d):
 def spawn(d):
     if alive(d): return
     with open(f"{d}/recorder.log", "a") as log:
-        subprocess.Popen([sys.executable, os.path.abspath(__file__), "_record", d],
-                         stdin=subprocess.DEVNULL, stdout=log, stderr=log, start_new_session=True)
+        (windows.start if WIN else subprocess.Popen)([sys.executable, os.path.abspath(__file__), "_record", d],
+                         stdin=subprocess.DEVNULL, stdout=log, stderr=log, start_new_session=not WIN)
 
 
 def follow(d, gather=12):
@@ -276,11 +312,11 @@ def follow(d, gather=12):
             for t in {trouble(a, c["since"]) for a in ([c["app"]] if c.get("app") in APPS else APPS)} - {None}:
                 if t != wrong: print("NOTE:", t); wrong = t
         if os.path.exists(f"{d}/yogurt.txt") and (c.get("app") == "Yogurt" or not seen):
-            s = open(f"{d}/yogurt.txt", encoding="utf-8").read()
+            s = read(f"{d}/yogurt.txt")
             if s != told and s != "Following": print("NOTE from Yogurt:", s)
             told = s
         if os.path.exists(f"{d}/snap-error.txt") and not c.get("told"):
-            print("NOTE: snapshots are failing:", open(f"{d}/snap-error.txt").read()); c["told"] = True; save(d, c)
+            print("NOTE: snapshots are failing:", read(f"{d}/snap-error.txt")); c["told"] = True; save(d, c)
         sys.stdout.flush()
         if c.get("ended"): print("Call ended."); return
         time.sleep(2)
@@ -325,7 +361,7 @@ def stop(d):
     pid = alive(d)
     if pid:
         try: os.kill(pid, signal.SIGTERM)
-        except ProcessLookupError: pass
+        except OSError: pass  # it ended by itself
     n, s = timeline(d, c)
     print(f"{n} lines, {s} snapshots\n{d}/timeline.html")
     if c.get("app") == "Yogurt": return
@@ -335,8 +371,8 @@ def stop(d):
 
 
 def check():
-    ok = sys.platform == "darwin"
-    print("macOS:", "yes" if ok else "NO. This script needs macOS (screencapture, sips)")
+    ok = WIN or sys.platform == "darwin"
+    print("Windows: yes" if WIN else "macOS: yes" if ok else "macOS: NO. This script needs a Mac or Windows")
     if not ok: sys.exit(1)
     print("Your lines will be labelled:", ME)
     if "Yogurt" in APPS: print("Yogurt:", yogurt.once()[1].replace("Following", "recording now, and readable"))
@@ -352,7 +388,8 @@ def check():
     os.makedirs(HOME, mode=0o700, exist_ok=True)
     try:
         p, _ = shoot(HOME, {"display": 1}, tag="s")
-        print("Picture taken:", p, "\n  Open it. If it shows only the wallpaper, allow Screen Recording for your terminal app"
+        if WIN: print("Picture taken:", p, f"\n  Open it: it should show your main display, 1 of {len(windows.displays())}, and not be black. Then delete it.")
+        else: print("Picture taken:", p, "\n  Open it. If it shows only the wallpaper, allow Screen Recording for your terminal app"
               "\n  in System Settings > Privacy & Security, restart the terminal, and delete the picture.")
     except Exception as e: ok = False; print("Picture: FAILED:", e)
     sys.exit(0 if ok else 1)
@@ -368,7 +405,7 @@ def main(a):
         for t, _, w, x, _ in lines(c):
             if t >= cut: print(f"{clock(t)} {w}: {x}")
         return
-    d = os.path.abspath(os.path.expanduser(a[0])) if a else newest()
+    d = slashes(os.path.abspath(os.path.expanduser(a[0]))) if a else newest()
     if cmd == "follow": return follow(d)
     if cmd == "stop": return stop(d)
     if cmd == "snap": return print(shoot(d, load(d), tag="s")[0])
@@ -379,7 +416,7 @@ def main(a):
         print(d); print("recorder:", "running" if alive(d) else "stopped", "| lines:", len(ls), "| snapshots:", len(snaps(d)))
         print("from:", c.get("app") or "whichever app hears something first")
         for t in filter(None, (trouble(a, c["since"]) for a in ([c["app"]] if c.get("app") in APPS else APPS))): print("NOTE:", t)
-        if os.path.exists(f"{d}/yogurt.txt") and c.get("app") != "Wispr Flow": print("Yogurt says:", open(f"{d}/yogurt.txt", encoding="utf-8").read())
+        if os.path.exists(f"{d}/yogurt.txt") and c.get("app") != "Wispr Flow": print("Yogurt says:", read(f"{d}/yogurt.txt"))
         print("last heard:", clock(ls[-1][0]) if ls else "nothing yet")
         if os.path.exists(f"{d}/lag.txt"):
             v = sorted(int(x) for x in open(f"{d}/lag.txt").read().split())
