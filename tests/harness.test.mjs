@@ -251,7 +251,7 @@ test("an app in a folder of its own is found, with its database, its settings an
   // A skill the project already had is one or the other, never half of each. Its own skills and commands are pointed out.
   assert.match(r = pack().out, /KEPT .*its own release/); assert.match(r, /LOOK .*grant/); assert.match(r, /SessionStart: node mine\.mjs/);
   assert.equal(get(".claude/skills/release/SKILL.md"), "the owner's own"); assert.ok(!existsSync(join(dir, ".agents/skills/release")));
-  assert.doesNotMatch(pack("--take", "release").out, /KEPT .*release/); assert.match(get(".claude/skills/release/SKILL.md"), /^---\nname: release/); assert.ok(existsSync(join(dir, ".agents/skills/release/SKILL.md")));
+  assert.doesNotMatch(pack("--take", "release").out, /KEPT .*release/); assert.match(get(".claude/skills/release/SKILL.md"), /^---\r?\nname: release/); assert.ok(existsSync(join(dir, ".agents/skills/release/SKILL.md")));
   // The database, where it is.
   const db = ".claude/skills/database/db.mjs"; r = n(db, "init"); assert.equal(r.code, 0, r.out); assert.match(r.out, /no supabase\/config\.toml.*--workdir app init/);
   const c = JSON.parse(get("database.json")); assert.equal(c.changes, "app/supabase/migrations"); assert.equal(c.reset, "npx supabase --workdir app db reset --local"); assert.doesNotMatch(c.start, /storage-api/);
