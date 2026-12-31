@@ -2,10 +2,8 @@
 //   node --test tests/harness.test.mjs
 import test from "node:test";
 import assert from "node:assert/strict";
-import { spawnSync } from "node:child_process";
-import { mkdtempSync, mkdirSync, writeFileSync, chmodSync, readFileSync, existsSync, readdirSync, realpathSync, rmSync } from "node:fs";
 import { spawn, spawnSync } from "node:child_process";
-import { mkdtempSync, mkdirSync, writeFileSync, chmodSync, readFileSync, existsSync, readdirSync, realpathSync, cpSync, statSync } from "node:fs";
+import { mkdtempSync, mkdirSync, writeFileSync, chmodSync, readFileSync, existsSync, readdirSync, realpathSync, cpSync, statSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, delimiter } from "node:path";
 
@@ -264,6 +262,8 @@ test("an app in a folder of its own is found, with its database, its settings an
   // A merged file is not edited, unless the owner says it was repaired so that it rebuilds.
   g("add", "-A"); g("commit", "-qm", "b", "--no-verify"); g("switch", "-qc", "fix"); at("app/supabase/migrations/1_a.sql", get("app/supabase/migrations/1_a.sql") + "alter table orders add column if not exists note text;\n");
   assert.match(n(db, "check").out, /STOP .*edited after it was merged/); at("database.json", JSON.stringify({ ...c, repaired: ["app/supabase/migrations/1_a.sql"] })); r = n(db, "check"); assert.equal(r.code, 0, r.out); assert.match(r.out, /LOOK .*repaired/);
+});
+
 // A stand-in for Yogurt's helper. Two lines are there at the start, and one more is said every 5 seconds.
 const YOGURT = `import datetime, json, os, sys, time
 born = os.path.join(os.path.dirname(__file__), "born")
