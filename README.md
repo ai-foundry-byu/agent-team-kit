@@ -40,8 +40,8 @@ type in Claude Code that knows how that step is done here.
 
 ## What we ask of every team
 
-Most of this harness is here to help, and you can use as much of it as you like. We ask every Foundry team to do these seven things, because
-clients trust us with their work and teammates build on yours.
+Every Foundry team builds in this harness. These seven things are part of every project, because clients trust us with their work and
+teammates build on yours. The rest is there when you need it.
 
 1. **Sign your Foundry letter first.** Once it's signed, you can see the client's material and get to work.
 2. **Do client work in `foundry`.** It opens Claude Code on the Foundry's account, so your personal one stays separate.
