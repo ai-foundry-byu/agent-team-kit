@@ -6,7 +6,7 @@ bring them back.
 **Making this diff only reads.** Do not run the change to find out what it does. Count and select with the same
 condition the change will use. Run it on a disposable copy if you need to see the result.
 
-**Approval comes before the change runs,** from the mentor or the owner, on this diff. Merging the code is not that approval. Then
+**Approval comes before the change runs,** from the owner, the mentor, or the teammate when the project's trust switch is on, on this diff. Merging the code is not that approval. Then
 the change runs once, and you compare what happened with the numbers here.
 
 1. **Which records,** in plain words, how they were found, and how many: "Orders from before June with no shop:

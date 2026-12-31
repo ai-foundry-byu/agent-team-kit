@@ -5,6 +5,9 @@ description: Turn an exploration (a conversation, a mockup, a sketch of a featur
 
 # spec, freeze the exploration before it evaporates
 
+**Before this:** `mockup`, when it changes a screen, and the notes from a call. Quote what was asked.
+**After this:** `build-spec`. The approved spec and mockup are what `changes` compares the finished work with, so do not draw the change a second time.
+
 The decisions that make a feature high-fidelity are made while exploring: the
 copy, the empty state, the option we rejected, the shape of the mockup. They
 live in the conversation, and the conversation dies at compaction, does not
@@ -148,9 +151,3 @@ Say plainly:
   check sheet the user drives by hand (the default)**, or **walk mode** if they
   want the runner. Do not present walk mode as the default, or as already agreed
   because Step 4 scaffolded a skeleton.
-
-**What comes before:** notes from a client call, in `field/calls/` or the `listen` call folder. Quote what was asked.
-
-**What comes next:** `/build-spec` builds it. The approved spec and mockup are then the
-plan that the [`changes`](../changes/SKILL.md) skill compares the finished work with, so do not
-draw the change a second time.

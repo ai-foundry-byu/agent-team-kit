@@ -5,6 +5,9 @@ description: After shipping, write a short guided tour of what changed for one p
 
 # tour, have someone experience what shipped
 
+**Before this:** `release` or `promote` put the work live.
+**After this:** what the reader says goes to `fix-bug`, or to `listen` when you talk about it.
+
 Release notes tell everyone what changed. A tour takes one person through it: open this, do this, and you
 will see this. When they finish, they have used everything new that matters to them.
 
@@ -50,6 +53,9 @@ period, run `node <the changes skill>/changes.mjs --still changes/<name> <the li
 - **SAME**: what went live is what the page describes. Reuse its one-line title, who it is for, "Try it" and the
   After pictures.
 - **DIFFERENT**: later work changed those files. Use the page as a lead, and look at the app for what is true now.
+
+**No `changes/` folder,** because the project has a Reviews page? Use the merged pull requests in the period:
+`gh pr list --state merged --json number,title,body,mergedAt`. Each description lists what changed.
 
 Either way, walk it on the live app (step 3). The page was written for a reviewer, on a test copy, so rewrite the
 words for this reader. Several pages often make one stop. A period can also hold work with no page, so

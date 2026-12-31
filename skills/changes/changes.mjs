@@ -47,7 +47,7 @@ if (!base) { console.error(`Cannot compare with ${from}.`); process.exit(1); }
 function changed(base) {
   const out = git("diff", "--no-renames", "--numstat", "-z", base).split("\0").filter(Boolean).map((l) => { const [a, d, ...f] = l.split("\t"); return { file: f.join("\t"), add: +a || 0, del: +d || 0 }; });
   for (const f of git("ls-files", "--others", "--exclude-standard", "-z").split("\0").filter(Boolean)) out.push({ file: f, add: fs.readFileSync(f, "utf8").split("\n").length - 1, del: 0, untracked: true });
-  return out.filter((c) => !/^(changes|receipts)\//.test(c.file));
+  return out.filter((c) => !/^(changes|receipts|\.review)\//.test(c.file));
 }
 const list = changed(base);
 if (!list.length) { console.log(`Nothing has changed since ${from}.`); process.exit(0); }
@@ -76,7 +76,7 @@ const owners = ["CODEOWNERS", ".github/CODEOWNERS", "docs/CODEOWNERS"].filter((f
 const approver = (f) => owners.filter((o) => o.re.test(f)).at(-1)?.who.join(" ") || "";
 
 const added = (c) => (c.untracked ? fs.readFileSync(c.file, "utf8") : git("diff", "--no-renames", "--unified=0", base, "--", c.file).split("\n").filter((l) => l[0] === "+" && !l.startsWith("+++")).map((l) => l.slice(1)).join("\n"));
-const why = { screen: [], flow: [], schema: [], data: [], code: [] }, look = [];
+const why = { screen: [], logic: [], schema: [], data: [], code: [] }, look = [];
 for (const c of list) {
   why.code.push(c.file);
   if (TEST.test(c.file) || WORDS.test(c.file) || LOCK.test(c.file)) continue;
@@ -86,15 +86,15 @@ for (const c of list) {
   if (sql) why.schema.push(c.file);
   if ((MIGRATION.test(c.file) && ROWS.test(text)) || /backfill|data-changes\//i.test(c.file)) why.data.push(c.file), look.push(`${c.file}: adds, changes or removes records`);
   if (SCREEN.test(c.file) || (code && MARKUP.test(text))) why.screen.push(c.file);
-  if (!MIGRATION.test(c.file) && CODE.test(c.file) && (!SCREEN.test(c.file) || /\b(fetch|onsubmit|action=|use server|mutate|insert|update|delete)\b/i.test(text))) why.flow.push(c.file);
-  if (approver(c.file)) look.push(`${c.file}: needs ${approver(c.file)} to approve`);
+  if (!MIGRATION.test(c.file) && CODE.test(c.file) && (!SCREEN.test(c.file) || /\b(fetch|onsubmit|action=|use server|mutate|insert|update|delete)\b/i.test(text))) why.logic.push(c.file);
+  if (approver(c.file)) look.push(`${c.file}: on the project's list of risky files (${approver(c.file)})`);
   if (RULES.test(text) || ACCESS.test(c.file)) look.push(`${c.file}: who can see or do what`);
   if (OUTSIDE.test(text)) look.push(`${c.file}: money, or messages to real people`);
   if (/^(\.github|\.githooks)\//.test(c.file) || /(^|\/)(package\.json|requirements\.txt|pyproject\.toml|Gemfile|go\.mod)$/.test(c.file)) look.push(`${c.file}: outside packages, or how the project is checked`);
 }
 const sum = (k) => list.reduce((n, c) => n + c[k], 0);
 console.log(`${list.length} file${list.length === 1 ? "" : "s"} · +${sum("add")} −${sum("del")} · since ${from} (${base.slice(0, 7)})\n`);
-for (const [k, f] of Object.entries(why)) console.log(`${k.padEnd(7)} ${f.length ? `yes   ${f.slice(0, 6).join(", ")}${f.length > 6 ? `, and ${f.length - 6} more` : ""}` : "no"}`);
+for (const [k, f] of Object.entries(why)) console.log(`${(k === "logic" ? "app logic" : k).padEnd(9)} ${f.length ? `yes   ${f.slice(0, 6).join(", ")}${f.length > 6 ? `, and ${f.length - 6} more` : ""}` : "no"}`);
 if (look.length) console.log(`\nCareful look\n${look.map((l) => `  ${l}`).join("\n")}`);
 console.log("\nThis is sorted by file name and a few words in the code, so a no can be wrong. Read the change before you trust it.");
 

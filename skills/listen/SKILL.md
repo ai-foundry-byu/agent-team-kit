@@ -5,6 +5,9 @@ description: Listen live in one of two modes. CALL mode ("/listen") follows a me
 
 # listen, on a call or on your own
 
+**Before this:** nothing. It is where work starts, and where it starts again after a `tour`.
+**After this:** the skill for what came out of it. See "Which skill takes it from here".
+
 | Typed | Mode | What happens |
 |---|---|---|
 | `/listen` | **Call** | Follows the meeting you are in. This page |
@@ -69,9 +72,11 @@ What is said becomes the next tasks. When the project has a `HANDOFF.md`, these 
   to what the project covers, or anything about real records goes to the mentor. Say so in one line, and give the
   student words to use: "Let me check with the team and get back to you tomorrow."
 - **Work started during the call** goes on a branch, and out through `/open-pr` like any other.
-- **After the call,** write `field/calls/<date>.md` for the teammates who were not there: decisions, promises with
-  owner and date, open questions, and new tasks. Use roles, not names, and leave out anything personal. The recording, transcript
-  and pictures stay in `~/calls` on that computer.
+- **After the call,** write `field/calls/<date>.md` for the teammates who were not there: decisions, findings, promises with
+  owner and date, open questions, and new tasks. Use roles, not names, and leave out anything personal.
+- **The recording and transcript never go in git.** If `HANDOFF.md` links to a shared library, ask the student to put them there, or put them
+  in its folder in OneDrive when they say yes. If there is none, they stay in `~/calls` on that computer. Pictures stay there either way.
+  [Where everything goes](../../docs/WHERE-THINGS-GO.md).
 
 **No Mac, or not Claude Code?** The live part does not run there. Use the meeting tool's own transcript, with the same
 permission. Afterward, give the agent that file and say "work this call": do sections 4 and 6 from it.
@@ -138,7 +143,7 @@ picture, and the line in the notes.
 
 | What came out of it | Goes to |
 |---|---|
-| A new app or client | `learn-field`, then `initial-build` |
+| A new app or client | `prototype`, which runs `learn-field` first |
 | A new screen, or "what if it looked like..." | `mockup`. During the call if they are still talking about it |
 | A feature people agreed on, too big to build from memory | `spec` |
 | A go-ahead, or a change, on a spec that is already approved | Update the spec, get a yes on that line, then `build-spec` |

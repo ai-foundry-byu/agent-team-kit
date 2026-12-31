@@ -1,4 +1,5 @@
-# Changes to these need the mentor's approval. Everything else needs any one teammate.
+# The project's risky files. Each change gets one approval: the mentor's if it touches one of these, a teammate's if not.
+# With the trust switch on (see HANDOFF.md), a teammate approves these too.
 # Replace REPLACE-WITH-MENTOR with a GitHub username, and add this app's risky folders:
 # sign-in, permissions, payments, and the database if its changes live somewhere other than migrations/.
 /.github/            @REPLACE-WITH-MENTOR
@@ -7,6 +8,7 @@
 /scripts/checks.mjs  @REPLACE-WITH-MENTOR
 /.claude/settings.json @REPLACE-WITH-MENTOR
 /.codex/             @REPLACE-WITH-MENTOR
+/foundry.json        @REPLACE-WITH-MENTOR
 /checks.json         @REPLACE-WITH-MENTOR
 /AGENTS.md           @REPLACE-WITH-MENTOR
 /CLAUDE.md           @REPLACE-WITH-MENTOR

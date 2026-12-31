@@ -5,6 +5,9 @@ description: Learn an unfamiliar field from first principles before building in 
 
 # learn-field, know the work before building for it
 
+**Before this:** a first call, or nothing. `prototype` runs this by itself.
+**After this:** the rest of `prototype`. On an app that is already running, `mockup` or `spec`.
+
 The user does not have to know the whole field. They have to ask questions that cover it and notice a bad
 answer. This skill does the research, checks it, and teaches the user the part they need. It produces one
 file, `field/FIELD.md`, that every later agent reads before it builds.

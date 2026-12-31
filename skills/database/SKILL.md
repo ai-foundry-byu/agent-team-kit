@@ -5,6 +5,9 @@ description: Set up and change a project's database quickly and safely. Gives ea
 
 # database, break it locally, protect it live
 
+**Before this:** `spec` or `build-spec` needs a table, a permission or a stored record.
+**After this:** back to that skill. `changes` draws the Schema or Data diff, and `open-pr` sends it for review.
+
 Two databases, two sets of rules. The **local** one is on this computer, holds synthetic data, and can be wiped
 at any moment without asking. The **live** one holds what people entered, and changes only in a release.
 
@@ -156,5 +159,3 @@ release, no Data diff. It takes a minute:
 
 It reads SQL files by their words. It does not know whether a rule is right, how large a table is, or what a function does
 inside. The tests and a person decide that.
-
-**What comes next:** [`changes`](../changes/SKILL.md) draws the Schema or Data diff, and `/open-pr` sends it for review.

@@ -8,11 +8,12 @@ Written by <mentor> for <team> on <date>. After this, the page belongs to the te
 - **Live at:** <address>
 - **Kind of project:** <new app | new app replacing something in use | existing app> (see `docs/NEW-OR-EXISTING.md`)
 - **Real users or real data yet?** <no | yes: who, since when>
-- **Who releases:** <the team, after a teammate approves | mentor only>
+- **Trust switch:** <off: the mentor approves risky changes and releases | on: the team does both>
 - **How a release goes live:** <pushing a version tag | every merge to main | something else: what>
 - **Weekly tour:** <which day, and who receives it>
 - **Client calls:** <may they be recorded and used with an AI assistant? yes, who agreed and when | no | ask first>
-- **Confidentiality:** <what may not leave this repo, or go into an AI tool or a web search>
+- **Client files, transcripts and recordings:** <the link to the shared library, named like this repository | none yet: the mentor keeps them>
+- **Confidentiality:** <what each person signs before seeing the client's work, and where their signed copy is | nothing to sign>. <What may not leave this repo, or go into an AI tool or a web search>
 
 ## See it in ten minutes
 1. <Open this address, sign in as this demo person>

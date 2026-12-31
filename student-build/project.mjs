@@ -5,7 +5,8 @@
  *   node project.mjs new client  <name> [--from <folder>] [--team user1,user2]        shows what it will do
  *   node project.mjs new product <name> [--from <folder>] [--team user1,user2] --go   does it
  *   node project.mjs invite <repo> user1,user2 [--go]
- *   node project.mjs protect <repo> [--go]                                            put the rules on a project already there
+ *   node project.mjs protect <repo> [--trust | --reviews <app id>] [--go]              put the rules on a project already there
+ *        --trust: the team approves everything. --reviews: the project's Reviews page decides, through that GitHub App
  *   node project.mjs access                                                           who can see each private project
  *
  * --org picks another organization. Students are invited to one project, not to the organization, so each sees only its own.
@@ -41,20 +42,30 @@ function invite(repo, who) {
   }
 }
 /**
- * The rules on main: a pull request, passing checks, and one person who is not the author. A new commit cancels the approval.
- * A file listed in CODEOWNERS needs that one approval to come from the mentor. Owners of the organization can skip all of it.
+ * The rules on main: passing checks, and one person who is not the author. A new commit cancels the approval.
+ * A file listed in CODEOWNERS needs that one approval to come from the mentor, unless --trust says the team approves everything.
+ * With --reviews, the project's Reviews page decides who approves, and reports it as the "Foundry review" check. GitHub then asks
+ * for no approval of its own, because it would ask for a person every time. Owners of the organization can skip all of it.
  */
+const TRUST = args.includes("--trust"), PAGE = args.includes("--reviews") ? opt("reviews") : null;
+if (PAGE !== null && !/^\d+$/.test(PAGE)) stop("--reviews needs the number of the GitHub App that reports the review, so nothing else can report it.");
+if (TRUST && PAGE) stop("With a Reviews page, the trust switch is on that page. Use --reviews alone.");
+const RULES = PAGE ? "a pull request, passing checks and an approval on the Reviews page" : `a pull request, passing checks and one approval${TRUST ? " from any teammate" : ", the mentor's for risky files"}`;
 function protect(repo) {
-  const path = `repos/${repo}/branches/main/protection`;
-  const p = send("PUT", path, { required_status_checks: { strict: true, contexts: ["checks"] }, enforce_admins: false, required_pull_request_reviews: { required_approving_review_count: 1, require_code_owner_reviews: true, dismiss_stale_reviews: true }, restrictions: null, allow_force_pushes: false, allow_deletions: false });
+  const path = `repos/${repo}/branches/main/protection`, need = PAGE ? [{ context: "checks" }, { context: "Foundry review", app_id: +PAGE }] : [{ context: "checks" }];
+  // GitHub takes one of these two lists. Only the second can say which app must report a check.
+  const list = PAGE ? { checks: need } : { contexts: ["checks"] };
+  const p = send("PUT", path, { required_status_checks: { strict: true, ...list }, enforce_admins: false, required_pull_request_reviews: { required_approving_review_count: PAGE ? 0 : 1, require_code_owner_reviews: !PAGE && !TRUST, dismiss_stale_reviews: !PAGE }, restrictions: null, allow_force_pushes: false, allow_deletions: false });
   if (!p.ok) return console.log(/upgrade|403/i.test(p.err + p.out) ? `NOTE  main is NOT protected. ${ORG}'s GitHub plan does not allow it on private projects. It needs GitHub Team` : `NOTE  main is NOT protected: ${p.err}`), false;
   // Read it back. What GitHub kept is what counts.
   let on = {}; try { on = JSON.parse(api(path).out); } catch {}
-  const v = on.required_pull_request_reviews || {}, missing = Object.entries({
-    "one approval": v.required_approving_review_count === 1, "the mentor for risky files": v.require_code_owner_reviews, "a new commit cancels the approval": v.dismiss_stale_reviews,
-    "passing checks": on.required_status_checks?.contexts?.includes("checks"), "no rewriting history": on.allow_force_pushes?.enabled === false, "no deleting main": on.allow_deletions?.enabled === false,
+  const v = on.required_pull_request_reviews, has = (c) => (!c.app_id && on.required_status_checks?.contexts?.includes(c.context)) || (on.required_status_checks?.checks || []).some((x) => x.context === c.context && (!c.app_id || x.app_id === c.app_id));
+  const missing = Object.entries({
+    "a pull request": !!v, ...(PAGE ? { "no second approval on GitHub": v?.required_approving_review_count === 0 } : {
+      "one approval": v?.required_approving_review_count === 1, [TRUST ? "the team approving risky files" : "the mentor for risky files"]: !!v?.require_code_owner_reviews === !TRUST, "a new commit cancels the approval": v?.dismiss_stale_reviews }),
+    ...Object.fromEntries(need.map((c) => [c.context === "checks" ? "passing checks" : "the Reviews page", has(c)])), "no rewriting history": on.allow_force_pushes?.enabled === false, "no deleting main": on.allow_deletions?.enabled === false,
   }).filter(([, ok]) => !ok).map(([k]) => k);
-  console.log(missing.length ? `NOTE  main is only partly protected. Missing: ${missing.join(", ")}` : "ok    main is protected: a pull request, passing checks and one approval");
+  console.log(missing.length ? `NOTE  main is only partly protected. Missing: ${missing.join(", ")}` : `ok    main is protected: ${RULES}`);
   return !missing.length;
 }
 
@@ -71,7 +82,7 @@ if (args[0] === "access") {
   if (!/^[A-Za-z0-9._-]+$/.test(args[1])) stop("Give the project's name, without the organization.");
   if (!api(`repos/${ORG}/${args[1]}/branches/main`, "--jq", ".name").ok) stop(`${ORG}/${args[1]} has no main branch to protect.`);
   if (GO) { if (!protect(`${ORG}/${args[1]}`)) process.exit(1); }
-  else console.log(`would require a pull request, passing checks and one approval before anything reaches main in ${ORG}/${args[1]}\n\nNothing was changed. Add --go to do it.`);
+  else console.log(`would require ${RULES} before anything reaches main in ${ORG}/${args[1]}\n\nNothing was changed. Add --go to do it.`);
 } else if (args[0] === "new" && ["client", "product"].includes(args[1]) && args[2] && !args[2].startsWith("--")) {
   const slug = args[2].toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, ""), name = slug.startsWith(args[1] + "-") ? slug : `${args[1]}-${slug}`, repo = `${ORG}/${name}`, team = people(opt("team"));
   if (!slug) stop("Give the project a name.");
@@ -91,7 +102,7 @@ if (args[0] === "access") {
     console.log("ok    no keys or .env files in its history");
   }
   console.log(`${there.ok ? "ok    there already:" : GO ? "making" : "would make"} ${repo}, private`);
-  if (!GO) { if (from) console.log(`would send ${basename(from)} and its history`); console.log("would require a pull request, a teammate's approval and passing checks before anything reaches main"); }
+  if (!GO) { if (from) console.log(`would send ${basename(from)} and its history`); console.log(`would require ${RULES} before anything reaches main`); }
   else {
     if (!there.ok) { const r = gh("repo", "create", repo, "--private"); if (!r.ok) stop("GitHub did not make it: " + r.err); }
     if (api(`repos/${repo}`, "--jq", ".visibility").out !== "private") stop(`${repo} is not private. Nothing was sent to it.`);

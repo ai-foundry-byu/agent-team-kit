@@ -87,6 +87,7 @@ function check() {
   if (has(at("HANDOFF.md")) && /<[A-Za-z][^>\n]*>/.test(read(at("HANDOFF.md")).replace(/<!--[\s\S]*?-->|<https?:[^>]*>/g, ""))) todo.push("HANDOFF.md still has <blanks>");
   if (has(at(".github/CODEOWNERS")) && read(at(".github/CODEOWNERS")).includes("REPLACE-WITH-MENTOR")) todo.push(".github/CODEOWNERS has no mentor");
   if (!has(at("checks.json")) || !JSON.parse(read(at("checks.json"))).run?.length) todo.push("checks.json has no commands, so nothing is tested");
+  if (has(at("HANDOFF.md")) && !/trust switch:/i.test(read(at("HANDOFF.md")))) todo.push('HANDOFF.md has no "Trust switch" line. Copy it from the pack\'s (student-build/files/HANDOFF.md)');
   for (const f of ["CLAUDE.md", "AGENTS.md"])
     if (has(at(f)) && read(at(f)).includes("## Concurrent agents on `main`")) todo.push(`${f} still tells agents to commit straight to main (the "Concurrent agents" section)`);
   for (const m of pack.notForStudents.memories) if (has(at(".claude/team-memory", m))) todo.push(`.claude/team-memory/${m} is for the mentor, not a student team`);
@@ -223,7 +224,7 @@ else {
 // Line endings and sharing rules.
 const add = (rel, lines) => { const now = has(at(rel)) ? read(at(rel)) : ""; const want = lines.filter((l) => !now.split(/\r?\n/).includes(l)); if (want.length) fs.writeFileSync(at(rel), (now ? now.trimEnd() + "\n" : "") + want.join("\n") + "\n"); };
 add(".gitattributes", [".githooks/* text eol=lf"]);
-add(".gitignore", [".env", ".env.*", "!.env.example", "!.env.sample", ".claude/settings.local.json", ".mockups/", ".specs/", ".bugs/", ".tours/"]);
+add(".gitignore", [".env", ".env.*", "!.env.example", "!.env.sample", ".claude/settings.local.json", ".mockups/", ".specs/", ".bugs/", ".tours/", ".review/"]);
 const probe = [".claude/settings.json", ".claude/skills/onboard/SKILL.md", `${TM}/MEMORY.md`, ".student-build.json", ".agents/skills/onboard/SKILL.md", ".codex/hooks.json"].filter((f) => git("check-ignore", "--no-index", f));
 if (probe.length) say("NOTE", `.gitignore hides ${probe.join(", ")} from the team. Change the rule that covers it (for example ".claude/" to ".claude/*" with "!.claude/skills/")`);
 

@@ -5,6 +5,9 @@ description: Build a high-fidelity, throwaway HTML mockup the user can judge in 
 
 # mockup, iterate on the real surface, not a redrawing of it
 
+**Before this:** `listen`, or an idea of your own.
+**After this:** `spec` once the look is agreed, or build it now if it is small and then `open-pr`.
+
 **The two things that matter are speed and fidelity.** A mockup should be in
 front of the user fast, and close enough to the real surface that they can judge
 it rather than imagine it.
@@ -31,8 +34,6 @@ team kit) specifies it for any stack. This skill works with or without it:
   page (see "Fresh path" below).
 
 **What comes before:** often a call or a solo walk. Read the `listen` notes for the words people used, and what they said works.
-
-**What comes next:** [`spec`](../spec/SKILL.md) once the look is agreed, or build it now if it is small.
 
 ## Rules for both paths
 

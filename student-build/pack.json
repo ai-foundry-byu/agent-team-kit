@@ -1,11 +1,11 @@
 {
-  "version": "1.6.0",
+  "version": "1.7.0",
   "skills": ["spec", "build-spec", "mockup", "database", "changes", "fix-bug", "regression-check", "release", "user-test", "tour", "learn-field", "receipts", "share-memory", "listen"],
   "packSkills": ["onboard", "open-pr", "review-pr"],
   "docs": [
     "FEEDBACK-LOOP-SPEC.md", "SIDEBAR-SPEC.md", "DEMO-MODE-SPEC.md", "IMPERSONATION-SPEC.md",
     "RELEASE-FLAGS-SPEC.md", "WALKS-AND-SWEEPS-SPEC.md", "MOCKUP-SHELLS-SPEC.md",
-    "SIGN-IN-SPEC.md", "DISPOSABLE-ENVIRONMENT.md", "DRIVING-THE-APP.md", "NEW-OR-EXISTING.md"
+    "SIGN-IN-SPEC.md", "DISPOSABLE-ENVIRONMENT.md", "DRIVING-THE-APP.md", "NEW-OR-EXISTING.md", "WHERE-THINGS-GO.md"
   ],
   "memories": [
     "check-a-secrets-shape-never-print-it.md", "design-first-then-verify.md",

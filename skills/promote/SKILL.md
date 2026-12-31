@@ -5,6 +5,9 @@ description: Ship to production exactly the build that staging is serving, not w
 
 # promote, ship the build you rehearsed
 
+**Before this:** `stage`, and people have tried it.
+**After this:** `tour`, as after any release.
+
 `/stage` puts a build on staging; people try it; `/promote` sends THAT build to
 production. `/release` releases HEAD, so anything that landed on `main` after the
 rehearsal would ride along untested. `/promote` releases the staged commit and

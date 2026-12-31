@@ -5,6 +5,9 @@ description: Promote personal Claude Code memories into the project's shared tea
 
 # share-memory, move what the team needs from your head into the repo
 
+**Before this:** you learned something the team needs and the code does not show.
+**After this:** `open-pr`, like any other change.
+
 Personal memory lives on one machine. Team memory is a tracked folder,
 `.claude/team-memory/`, that the `team-memory` SessionStart hook loads into
 every teammate's session. This skill is the deliberate step between them: pick,

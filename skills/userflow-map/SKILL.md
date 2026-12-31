@@ -5,6 +5,9 @@ description: Work on the app's user-flow state-machine map in docs/userflow/. Us
 
 # userflow-map
 
+**Before this:** an app with screens worth mapping.
+**After this:** `fix-bug` or `spec` for what the map shows is wrong.
+
 Maintains the data-driven UI state-machine documentation at
 `docs/userflow/`. The data is the single source of truth; the HTML graph and the
 markdown table are generated. **Always edit the JSON and rebuild, never hand-edit

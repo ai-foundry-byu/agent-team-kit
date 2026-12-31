@@ -1,6 +1,6 @@
 # Skills reference
 
-The kit bundles twenty-one skills (under `skills/`) as worked examples: `build-spec`, `changes`, `database`, `initial-build`, `fix-bug`, `handoff`, `learn-field`, `listen`, `merge-worktree`, `mockup`, `promote`, `release`, `receipts`, `regression-check`, `remove-flag`, `share-memory`, `spec`, `stage`, `tour`, `user-test` and `userflow-map`. Most come from the real project they were built in, so their *specifics* are project-bound (table names, file paths, the deploy host) while the *patterns* generalize; `merge-worktree` is kit-native (worktree-mode integration), and `spec`, `build-spec`, `mockup` and `share-memory` have been generalized to drop in as-is, taking project commands from your CLAUDE.md. They are here to show the kinds of skill an AI-native team should write for itself. Treat the project-specific paths inside them as placeholders to adapt.
+The kit bundles twenty-one skills (under `skills/`) as worked examples: `build-spec`, `changes`, `database`, `prototype`, `fix-bug`, `handoff`, `learn-field`, `listen`, `merge-worktree`, `mockup`, `promote`, `release`, `receipts`, `regression-check`, `remove-flag`, `share-memory`, `spec`, `stage`, `tour`, `user-test` and `userflow-map`. (`initial-build` is the old name of `prototype`, and only points to it.) Most come from the real project they were built in, so their *specifics* are project-bound (table names, file paths, the deploy host) while the *patterns* generalize; `merge-worktree` is kit-native (worktree-mode integration), and `spec`, `build-spec`, `mockup` and `share-memory` have been generalized to drop in as-is, taking project commands from your CLAUDE.md. They are here to show the kinds of skill an AI-native team should write for itself. Treat the project-specific paths inside them as placeholders to adapt.
 
 ## What a skill is, and why it matters for a team
 
@@ -21,7 +21,7 @@ Below, each example, what it does, why the pattern is valuable, and what is proj
 Each one leaves something the next one reads. That is how they know about each other. The first time runs across
 the top. After that, the work goes around the loop.
 
-![The skills as a loop: discuss, build, open PR, review, release, tour, and back to discuss. The first time only, discuss leads to prototype, handoff and join the team.](skills-loop.svg)
+![The skills as a loop: discuss, build, send, review, release, tour, and back to discuss. The first time only, discuss leads to prototype, handoff and join the team.](skills-loop.svg)
 
 **P** is the professor, mentor or owner. **L** is the team lead (Senior PM). **S** is a student or developer (PM, or
 FDE, a forward deployed engineer, on client work). Bold means they usually run it; plain means they can. **L** and
@@ -31,17 +31,17 @@ The first column is the usual order. **6,N** is sixth the first time, then again
 
 | Order | Skill | Who | When | Leaves | Read by |
 |---|---|---|---|---|---|
-| 1,N | `listen` on a call, `listen solo` alone | **P L S** | Before the first build, and any time you discuss or improve the app. Everyone on a call agrees first | Notes and findings | `initial-build`, `mockup`, `spec`, `build-spec`, `fix-bug` |
-| 2, 3 | `initial-build`, which runs `learn-field` | **P** | The first two days | `field/FIELD.md`, `FOUNDATION.md` | `mockup`, `user-test`, `handoff` |
+| 1,N | `listen` on a call, `listen solo` alone | **P L S** | Before the first build, and any time you discuss or improve the app. Everyone on a call agrees first | Notes and findings | `prototype`, `mockup`, `spec`, `build-spec`, `fix-bug` |
+| 2, 3 | `prototype`, which runs `learn-field` | **P** | The first two days | `field/FIELD.md`, `FOUNDATION.md` | `mockup`, `user-test`, `handoff` |
 | 4 | `handoff` | **P** | Ready for a team | `HANDOFF.md` | `onboard` |
 | 5 | `onboard` | **L S** | Once per computer | Their first merged change | |
 | 6,N | `mockup`, which also makes clickable prototypes | P **L S** | A new feature or screen | The approved mockup | `spec` |
 | 7,N | `spec` | P **L S** | The look is agreed | The approved spec | `build-spec`, `changes` |
 | 8,N | `build-spec` | P **L S** | The spec is approved | A finished feature | `open-pr` |
 | N | or `fix-bug`, which shows you the fix before coding it | P **L S** | Someone reported a problem | A finished fix | `open-pr` |
-| 9 to 11,N | `open-pr`, which runs `regression-check` and `changes` | P **L S** | It is ready for a teammate | An open pull request, and the "What changed" page | the reviewer, `release`, `tour` |
-| 12,N | `review-pr` | P **L S** | A teammate asks. Nobody approves their own. Risky parts also need P | A merged change | `release` |
-| 13,N | `release` | P **L S** | Merged work is ready. A teammate approves the release too | Release notes, a version | `tour` |
+| 9 to 11,N | `open-pr`, which runs `regression-check` and `changes` | P **L S** | It is finished | A draft on the project's Reviews page, or a pull request with the "What changed" page | `review-pr`, `release`, `tour` |
+| 12,N | `review-pr` | P **L S** | A teammate asks. One person approves, never the author: P for a risky change, unless the trust switch is on | A merged change | `release` |
+| 13,N | `release` | **P**, or **L S** with the trust switch on | Merged work is ready. The release needs no approval | Release notes, a version | `tour` |
 | N | or `stage`, then `promote` | **P** | It changes the live database, or needs a private trial first | Release notes, a version | `tour` |
 | 14,N | `tour` | P **L S** | Once a week, for everything that went live. Whoever released last makes it | What each person has been shown | the next `tour` |
 | N | The feedback button | Anyone using the app | Someone hits a problem | A bug report | `fix-bug` |
@@ -49,7 +49,7 @@ The first column is the usual order. **6,N** is sixth the first time, then again
 While building: `database`, for anything that touches a table, a permission or stored records.
 
 At any point: `changes`, to see what changed so far, and `receipts`, `user-test`, `share-memory`, `userflow-map`, `merge-worktree`, `remove-flag`. In a project without pull
-requests, run `changes` where the table says `open-pr`.
+requests, run `regression-check` and `changes` where the table says `open-pr`.
 
 ---
 
@@ -98,7 +98,7 @@ one door, the release, lets everyone move fast behind it.
 
 ## `fix-bug`, load real external context and enforce a verify-first process
 
-**What it does.** It takes a report from anywhere: a pasted message, a picture, a GitHub issue, call notes, or the app's own inbox (`inbox.md`, on the owner's computer only). Critically, it enforces a discipline: **verify the bug is real before touching code.** It separates what the user *observed* from their *theory* of the cause, makes you reproduce the behavior and read the actual code path, and classifies the result, only a reproduced real bug leads to a fix; "works as designed" gets closed with a kind note. Before any code, it builds a **change preview**, a diff of the fix in one of three lanes (a **screen diff** mockup, a **flow diff** page, or a **data diff** page), Today next to After the fix with numbered hunks, and waits for approval; after the fix, it checks what was built against that preview hunk by hunk. The person who reported it is told when the fix is live.
+**What it does.** It takes a report from anywhere: a pasted message, a picture, a GitHub issue, call notes, or the app's own inbox (`inbox.md`, on the owner's computer only). Critically, it enforces a discipline: **verify the bug is real before touching code.** It separates what the user *observed* from their *theory* of the cause, makes you reproduce the behavior and read the actual code path, and classifies the result, only a reproduced real bug leads to a fix; "works as designed" gets closed with a kind note. Before any code, it builds a **change preview**, a diff of the fix in one of three lanes (a **screen diff** mockup, an **app logic diff**, or a **data diff** page), Today next to After the fix with numbered hunks, and waits for approval; after the fix, it checks what was built against that preview hunk by hunk. The person who reported it is told when the fix is live.
 
 **Why the pattern matters.** Two patterns in one. First, **skills can load external context** (here, the report, its picture and the steps before it) so the agent starts a task fully informed instead of guessing. Second, and more broadly, it encodes **process discipline that resists a default failure mode**, the urge to implement the user's guessed cause without confirming the bug exists. The general lesson: when a task has a tempting wrong shortcut, the skill is where you put the "stop and verify first" gate. Third, the change preview moves the approval from the code diff to a diff of what a person sees, what happens, or what is stored, which is what a non-coder can actually judge, and the same preview becomes the acceptance test.
 
@@ -116,9 +116,9 @@ one door, the release, lets everyone move fast behind it.
 
 ---
 
-## `initial-build` and `handoff`, a first version a team can take over
+## `prototype` and `handoff`, a first version a team can take over
 
-**What they do.** `initial-build` runs the method from a first call to a prototype, and brings in the standard features (sign-in, synthetic data, release notes, feedback, demo mode) when each is cheapest to add. It tracks them in `FOUNDATION.md`. `handoff` gives every unanswered feature an answer, puts in the [student build pack](../student-build/README.md), writes the handoff page, and has a newcomer try to start from a fresh copy.
+**What they do.** `prototype` runs the method from a first call to a prototype, and brings in the standard features (sign-in, synthetic data, release notes, feedback, demo mode) when each is cheapest to add. It tracks them in `FOUNDATION.md`. `handoff` gives every unanswered feature an answer, puts in the [student build pack](../student-build/README.md), writes the handoff page, and has a newcomer try to start from a fresh copy.
 
 **Why the pattern matters.** Everyone means to add the feedback loop and never decides not to. A page where each feature is done, not yet with a task, or not needed with a reason makes leaving something out a decision.
 

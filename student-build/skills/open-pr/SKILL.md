@@ -1,77 +1,109 @@
 ---
 name: open-pr
-description: Take a finished piece of work to an open pull request (PR) that a teammate can review. Runs the checks, looks for bugs in the code, tries the change in the app, makes the "What changed" page by itself, opens the pull request, and asks the right person to approve. Also answers the review comments on your own pull request. Use when the user says "/open-pr", "$open-pr", "open a PR", "submit this", "I'm done", "ready for review", or "/open-pr fix 12", "answer the comments". To review a teammate's work, use review-pr.
+description: Take a finished piece of work to the person who reviews it. Brings in the latest main, runs the checks, tries the change in the app, shows what changed as Today next to After, and publishes a draft on the project's Reviews page, or opens a pull request (PR) on GitHub where a project has no Reviews page. Also answers the review of your own work. Use when the user says "/open-pr", "$open-pr", "open a PR", "submit this", "I'm done", "ready for review", or "/open-pr fix 12", "answer the comments". To review a teammate's work, use review-pr.
 ---
 
-# open-pr, get finished work in front of a teammate
+# open-pr, get finished work reviewed
 
-A **pull request**, or PR, asks the team to add your work to the shared version. Nothing is added until a teammate approves.
+**Before this:** `build-spec` or `fix-bug`, or any finished change.
+**After this:** the reviewer uses `review-pr`. If they send it back, `/open-pr fix`. Once it is merged, `release`.
+
+A **pull request**, or PR, asks to add your work to the shared version, `main`. Merged does not mean live. A release does that.
 
 | Typed | What to do |
 |---|---|
-| `/open-pr` | Open one for the current branch, or refresh the pull request that is already open |
-| `/open-pr fix 12` | Answer the review on your own pull request 12 |
+| `/open-pr` | Send the current branch, or refresh what was already sent |
+| `/open-pr fix 12` | Answer the review of your own change 12 |
+| `/open-pr fix` | Change a draft on the Reviews page, from the notes you left on it |
+
+## Who approves it
+
+Exactly one row applies. Take the first that fits. If you are not sure, take the higher one.
+
+| | The change | Who approves |
+|---|---|---|
+| 1 | **The mentor wrote it** | Nobody. It goes straight out |
+| 2 | **Risky:** sign-in, permissions, the database, stored records, payments, deleting, a new package, or the project's own rules and checks | The mentor. With the **trust switch** on, the teammate |
+| 3 | **Someone using the app would notice it** | The teammate |
+| 4 | **Nobody would notice it, and it is not risky** | The teammate, until Claude's own review runs where the author cannot skip it |
+
+One person approves, never two, and never the author. `HANDOFF.md` says whether the trust switch is on. The checks must pass every time.
 
 ## Open
 
 **1. Look at what is there.** The branch, `git status`, and the full difference from `main`. On `main`? Make a
-branch; the changes come along. More than one piece of work, or more than about 400 lines a person would have to
-read? Offer to split it, and say where. Leave out anything that does not belong: other people's changes,
-debugging lines, notes, secrets, real client data.
+branch; the changes come along. Did this branch's last review already merge? Start a new branch from `main` with only the
+new work. Leave out anything that does not belong: other people's changes, debugging lines, notes, secrets, real client data.
+**A long change is fine.** Group its list of changes by topic.
 
 **If the request contradicts itself or leaves out a choice,** build the reading that is easier to undo, and put the
-choice at the top of the page as one question.
+choice first on the page as one question.
 
 **2. Bring in the latest `main`.** Commit the work first, then `git fetch` and `git merge origin/main`. If the same lines changed in
 both, explain what each side wanted and let the student decide.
 
 **3. Check it.**
 - Run `node scripts/checks.mjs --ci`. If something fails, fix the cause.
-- **Look for bugs in the code.** In Claude Code, run the built-in `/code-review medium`. In another tool, give a fresh agent only
-  the difference from `main` and ask for mistakes: wrong results, lost data, missing cases, the wrong person seeing
-  something. Confirm each one before fixing it. If the change touches sign-in, permissions, payments or anything
-  from outside, run `/security-review` too, or ask the fresh agent that question.
+- Does other code use what changed? Follow the `regression-check` skill. This is the one place it runs.
+- **Risky, or nobody would notice it (rows 2 and 4)? Look for bugs in the code.** In Claude Code, run the built-in
+  `/code-review medium`. In another tool, give a fresh agent only the difference from `main` and ask for mistakes. Confirm each one before
+  fixing it. For sign-in, permissions, payments or anything from outside, run `/security-review` too. For row 3, trying the
+  change in the app is enough, unless you see a reason to look closer.
 - If the code reads a new setting, its name is in `.env.example`. `node scripts/doctor.mjs` lists any that are not.
 - If the change touches a table, a permission or stored records, run the checks in the `database` skill.
-- If the change touches code other features use, follow the `regression-check` skill.
+- If it touches sign-in, compare it with `docs/SIGN-IN-SPEC.md`.
 - Open the app and use it as the person it is for, including once with something wrong: an empty form, a slow
   connection, a second click.
 - If it adds or finishes a standard feature, update its line in `FOUNDATION.md`.
 
-**4. Make the "What changed" page** with the `changes` skill, and commit it. It covers what is different, for
-whom, what needs a careful look, and what was not tested. If a mockup, spec or bug preview was approved, it says whether this is what
+**4. Show what changed** with the `changes` skill. If a mockup, spec or bug preview was approved, it says whether this is what
 was approved.
 
-**A Data diff stops here until the mentor has approved it,** however small. The pull request can open, marked as a
-draft, but the change to real records does not run. Synthetic data does not count.
+**A change to real records does not run until the person in row 2 has approved it,** however small. It can be sent for
+review first. Synthetic data does not count.
 
-**5. Go straight on, except in two cases.** Typing `/open-pr` means "I am done", so do not ask again. Stop and ask first only if:
-- the change touches real records (step 4), or
-- what was built differs from what was approved.
+**5. Go straight on.** Typing `/open-pr` means "I am done", so do not ask again. Stop and ask first only if what was built
+differs from what was approved.
 
-**6. Open it.** Push the branch and open the pull request. Its description is the page. Pictures need full
-addresses there, using the commit so they last:
-`https://github.com/<owner>/<repo>/blob/<commit>/changes/<name>/<picture>?raw=true`. Link the page too. The code
-diff is GitHub's own.
+**6. Send it.** Run `node <this folder>/review.mjs where`. It says which of these two this project uses.
 
-Ask the teammate to review, with the `review-pr` skill. `CODEOWNERS` adds the mentor when the change touches a risky part; say so if it did.
-**A Schema or Data diff always needs the mentor,** so ask them yourself if it did not. Give the student the link
-and one line they can send to the teammate.
+### `page`: the Reviews page
 
-**Then show them the "What changed" page,** with two or three lines on what matters most. It is for their information. If
-something in it is not what they meant, change it and push again: nobody has merged anything yet.
+1. Push the branch. Do not run `gh pr create`: sending the draft opens the pull request.
+2. `node <this folder>/review.mjs send <the changes folder>`. It adds the repository, branch and commits, sends the pictures, and
+   opens the draft. If the page refuses, it says why: fix that and send again.
+3. Tell the student, in one or two lines, what to look at first. Only they can see the draft. **They click Send for review.** Never
+   click it for them. The page picks the reviewer from the files that changed.
+4. Once approved, it is merged from the page.
 
-**Stay until the checks finish:** `gh pr checks --watch`, in the background. If one fails, read why, fix the cause, and push
-again. If `main` moved and they clash, do step 2 again. A teammate's comments go through `/open-pr fix`, with the student.
+No key yet? `review.mjs` says how to get one.
 
-Do not merge it. Nobody approves their own work, the team lead included. After approval, the student merges with "Squash
-and merge" and deletes the branch. Then say it is merged and not released yet, and offer the `release` skill if
-`HANDOFF.md` lets the team release.
+### `github`: a pull request
 
-**When more work is added,** do steps 2 to 6 again on the same pull request. `changes.mjs --still <folder>` says
-whether the page is out of date.
+1. Commit the "What changed" page. Push the branch and open the pull request. Its description is the page. Pictures need full
+   addresses there, using the commit so they last:
+   `https://github.com/<owner>/<repo>/blob/<commit>/changes/<name>/<picture>?raw=true`. Link the page too.
+2. Ask the one reviewer from the table. For row 2 with the trust switch off, GitHub already asked the mentor, from
+   `CODEOWNERS`, so do not ask the teammate too. Give the student the link and one line they can send.
+3. **Then show them the "What changed" page,** with two or three lines on what matters most. If something in it is not what
+   they meant, change it and push again.
+4. **Stay until the checks finish:** `gh pr checks --watch`, in the background. If one fails, fix the cause and push
+   again. If `main` moved and they clash, do step 2 of "Open" again.
+5. Do not merge it. After approval, the student merges with "Squash and merge" and deletes the branch.
+
+**After it is merged,** say that it is merged and not live yet. Then it waits for a release: the mentor's, or with the trust switch on, the
+team's, with the `release` skill.
+
+**When more work is added,** do steps 2 to 6 again. It updates the same review.
 
 ## Fix
 
-Read every comment. Fix what is clear and answer each one with what changed. Where the student disagrees,
-help them say why in a sentence. Then run `/open-pr` again, and ask for another look.
+**Read the review.** On the Reviews page: `node <this folder>/review.mjs read 12`, or no number for a draft. It prints the comments, their
+answers so far, and the author's own notes to you. On GitHub: `gh pr view 12 --comments`, and
+`gh api repos/<owner>/<repo>/pulls/12/comments` for the ones on lines.
+
+Work on that change's own branch. Fix what is clear. Where the student disagrees, help them say why in a sentence. Then do steps 2 to 6 again.
+
+- **Reviews page:** put a draft answer to each question in `answers`, by comment number. The author checks them before they go. Leave out a
+  comment whose answer they already wrote.
+- **GitHub:** answer each comment with what changed, and ask for another look.

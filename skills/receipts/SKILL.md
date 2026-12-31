@@ -5,6 +5,9 @@ description: Keep proof of what was researched, watched, tested and decided, in 
 
 # receipts, show where it came from
 
+**Before this:** research, a test or a decision that the project will rely on.
+**After this:** carry on with what you were doing. `handoff` checks them all.
+
 Every project has one folder, `receipts/`, at the top. When something is read, watched, tested or decided and
 the project will rely on it, a receipt goes there. Months later, anyone can open it and check.
 

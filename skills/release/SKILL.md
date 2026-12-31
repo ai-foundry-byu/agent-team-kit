@@ -5,6 +5,9 @@ description: Release the newest work on main straight to production (road A of t
 
 # release, put HEAD in front of everyone
 
+**Before this:** the work is on `main`. On a team, `open-pr` and `review-pr` put it there.
+**After this:** `tour`, once a week or when someone is waiting for it.
+
 The kit's release pipeline (see [`docs/RELEASE-PIPELINE.md`](../../docs/RELEASE-PIPELINE.md))
 keeps three moments apart:
 
@@ -20,9 +23,8 @@ dependencies) or a change whose first audience could do irreversible harm
 outside the team, use road B: `/stage`, let people try it, then `/promote`,
 which releases the exact commit staging served instead of HEAD.
 
-**Who runs it:** the owner, or on a student team anyone `HANDOFF.md` lets release, usually the whole team. **On a
-student team, follow [the team release](#on-a-student-team) below instead of the procedure.** If the work has not been
-reviewed and merged yet, offer `/open-pr` first.
+**Who runs it:** the owner or mentor, with the procedure below. On a student team whose trust switch is on, anyone on the team, with
+[the team release](#on-a-student-team) instead. If a student's work has not been reviewed and merged yet, offer `/open-pr` first.
 
 Invoking this skill counts as the explicit "push now" authorization required
 by CLAUDE.md; it does NOT carry over to later turns. It does not ask "are you
@@ -71,9 +73,10 @@ sure"; it stops only on genuine blockers (below).
    everything after it:
    `git log --oneline $(git log -1 --format=%H -- src/lib/content/releases.ts)..HEAD`.
    Cross-check against the newest entry and skip anything its notes already
-   describe. If the project has a `changes/` folder, read the pages added since
-   then: they say what changed and for whom. A page with a Data diff that has
-   no approval written on it is a stop.
+   describe. Then read what changed and for whom: the pages added to `changes/` since
+   then, and the merged pull requests (`gh pr list --state merged --json number,title,body,mergedAt`), whose
+   descriptions hold the list of changes when the project has a Reviews page. A change to real records
+   that nobody approved is a stop.
 
 5. **Write the release notes and bump the version.** Add a new entry at the TOP
    of the notes:
@@ -127,25 +130,24 @@ sure"; it stops only on genuine blockers (below).
 
 ## On a student team
 
-A project with a `HANDOFF.md` and pull requests releases this way. `main` is protected, so the release is itself a
-pull request, and the person releasing never approves it.
+A project with a `HANDOFF.md` and a protected `main` releases this way when a student runs it. **A release needs no approval.**
+Everything in it was approved when it merged.
 
-1. **May they?** Read "Who releases" and "How a release goes live" in `HANDOFF.md`. If either is blank, ask the mentor.
-2. **What is going out.** Bring `main` up to date and list everything merged since the last version tag. For each pull
-   request, check that someone other than its author approved it:
-   `gh pr view <n> --json number,title,author,reviews`. If one was not approved, stop: a teammate reviews it now, with `review-pr`.
-3. **Does the mentor need to run this one?** Yes if it changes the live database or real records, or touches
-   "Do not change without asking" without their approval. Tell the student what to send them. The team holds no
-   keys to the live system.
-4. **The release pull request.** On a branch named `release-v<version>`, do steps 4 to 6 above: the notes, the version, the
-   checks. Open it as "Release v<version>", with the notes and the list from step 2 as its description. A teammate tries
-   the app as it is on `main` and approves. If nobody is around, ask the mentor.
-5. **Release it.** After it merges: `git switch main`, `git pull --ff-only`, confirm the version is the new one, then
-   `git tag v<version>`, then on its own `git push origin v<version>`. Push only that tag. Where every merge
+1. **May they?** Read "Trust switch" and "How a release goes live" in `HANDOFF.md`. **On:** anyone on the team releases. **Off, or blank:** the mentor
+   does. Give the student one line to send them, with what is waiting, and stop. An older page says "Who releases" instead: follow it.
+2. **What is going out.** `git fetch origin --tags`, then `git log --oneline v<last version>..origin/main`. Work that reached a protected
+   `main` has passed its review, so do not ask for another. Is `main` not protected? Say so, and ask the mentor before going on.
+3. **Does it change the live database or real records?** Apply that change first, as in step 3 above. The person who runs it needs
+   the live key, which most students do not have. Without it, ask the mentor to run that part, and wait.
+4. **The notes and the version.** `git switch -c release-v<version> origin/main`, then steps 4 to 6 above: the notes, the version, the checks, one
+   commit. If the last release's notes are not on `main` yet, bring them in first: `git checkout v<last version> -- <notes file>`. That commit holds
+   only the notes and the version. `git diff --stat origin/main` must list nothing else.
+5. **Release it.** `git tag v<version>`, then on its own `git push origin v<version>`. That puts it live. Where every merge
    already goes live, the tag is a record.
-6. **Watch and smoke,** as in step 8 above. Then tell the people whose bugs are now fixed, or give the mentor the sentences to send. If it fails, say so at once and tell the mentor: rolling back is theirs unless
-   `HANDOFF.md` says otherwise.
-7. **Is the weekly tour due?** `HANDOFF.md` says which day. One [`/tour`](../tour/SKILL.md) a week covers every release since the last
+6. **Watch and smoke,** as in step 8 above. If it fails, say so at once and tell the mentor: rolling back is theirs unless
+   `HANDOFF.md` says otherwise. Then tell the people whose bugs are now fixed, or give the mentor the sentences to send.
+7. **Bring the notes into `main`.** Send the same branch with `/open-pr`. It holds words and a number that are already live, so nothing waits for it.
+8. **Is the weekly tour due?** `HANDOFF.md` says which day. One [`/tour`](../tour/SKILL.md) a week covers every release since the last
    one, and whoever made the week's last release makes it. If more releases are coming before then, say when it is due and
    stop here. For something the client is waiting for, offer one now.
 

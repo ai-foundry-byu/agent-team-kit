@@ -1,9 +1,12 @@
 ---
 name: regression-check
-description: Impact-analysis + behavior-test pass before finalizing a change, to catch regressions in OTHER features that share code with what you touched. Use when the user says "regression check", "/regression-check", "did I break anything", "check for regressions", or right before committing a change that touches shared/domain code (server or business logic, a form or API handler, sign-in, or a component many pages use). Especially after changing a function with multiple callers.
+description: Impact-analysis + behavior-test pass before finalizing a change, to catch regressions in OTHER features that share code with what you touched. Use when the user says "regression check", "/regression-check", "did I break anything", "check for regressions", or when open-pr runs it for a change that touches shared/domain code (server or business logic, a form or API handler, sign-in, or a component many pages use). Especially after changing a function with multiple callers.
 ---
 
 # regression-check, catch what you broke elsewhere
+
+**Before this:** the change is built. `open-pr` runs this once, for code that other features use, so no other skill needs to.
+**After this:** back to `open-pr`. In a project with no pull requests, run it yourself before the commit, then `changes`.
 
 Most regressions come from one move: changing **shared code** (a
 function many features funnel through) and only verifying the feature you were
@@ -90,7 +93,7 @@ End with a tight summary:
 - **Blast radius:** symbols changed → features affected.
 - **Findings:** any regressions caught (and how fixed), or "none".
 - **Coverage added:** the behavior test(s) now guarding this, by name.
-- **For the "What changed" page:** if another feature's behavior changed on purpose, add it to that page
+- **For the reviewer:** if another feature's behavior changed on purpose, list it as a change
   (the [`changes`](../changes/SKILL.md) skill), because nobody will see it in the changed files.
 - **Nets run:** check / test / e2e results.
 

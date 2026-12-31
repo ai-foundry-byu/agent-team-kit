@@ -6,7 +6,7 @@
 
 | You want to | Go to | Command |
 |---|---|---|
-| **Start an app,** and get to a first version in a day or two | [`initial-build/`](./initial-build/README.md) and [the method](./docs/CALL-TO-PROTOTYPE.md) | `/initial-build` |
+| **Start an app,** and get to a first version in a day or two | [`prototype/`](./prototype/README.md) and [the method](./docs/CALL-TO-PROTOTYPE.md) | `/prototype` |
 | **Hand an app to a team** of students or new developers | [`student-build/`](./student-build/README.md) | `/handoff`, then they paste [one line](./student-build/README.md) |
 | **Add the kit to an app you already have** | [New app or existing app](./docs/NEW-OR-EXISTING.md), then [`ADOPT.md`](./docs/ADOPT.md) | `install.sh` |
 | **Add one feature** (feedback, demo mode, View as, release notes) | The build specs in [`docs/`](#whats-in-here-repository-map) | "Build this from the spec" |
@@ -29,7 +29,7 @@ It started as a fix for parallel agents colliding on ports, the database, and th
 | **Bug feedback loops** | A one-click in-app bug report that hands a coding agent everything it needs to fix the problem | [`FEEDBACK-LOOP-SPEC.md`](./docs/FEEDBACK-LOOP-SPEC.md); [`/fix-bug`](./skills/fix-bug/SKILL.md) |
 | **Sprint collaboration** | Developers and their agents plan a sprint from one inbox, then review card by card what shipped: the live page, a video, before and after screenshots, the release, and the diff | [`SPRINT-COLLABORATION-SPEC.md`](./docs/SPRINT-COLLABORATION-SPEC.md) |
 | **From a call to a prototype** | The whole method: learn a field you do not know, ride one case through it, find the hard part, and get to a working prototype in about a day | [`CALL-TO-PROTOTYPE.md`](./docs/CALL-TO-PROTOTYPE.md); [`/learn-field`](./skills/learn-field/SKILL.md) |
-| **What changed** | Every piece of work shown as Today next to After: what people see, what happens behind it, the tables and who can see what, the real records, and the code. Review it in the pull request, reuse it in the tour | [`/changes`](./skills/changes/SKILL.md) |
+| **What changed** | Every piece of work shown as Today next to After: what people see, what happens behind it, the tables and who can see what, the real records, and the code. Review it before it merges, reuse it in the tour | [`/changes`](./skills/changes/SKILL.md) |
 | **Receipts** | A permanent folder of proof in every project: pages, reviews, demo video snapshots, data files, tests and decisions, each numbered and cited, so you can check any claim | [`/receipts`](./skills/receipts/SKILL.md) |
 | **A demo in every app** | Any user switches, in one click, to a private copy of the full app on synthetic data, as their own kind of user or one they serve. For demos, training and videos, with no private data on screen | [`DEMO-MODE-SPEC.md`](./docs/DEMO-MODE-SPEC.md) |
 | **Show people what shipped** | A guided tour for one stakeholder: a numbered checklist with links and screenshots that has them try each new thing, in one file you can attach to an email | [`/tour`](./skills/tour/SKILL.md) |
@@ -86,7 +86,7 @@ agent-team-kit/
 ├── bootstrap.sh                  # a collaborator's one-time local setup (run after cloning)
 ├── worktree-commands.sh          # shell launchers: cs / wt / cockpit / wtls (named, remote-control)
 │
-├── initial-build/                  # pack 1: build a first version in a day or two, with the standard features in it
+├── prototype/                    # pack 1: build a first version in a day or two, with the standard features in it
 │   ├── FOUNDATION.md             # copied into the project: each standard feature is done, not yet, or not needed
 │   └── check.mjs                 # what is due next, and what is still unanswered
 ├── student-build/                # pack 2: what a student team receives with the app
@@ -129,10 +129,10 @@ agent-team-kit/
 │   ├── stage/                    # put an rc build on the staging twin: migrate, parity check, tag, watch, smoke
 │   ├── promote/                  # ship exactly the commit staging serves, not HEAD
 │   ├── remove-flag/              # take a release flag out of the code once it is on for everyone
-│   ├── changes/                  # what changed, as screen, flow, schema, data and code diffs, on one page
+│   ├── changes/                  # what changed, as screen, app logic, schema, data and code diffs, on one page
 │   ├── regression-check/         # impact analysis + behavior tests on shared-code changes
 │   ├── fix-bug/                  # load an in-app bug report from the DB and fix it
-│   ├── initial-build/              # build a first version, bringing in each standard feature when it is cheapest
+│   ├── prototype/                # build a first version, bringing in each standard feature when it is cheapest
 │   ├── handoff/                  # get an app ready for a team, and prove a newcomer can start
 │   ├── learn-field/              # learn an unfamiliar field: ride one case, map seven areas, check it, name the hard part
 │   ├── receipts/                 # proof of what was read, watched, tested or decided, numbered and kept
@@ -158,6 +158,7 @@ agent-team-kit/
 └── docs/                         # the reading
     ├── ADOPT.md                  # START HERE to install: the 3 adoption paths + prerequisites
     ├── NEW-OR-EXISTING.md        # what changes between a new app and an existing one
+    ├── WHERE-THINGS-GO.md        # which place holds findings, transcripts, client files, agreements, prices and code
     ├── CALL-TO-PROTOTYPE.md      # the method: from a first client call to a live prototype in eight steps
     ├── SETUP-PROJECT.md          # owner install reference (customize knobs, what's tracked)
     ├── SETUP-COLLABORATOR.md     # a teammate joining a repo that already has the kit

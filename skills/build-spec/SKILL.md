@@ -5,6 +5,10 @@ description: Execute an approved spec from .specs/<slug>/: work the punch list, 
 
 # build-spec, work the list until every criterion is closed
 
+**Before this:** `spec`, approved.
+**After this:** `open-pr`, which shows what changed and compares it with the approved spec. In a project with no pull requests, `regression-check` if
+other features use the code, then `changes`.
+
 The spec named the criteria. This skill turns them into code, and the definition
 of done is **every criterion closed by the cheapest verifier that can actually
 check it**, not "the diff looks right".
@@ -149,7 +153,7 @@ what is stuck, with screenshots.
 ## Finishing
 
 - `<typecheck>` and the targeted tests green. Run `<full suite>` only if you
-  touched shared code, plus `/regression-check`.
+  touched shared code. `/open-pr` checks the other features that use it.
 - Review the diff (the project's review skill if it has one; otherwise read it
   yourself, top to bottom, as a reviewer would).
 - **Leave your dev server running and hand over the link.** In check-sheet mode
@@ -170,9 +174,6 @@ what is stuck, with screenshots.
   and how). Without this line an agent reports "done" for a feature nobody can
   see, and the user believes it is live. For "rehearse on staging", name the
   stage and promote steps instead.
-
-**What comes next:** in a project that works by pull request, `/open-pr`. It makes the "What
-changed" page and checks it against the approved spec. Otherwise offer `/changes`.
 
 Then stop. Releasing is a separate, deliberate step (`/release` or the project's
 release skill), and only when asked.

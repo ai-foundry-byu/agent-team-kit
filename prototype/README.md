@@ -1,13 +1,13 @@
-# Initial build pack
+# Prototype pack
 
 For the person who builds the first version of an app, usually in a day or two, before a team takes it on.
 It is the first of two packs. The second, [`student-build/`](../student-build/README.md), is what the team
 receives. They meet at the handoff: **what this one produces is what the other one starts from.**
 
 ```
-/learn-field     /initial-build                                  /handoff            /onboard      /open-pr
-understand  >    one path, live, the hard part, the rest  >    fill the gaps  >    learn it  >   build on it
--------------------- the builder -------------------------------------- | ------- the team ---------
+/prototype                                                             /handoff            /onboard      /open-pr
+learn the field  >  one path, live, the hard part, the rest  >         fill the gaps  >    learn it  >   build on it
+----------------------------- the builder ----------------------------------- | ------------ the team ------------
 ```
 
 ## What it adds
@@ -18,7 +18,7 @@ too: sign-in and roles, synthetic data, release notes, the feedback loop, demo m
 
 | File | What it does |
 |---|---|
-| [`/initial-build`](../skills/initial-build/SKILL.md) | Runs the method, and brings in each standard feature when it is cheapest to build |
+| [`/prototype`](../skills/prototype/SKILL.md) | Runs the method, and brings in each standard feature when it is cheapest to build |
 | [`FOUNDATION.md`](./FOUNDATION.md) | Copied into the project. Each feature is done, not yet, or not needed, with the reason |
 | `check.mjs` | Reads that page: what is due next, and what is still unanswered |
 | [`/handoff`](../skills/handoff/SKILL.md) | Fills the gaps, puts in the student pack, and tests it as a newcomer would |

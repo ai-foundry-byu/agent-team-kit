@@ -2,7 +2,8 @@
 //   node --test tests/harness.test.mjs
 import test from "node:test";
 import assert from "node:assert/strict";
-import { spawnSync } from "node:child_process";
+import { spawn, spawnSync } from "node:child_process";
+import { createServer } from "node:http";
 import { mkdtempSync, mkdirSync, writeFileSync, chmodSync, readFileSync, existsSync, readdirSync, realpathSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, delimiter } from "node:path";
@@ -150,6 +151,76 @@ test("foundry sets itself up, opens only on a Team account, and each account sta
   run("git", ["-C", bikes, "config", "foundry.onboarded", "2027-01-05"]); assert.doesNotMatch(f(["bikes"]).out, /\/onboard/);
 });
 
+test("a release tag may add only the notes and the version, and only with the trust switch on", () => {
+  const src = join(base, "shop2"), far = join(base, "shop2.git"); mkdirSync(join(src, "src"), { recursive: true }); run("git", ["init", "-q", "--bare", far]);
+  const g = (...a) => { const r = run("git", ["-C", src, ...a]); assert.equal(r.code, 0, r.out); return r.out.trim(); }, w = (f, t) => writeFileSync(join(src, f), t);
+  const ask = (command) => run(process.execPath, [join(app, "scripts/hooks/student-guard.mjs")], { cwd: src, input: JSON.stringify({ tool_name: "Bash", cwd: src, tool_input: { command } }) });
+  g("init", "-q", "-b", "main"); g("config", "user.name", "T"); g("config", "user.email", "t@example.com"); g("remote", "add", "origin", far);
+  w("package.json", '{\n  "version": "1.0.0",\n  "x": 1\n}\n'); w("src/releases.ts", "1\n"); w("app.js", "1\n"); w("HANDOFF.md", "- **Trust switch:** on: the team does both\n");
+  g("add", "-A"); g("commit", "-qm", "a"); g("push", "-q", "-u", "origin", "main");
+  const cut = (n, more) => { g("switch", "-q", "-c", `r${n}`, "main"); w("package.json", `{\n  "version": "1.0.${n}",\n  "x": 1\n}\n`); w("src/releases.ts", `${n}\n`); more?.(); g("add", "-A"); g("commit", "-qm", "r"); g("tag", `v1.0.${n}`); };
+  cut(1); assert.equal(ask("git push origin v1.0.1").code, 0);
+  cut(2, () => w("app.js", "2\n")); assert.match(ask("git push origin v1.0.2").out, /not in main/);
+  cut(3, () => w("package.json", '{\n  "version": "1.0.3",\n  "x": 2\n}\n')); assert.equal(ask("git push origin v1.0.3").code, 2);
+  w("HANDOFF.md", "- **Trust switch:** off: the mentor approves risky changes and releases\n"); assert.match(ask("git push origin v1.0.1").out, /the mentor releases/);
+});
+
+test("a change goes to the Reviews page as a draft, and the key goes nowhere else", async () => {
+  const src = join(base, "towels"), far = join(base, "practice-towels.git"), rv = join(app, ".claude/skills/open-pr/review.mjs"), key = "frev_" + "k".repeat(43); mkdirSync(join(src, ".review/towels"), { recursive: true }); run("git", ["init", "-q", "--bare", far]);
+  const g = (...a) => { const r = run("git", ["-C", src, ...a]); assert.equal(r.code, 0, r.out); return r.out.trim(); };
+  // Not spawnSync: the page below answers from this same process.
+  const go = (args, more = {}) => new Promise((ok) => { const c = spawn(process.execPath, [rv, ...args], { cwd: src, env: { ...env, CI: "1", ...more } }); let out = ""; c.stdout.on("data", (d) => (out += d)); c.stderr.on("data", (d) => (out += d)); c.on("close", (code) => ok({ code, out })); });
+  const seen = [], server = createServer((q, a) => { let b = []; q.on("data", (d) => b.push(d)); q.on("end", () => { b = Buffer.concat(b); seen.push({ at: `${q.method} ${q.url}`, auth: q.headers.authorization, type: q.headers["content-type"], b }); const j = (c, o) => { a.writeHead(c, { "content-type": "application/json" }); a.end(JSON.stringify(o)); };
+    if (q.method === "PUT") return j(200, {}); if (q.headers.authorization !== `Bearer ${key}`) return j(401, {});
+    if (q.url.endsWith("/upload")) { const r = JSON.parse(b); return r.title === "bad" ? j(422, { error: "title: too short" }) : j(200, { upload: "u1", files: r.files.map((f) => ({ id: f.id, url: `/put/${f.id}` })) }); }
+    if (q.url.endsWith("/finish")) return j(200, { url: "/app/reviews/towels/draft/1" }); j(200, { review: null }); }); });
+  await new Promise((ok) => server.listen(0, "127.0.0.1", ok));
+  try {
+    g("init", "-q", "-b", "main"); g("config", "user.name", "T"); g("config", "user.email", "t@example.com"); g("config", `url.${far}.insteadOf`, "https://github.com/example/practice-towels.git"); g("remote", "add", "origin", "https://github.com/example/practice-towels.git");
+    const page = `http://127.0.0.1:${server.address().port}/app`, w = (f, t) => writeFileSync(join(src, f), t);
+    w(".gitignore", ".review/\n"); g("add", "-A"); g("commit", "-qm", "a"); assert.match((await go(["where"])).out, /^github/); assert.match((await go(["read"])).out, /reviewed on GitHub/);
+    w("foundry.json", JSON.stringify({ reviews: page })); g("add", "-A"); g("commit", "-qm", "b"); g("push", "-q", "-u", "origin", "main"); assert.match((await go(["where"])).out, /^page .*\/app\/reviews/);
+    const review = (more = {}) => w(".review/towels/review.json", JSON.stringify({ title: "Towels", changes: [{ id: "A", title: "x" }], risk: { seen: true }, files: [{ id: "ask-after", path: "a.png" }], ...more })); review(); w(".review/towels/a.png", "png");
+    const e = { FOUNDRY_REVIEW_KEY: key }, send = ["send", ".review/towels"]; let r = await go(send, e); assert.match(r.out, /This is main/);
+    g("switch", "-q", "-c", "count"); w("t.js", "1"); g("add", "-A"); g("commit", "-qm", "c"); assert.match((await go(send, e)).out, /git push -u origin count/); g("push", "-q", "-u", "origin", "count");
+    r = await go(send); assert.equal(r.code, 1); assert.match(r.out, /No review key/);
+    r = await go(send, { FOUNDRY_REVIEW_KEY: "frev_wrong" }); assert.match(r.out, /does not know this key/);
+    // A key saved for one site is not sent to another.
+    mkdirSync(join(home, ".claude-foundry"), { recursive: true }); const saved = join(home, ".claude-foundry/review-key.json"); writeFileSync(saved, JSON.stringify({ site: "https://elsewhere.example", FOUNDRY_REVIEW_KEY: key }));
+    seen.length = 0; assert.match((await go(["read"])).out, /No review key/); assert.equal(seen.length, 0);
+    writeFileSync(saved, JSON.stringify({ site: new URL(page).origin, FOUNDRY_REVIEW_KEY: key }));
+    r = await go(send); assert.equal(r.code, 0, r.out); assert.match(r.out, /only its author can see it: .*\/app\/reviews\/towels\/draft\/1/); assert.ok(!r.out.includes(key));
+    const up = JSON.parse(seen.find((x) => /upload$/.test(x.at)).b); assert.equal(up.repo, "example/practice-towels"); assert.equal(up.branch, "count"); assert.equal(up.commit, g("rev-parse", "HEAD")); assert.equal(up.base, g("rev-parse", "main")); assert.deepEqual(Object.keys(up.files[0]), ["id", "type", "bytes", "sha256"]);
+    const put = seen.find((x) => x.at.startsWith("PUT")); assert.equal(put.auth, undefined); assert.equal(put.type, "image/png"); assert.equal(String(put.b), "png");
+    review({ title: "bad" }); assert.match((await go(send)).out, /title: too short/); review({ files: [{ id: "x", path: "../../.gitignore" }] }); assert.match((await go(send)).out, /is not in/);
+    assert.match((await go(["read"])).out, /"review": null/);
+  } finally { server.close(); }
+});
+
+test("the skills agree: each says what comes before and after, and every command they name exists", () => {
+  const dirs = [["skills"], ["student-build", "skills"]].flatMap((d) => readdirSync(join(kit, ...d)).map((s) => join(kit, ...d, s))), names = new Set(dirs.map((d) => d.split(/[\\/]/).pop()));
+  // Built into the tools people run these in.
+  const TOOL = new Set(["code-review", "security-review", "hooks", "skills", "diff", "help", "clear", "resume", "loop"]);
+  const walk = (d) => readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(join(d, e.name)) : /\.md$/.test(e.name) ? [join(d, e.name)] : []));
+  const wrong = [];
+  for (const d of dirs) {
+    const text = readFileSync(join(d, "SKILL.md"), "utf8"), name = d.split(/[\\/]/).pop();
+    assert.match(text, new RegExp(`^name: ${name}$`, "m"));
+    if (name !== "initial-build") { assert.match(text, /^\*\*Before this:\*\* /m, name); assert.match(text, /^\*\*After this:\*\* /m, name); }
+    for (const [line] of text.matchAll(/^\*\*(?:Before|After) this:\*\* .*$/gm)) for (const [, n] of line.matchAll(/`\/?([a-z-]+)`/g)) assert.ok(names.has(n) || n === "main", `${name} names ${n}`);
+    for (const f of walk(d)) {
+      const t = readFileSync(f, "utf8");
+      // `/name` or `/name something`, in code marks or quotes. An address such as `/department` is not a command.
+      for (const [, n] of t.matchAll(/[`"]\/([a-z][a-z-]+)(?=[ `"])/g)) if (!names.has(n) && !TOOL.has(n) && !PLACES.has(n)) wrong.push(`${f} names /${n}`);
+      for (const [, to] of t.matchAll(/\]\((\.{1,2}\/[^)#\s]+\.(?:md|mjs))/g)) if (!existsSync(join(f, "..", to))) wrong.push(`${f} links to ${to}`);
+    }
+  }
+  assert.deepEqual(wrong, []);
+  const all = dirs.flatMap(walk).filter((f) => !f.includes("initial-build")).map((f) => readFileSync(f, "utf8")).join("\n");
+  for (const old of [/\/initial-build/, /changes\/flow|\(\.\/flow\.md/, /\bFlow diff/, /[Oo]ffer to split/, /approves the release/, /release needs a teammate/]) assert.doesNotMatch(all, old);
+});
+const PLACES = new Set([]);
+
 test("a new project is private, clean and closed to everyone else before anything is sent", () => {
   const win = process.platform === "win32", bin = join(base, "bin2"), log = join(base, "calls.txt"), src = join(base, "house"), far = join(base, "house.git");
   for (const d of [bin, src]) mkdirSync(d, { recursive: true });
@@ -179,6 +250,13 @@ test("a new project is private, clean and closed to everyone else before anythin
   // On GitHub Team the rules go on, and are read back.
   writeFileSync(log, ""); r = p(["protect", "product-house-tool"]); assert.match(r.out, /Nothing was changed/); assert.doesNotMatch(calls(), /PUT/);
   r = p(["protect", "product-house-tool", "--go"], { TEAM: "yes" }); assert.equal(r.code, 0, r.out); assert.match(r.out, /main is protected/);
+  const rules = () => JSON.parse(readFileSync(log + ".rules", "utf8"));
+  assert.equal(rules().required_pull_request_reviews.require_code_owner_reviews, true);
+  r = p(["protect", "product-house-tool", "--trust", "--go"], { TEAM: "yes" }); assert.equal(r.code, 0, r.out); assert.match(r.out, /from any teammate/);
+  assert.equal(rules().required_pull_request_reviews.require_code_owner_reviews, false); assert.equal(rules().required_pull_request_reviews.required_approving_review_count, 1);
+  r = p(["protect", "product-house-tool", "--reviews", "77", "--go"], { TEAM: "yes" }); assert.equal(r.code, 0, r.out);
+  assert.equal(rules().required_pull_request_reviews.required_approving_review_count, 0); assert.deepEqual(rules().required_status_checks.checks, [{ context: "checks" }, { context: "Foundry review", app_id: 77 }]);
+  assert.equal(p(["protect", "product-house-tool", "--reviews"]).code, 1); assert.equal(p(["protect", "product-house-tool", "--reviews", "77", "--trust"]).code, 1);
   r = p(["protect", "product-house-tool", "--go"], { TEAM: "partly" }); assert.equal(r.code, 1); assert.match(r.out, /partly protected.*new commit cancels/);
   assert.equal(p(["protect", "product-house-tool", "--go"]).code, 1); assert.equal(p(["protect", "../other"]).code, 1);
   r = p(["new", "client", "other", "--from", src, "--go"]); assert.equal(r.code, 1); assert.match(r.out, /already belongs to/);

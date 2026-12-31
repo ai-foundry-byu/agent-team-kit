@@ -5,6 +5,9 @@ description: Take a release flag out of the code once its feature is on for ever
 
 # remove-flag, finish a released feature
 
+**Before this:** a `release`, and the flag is on for everyone.
+**After this:** `open-pr`, or a commit where there are no pull requests.
+
 A release flag (see `docs/RELEASE-FLAGS-SPEC.md`) exists to release a feature
 by audience. Once the feature is on for everyone, the flag is debt: two code
 paths, one of which nobody runs. Removing it is part of finishing the feature.

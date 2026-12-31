@@ -1,7 +1,7 @@
 # Student build pack
 
 What a student team gets when a mentor hands them an app: the rules, skills, lessons and checks they need to
-build on it well. It is the second of two packs. The first, [`initial-build/`](../initial-build/README.md), is how
+build on it well. It is the second of two packs. The first, [`prototype/`](../prototype/README.md), is how
 the mentor makes the app they start from.
 
 **Students do not install it.** The mentor puts it in the project before the handoff, so it arrives with the
@@ -51,13 +51,25 @@ their own copy, with `git config student-build.role mentor`.
 | **Lessons** in `.claude/team-memory/` | Fourteen short ones, and the team adds its own | Yes |
 | **The guard**, before an agent runs a command | Stops commits and pushes to `main`, force pushes, skipped checks, and lost work | Yes, in a tool with no hooks |
 | **Checks before a push** | The project's tests, and a search for keys | Yes, on purpose |
-| **Checks and review on GitHub** | The same tests, plus a teammate's approval, plus the mentor's for risky parts | **No, once branch protection is on** |
+| **Checks and review on GitHub** | The same tests, plus one approval: a teammate's, or the mentor's for risky parts | **No, once branch protection is on** |
 
 The last line is the one to rely on. The others make it rare that anything gets that far.
 
-**The team releases its own work.** Nobody approves their own change, the team lead included, and a release is a pull request a
-teammate approves too. Once a week, whoever made the last release makes a tour of everything new. A release that changes the live database or real
-records goes to the mentor. To keep releases with the mentor, write "mentor only" beside "Who releases" in `HANDOFF.md`.
+**One person approves each change, never two, and never its author.** The mentor's own changes go straight out.
+
+| | Trust switch off | Trust switch on |
+|---|---|---|
+| **Risky changes:** sign-in, permissions, the database, payments, the project's own rules | The mentor | The teammate |
+| **Every other change** | The teammate | The teammate |
+| **Releases,** which need no approval of their own | The mentor | Anyone on the team |
+
+The switch is a line in `HANDOFF.md`, plus the rule on GitHub: `project.mjs protect <repo> --trust --go`. Once a week, whoever made the last
+release makes a tour of everything new.
+
+**Where a change is reviewed.** On GitHub, as a pull request. A project whose `foundry.json` has a `reviews` address uses that Reviews page instead: the
+author sees a private draft and sends it, and the reviewer comments and approves there. Few projects have one so far.
+
+**Where everything else goes** (findings, transcripts, client files, agreements, prices): [one page](../docs/WHERE-THINGS-GO.md).
 
 ## Which tools it works in
 
@@ -97,7 +109,7 @@ invited to their project and not to the organization, so each sees only their ow
 The client decides who gets in and what the rules are, so ask them to invite each student to the one repository and to protect `main`.
 
 **Turn on branch protection,** or the last row of the table is not true. `project.mjs` does it for a new project, and
-`project.mjs protect <repo>` for one already there. GitHub does not enforce it on private
+`project.mjs protect <repo>` for one already there, with `--trust` or `--reviews <app id>` when they apply. GitHub does not enforce it on private
 repositories in a free organization, so check the plan before the first client project.
 ([About protected branches](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches))
 
@@ -109,5 +121,5 @@ repositories in a free organization, so check the plan before the first client p
 | `project.mjs` | Makes the private repository, protects it, and invites the students |
 | `install.mjs` | Puts it in a project, or updates it |
 | `files/` | The instructions, handoff page, guard, checks, and GitHub settings |
-| `skills/` | The two skills only students need |
+| `skills/` | The skills only student teams need: `onboard`, `open-pr`, `review-pr` |
 | `memories/` | The three lessons only students need |

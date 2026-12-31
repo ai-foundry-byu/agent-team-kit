@@ -16,15 +16,16 @@ straight to `main`, this section wins.
 1. One branch per piece of work. Never commit to `main`.
 2. For anything bigger than a small fix, agree on what "done" means first (the `spec` skill), and look at a
    mockup before building a new screen (the `mockup` skill).
-3. Keep it small enough to submit within three days. Push the branch every day.
-4. Open a pull request with the `open-pr` skill: it runs the checks, draws what changed as Today next to After, opens the pull
-   request, and shows the student that page.
-5. A teammate reviews by using the change, not only by reading it. Nobody approves their own work, the team lead
-   included. Sign-in, permissions, the database,
-   payments, and anything in `.github/` also need the mentor. **A change to real records needs the mentor's
-   approval before it runs,** however small.
-6. Anyone on the team can release with the `release` skill, once a teammate has approved everything in it, unless
-   `HANDOFF.md` names someone else. A release that changes the live database or real records goes to the mentor.
+3. Push the branch every day. Never split a change because it is long.
+4. Send it with the `open-pr` skill: it runs the checks, draws what changed as Today next to After, and shows the student. It uses the
+   project's Reviews page if `foundry.json` has one, and a pull request on GitHub if not.
+5. **One person reviews each change, never two, and never its author.** They use the change, not only read it.
+   - Risky (sign-in, permissions, the database, payments, deleting, a new package, `.github/`): the mentor. With the trust switch in `HANDOFF.md` on, the teammate.
+   - Everything else: the teammate.
+   - The mentor's own changes go straight out.
+   - **A change to real records needs that approval before it runs,** however small.
+6. Merged is not live. A release is, with the `release` skill, and it needs no approval of its own. The mentor releases. With the trust switch on, anyone on
+   the team does.
 7. Once a week, whoever made the week's last release makes one tour of everything that went live, with the `tour` skill. It is
    the week's update to the client. In a week a sprint ends, it is also what the team shows at the sprint demo.
 
@@ -35,14 +36,21 @@ straight to `main`, this section wins.
 - Everyone on a call agrees first. For a client, `HANDOFF.md` says whether they have.
 - New promises, dates, prices and scope go to the mentor before anyone says yes.
 
+**Where things go** (`docs/WHERE-THINGS-GO.md` has the whole list)
+
+- What was learned from a call goes in `field/`, in plain words, with the date of the call.
+- Transcripts, recordings and the client's own files never go in git. They go in the shared library that `HANDOFF.md` links to. No link yet? They stay
+  in `~/calls` on the computer that made them.
+- Prices, agreements and private notes are the mentor's. If you come across one here, tell the mentor.
+
 **Always**
 
 - Proof goes in `receipts/`. When you research, test or decide something the project will rely on, save it with
   the `receipts` skill and cite its number. Mark anything else as a guess.
 - Synthetic data only, on your own computer and in every test. Never real client data.
 - No password, key or token in the code, the chat, a screenshot or a commit. They live in `.env.local`, which git
-  ignores. When the code needs a new one, add its name, with no value, to `.env.example` in the same pull request (or take the `#` off, if it is already listed there), and
-  say so in the pull request, so teammates know to get it. Hand keys over in person with `node scripts/keys.mjs share`.
+  ignores. When the code needs a new one, add its name, with no value, to `.env.example` in the same change (or take the `#` off, if it is already listed there), and
+  say so when you send it, so teammates know to get it. Hand keys over in person with `node scripts/keys.mjs share`.
 - **Which database: the local one, always,** for building, testing, seeding and looking things up. `npm run dev` uses it. Start any
   other command that touches data with `node .claude/skills/database/db.mjs run`, which stops if the address is not on
   this computer. The live database is only for a release, or when the mentor asks for something live in this chat.
@@ -50,7 +58,7 @@ straight to `main`, this section wins.
 - Use a service's command line tool first (`gh`, `npx supabase`, `vercel`), signed in as the student. It works in every
   coding tool, and a script can repeat it. Connectors (Gmail, Calendar, Drive) are optional, and no step may depend on one.
 - Follow the `database` skill for anything that touches a table, a permission or stored records. The database on your
-  computer is yours to break and rebuild. Every change is a file in the same pull request. The live one changes only in
+  computer is yours to break and rebuild. Every change is a file, sent with the code that needs it. The live one changes only in
   a release.
 - A bug fix comes with a test that fails without it.
 - If a check fails, fix the cause. Never delete, skip or loosen a check to get past it, and never use

@@ -5,6 +5,10 @@ description: Take a bug report from anywhere (the app's inbox, a GitHub issue, a
 
 # fix-bug, prove it, show the fix, then fix it
 
+**Before this:** a report, from the app's feedback button, an issue, a tour or a call followed with `listen`.
+**After this:** `open-pr`, which uses the page you just made and checks the other features that use the same code. In a project with no pull requests, run
+[`regression-check`](../regression-check/SKILL.md) if other features use it.
+
 A report is what someone saw, plus their guess about why. What they saw is usually right. The guess often is not.
 
 | Typed | What to do |
@@ -65,8 +69,7 @@ Then give the user the preview, the cause in one sentence, the fix in one senten
 1. **Write a test that fails** because of the bug, where a test can reach it.
 2. **Build what was approved.** If you find it should be different, go back with a new picture.
 3. **Fix the cause you found,** not the one they guessed.
-4. If it touches a table, a permission or stored records, use the [`database`](../database/SKILL.md) skill. If other
-   features use the same code, use [`regression-check`](../regression-check/SKILL.md).
+4. If it touches a table, a permission or stored records, use the [`database`](../database/SKILL.md) skill.
 
 ## 5. Prove it
 
@@ -76,11 +79,10 @@ compares it with the preview, number by number. Anything that differs goes to th
 ## 6. Finish
 
 Commit it with the bug's number and one plain sentence on what is better now. For a GitHub issue, put `Fixes #12` in the
-pull request, which closes the issue when it merges. For the app's inbox, see "Close it" in `inbox.md`.
+commit message, which closes the issue when it merges. For the app's inbox, see "Close it" in `inbox.md`.
 
 **The person who reported it hears "fixed" when it is live,** not when it is committed. Write the sentence now, and say it is
 waiting for the release.
 
 Tell the user the cause, what changed, and the sentence for the reporter.
 
-**What comes next:** `/open-pr`, in a project that works by pull request. It uses the page you just made.

@@ -5,6 +5,9 @@ description: Integrate a finished worktree worker's branch into main and clean u
 
 # merge-worktree: integrate a worker branch from the cockpit
 
+**Before this:** a worker session finished and committed on its own branch.
+**After this:** `release`, once `main` is checked.
+
 In worktree mode, workers run in their own git worktrees on their own branches and never merge to `main` themselves. Integration happens here, in the **cockpit** session (on `main`, in the main checkout). This skill does that integration with the guards a bare `git merge` lacks.
 
 ## Input

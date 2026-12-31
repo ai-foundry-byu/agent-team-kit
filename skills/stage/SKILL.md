@@ -5,6 +5,9 @@ description: Put a build on staging, the private twin of production, where no cu
 
 # stage, the dress rehearsal
 
+**Before this:** the work is on `main`, and a plain `release` is too risky for it.
+**After this:** `promote`, once people have tried it.
+
 Staging is a twin of production on its own database (see
 `docs/STAGING-TWIN-SPEC.md`): same build, same config, a copy of the team's
 slice of prod data, and an egress fence so nothing it does reaches a real
